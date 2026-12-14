@@ -30,13 +30,17 @@ let cachedUpstashRatelimit: Ratelimit | null | undefined;
 
 function getUpstashRatelimit(): Ratelimit | null {
   if (cachedUpstashRatelimit !== undefined) return cachedUpstashRatelimit;
-  if (
-    process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
+    process.env.KV_REST_API_URL?.trim();
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+    process.env.KV_REST_API_TOKEN?.trim();
+
+  if (url && token) {
     try {
       cachedUpstashRatelimit = new Ratelimit({
-        redis: Redis.fromEnv(),
+        redis: new Redis({ url, token }),
         limiter: Ratelimit.slidingWindow(120, "1 m"),
         analytics: false,
         prefix: "innet_api_rl",

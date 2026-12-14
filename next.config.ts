@@ -85,8 +85,13 @@ const hasSentryDsn = Boolean(
 export default hasSentryDsn
   ? withSentryConfig(wrappedWithSerwist, {
       silent: true,
+      tunnelRoute: false,
       sourcemaps: {
-        disable: !process.env.SENTRY_AUTH_TOKEN,
+        disable: !(
+          process.env.SENTRY_AUTH_TOKEN &&
+          process.env.SENTRY_ORG &&
+          process.env.SENTRY_PROJECT
+        ),
       },
     })
   : wrappedWithSerwist;

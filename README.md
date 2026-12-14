@@ -60,8 +60,15 @@ In Supabase Dashboard → **Authentication → URL Configuration**:
   - `http://localhost:3000/auth/confirm` (and `https://your-app.vercel.app/auth/confirm`)
 
 ### 4. Quick Launch & GitHub Push (Windows)
-- `start-in-net-calendar.bat` (`dev`, `prod`, `check`, `e2e`, `env`)
-- `push.bat "commit message"` (blocks `.env.local` from ever being committed)
+- Double-click `start-in-net-calendar.bat` (or pass `dev`, `start`, `prod`, `check`, `e2e`, `env`, or `push`):
+  - `[1]` Start Dev Server + auto-open browser once ready (`http://localhost:3000`, falls back to `3001` if busy)
+  - `[2]` Quick-start existing production build (instant local PWA test)
+  - `[3]` Rebuild & start production server
+  - `[4]` Run `test`, `typecheck`, and `lint`
+  - `[5]` Build & run Playwright E2E tests
+  - `[6]` Edit `.env.local` in Notepad
+  - `[7]` Push local changes to GitHub (`push.bat`)
+- Double-click `push.bat` (blocks `.env.local` and `.env.vercel` from ever being committed)
 
 ### 5. Manual Verification Commands
 *(On Windows PowerShell, use `npm.cmd` / `npx.cmd`.)*
