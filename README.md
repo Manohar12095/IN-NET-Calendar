@@ -41,6 +41,7 @@ Double-click `start-in-net-calendar.bat` (or run it from a terminal) for an inte
 - Option `4` builds and runs Playwright E2E browser tests (`test:e2e`)
 - Option `5` opens `.env.local` in Notepad
 - Direct CLI flags also work: `start-in-net-calendar.bat dev`, `prod`, `check`, `e2e`, or `env`
+- Double-click `push.bat` (or run `push.bat "your commit message"`) to safely stage changes (blocking `.env.local`), commit, and push to GitHub `main`.
 
 ### 5. Manual Commands
 *(On Windows PowerShell with script execution restricted, use `npm.cmd` / `npx.cmd`.)*
