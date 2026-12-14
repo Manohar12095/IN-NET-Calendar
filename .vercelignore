@@ -3,6 +3,8 @@ node_modules
 .git
 .env
 .env*.local
+.env.vercel
+.env*.vercel
 e2e
 playwright-report
 test-results

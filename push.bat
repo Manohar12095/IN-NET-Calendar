@@ -59,11 +59,11 @@ if exist ".env.local" (
 echo [1/3] Checking changes to stage...
 git add -A
 
-:: Double-check staged files do not include .env.local
-git diff --cached --name-only | findstr /i /x ".env.local" >nul 2>nul
+:: Double-check staged files do not include .env.local or .env.vercel
+git diff --cached --name-only | findstr /i /x ".env.local .env.vercel" >nul 2>nul
 if not errorlevel 1 (
-  git reset HEAD ".env.local" >nul 2>nul
-  echo [ERROR] .env.local was blocked from staging to protect your secrets.
+  git reset HEAD ".env.local" ".env.vercel" >nul 2>nul
+  echo [ERROR] Secret env file was blocked from staging to protect your secrets.
   pause
   exit /b 1
 )
