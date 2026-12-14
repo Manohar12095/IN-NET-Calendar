@@ -45,7 +45,8 @@ Apply all migrations in order to your Supabase Postgres database:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_security_hardening.sql`
 3. `supabase/migrations/0003_phases_2_to_10_extensions.sql`
-4. `supabase/migrations/0004_pg_cron_schedules.sql` *(requires `pg_cron` + `pg_net` enabled cleanly with Vault/URL configuration)*
+4. `supabase/migrations/0005_role_table_grants.sql` *(ensures `authenticated` and `service_role` PostgreSQL table privileges match RLS rules)*
+5. `supabase/migrations/0004_pg_cron_schedules.sql` *(requires `pg_cron` + `pg_net` enabled cleanly with Vault/URL configuration)*
 
 Deploy Supabase Edge Functions if using hosted nightly carry-forward & push dispatch:
 - `supabase/functions/nightly-carry-forward/index.ts`
