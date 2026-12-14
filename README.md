@@ -1,128 +1,68 @@
 # IN NET Calendar
 
-> **A smart personal calendar app** — powered by [IN NET CREATIONS](https://innetcreations.com)
+**AI-connected personal planning platform — powered by IN NET CREATIONS**
 
-Built with **Next.js 16**, **Supabase**, **Tailwind CSS v4**, and **Framer Motion**.
-
----
-
-## 🚀 Quick Start (Windows)
-
-**Just double-click `run.bat`** — it handles everything automatically:
-
-- Installs dependencies if missing
-- Creates `.env.local` if not present
-- Starts the dev server
-- Opens your browser automatically at [http://localhost:3000](http://localhost:3000)
-
-```
-📁 innet Calendar/
-└── run.bat   ← Double-click this to start!
-```
+Contact: `innetcreations@gmail.com`  
+Repository: `https://github.com/Manohar12095/IN-NET-Calendar`
 
 ---
 
-## ⚙️ Manual Setup
+## Phase 1 — Foundation Setup
 
-If you prefer to run things manually:
+### 1. Environment Variables
+Copy `.env.example` to `.env.local` (or update the existing `.env.local`) with your Supabase project credentials:
 
-### 1. Prerequisites
+- `NEXT_PUBLIC_SITE_URL` (`http://localhost:3000` for local dev)
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+- `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`, optional until Phase 8)
 
-- [Node.js](https://nodejs.org/) v18+
+### 2. Database Migrations (Supabase)
+Apply both SQL migrations in order to your Supabase Postgres database:
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_security_hardening.sql`
 
-### 2. Install Dependencies
+- Via Supabase Dashboard: open **SQL Editor**, paste and run `0001_initial_schema.sql`, then `0002_security_hardening.sql`.
+- Or via Supabase CLI: `supabase login`, `supabase link --project-ref <your-ref>`, and `supabase db push`.
 
-```bash
-npm install
+### 3. Supabase Auth Configuration
+In Supabase Dashboard → **Authentication → URL Configuration**:
+- Set **Site URL** to `http://localhost:3000` (or your Vercel production URL)
+- Add redirect URLs:
+  - `http://localhost:3000/auth/callback`
+  - `http://localhost:3000/auth/confirm`
+- Enable **Google** provider under **Authentication → Providers** if using Google OAuth.
+
+### 4. Quick Launch (Windows)
+Double-click `start-in-net-calendar.bat` (or run it from a terminal) for an interactive launcher:
+- Press **Enter** (`1`) to auto-check `.env.local`, start the dev server, and open `http://localhost:3000`
+- Option `2` builds and runs production mode
+- Option `3` runs `test`, `typecheck`, and `lint`
+- Option `4` builds and runs Playwright E2E browser tests (`test:e2e`)
+- Option `5` opens `.env.local` in Notepad
+- Direct CLI flags also work: `start-in-net-calendar.bat dev`, `prod`, `check`, `e2e`, or `env`
+
+### 5. Manual Commands
+*(On Windows PowerShell with script execution restricted, use `npm.cmd` / `npx.cmd`.)*
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run test
+npm.cmd run build
+npm.cmd run test:e2e
 ```
 
-### 3. Configure Environment Variables
-
-Copy the example file and fill in your Supabase credentials:
-
-```bash
-cp .env.example .env.local
-```
-
-Then edit `.env.local`:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-```
-
-> Get these from your [Supabase project dashboard](https://supabase.com/dashboard) → **Project Settings → API**.
-
-### 4. Run the Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## 🗂️ Project Structure
-
-```
-app/
-├── (auth)/          # Auth pages: login, signup, onboarding, etc.
-│   ├── login/
-│   ├── signup/
-│   ├── onboarding/
-│   ├── verify-email/
-│   ├── forgot-password/
-│   └── reset-password/
-├── (app)/           # Protected app pages (require login)
-│   └── dashboard/
-└── auth/callback/   # Supabase OAuth callback handler
-
-components/
-├── layout/          # TopBar, Sidebar, MobileNav
-└── ui/              # Reusable UI components (shadcn/ui)
-
-lib/supabase/        # Supabase client utilities (client, server, middleware)
-store/               # Zustand global state stores
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| [Next.js 16](https://nextjs.org) | React framework (App Router) |
-| [Supabase](https://supabase.com) | Auth + PostgreSQL database |
-| [Tailwind CSS v4](https://tailwindcss.com) | Styling |
-| [Framer Motion](https://www.framer.com/motion/) | Animations |
-| [shadcn/ui](https://ui.shadcn.com/) | UI component library |
-| [Zustand](https://zustand-demo.pmnd.rs/) | State management |
-| [React Query](https://tanstack.com/query) | Server state management |
-| [Zod](https://zod.dev/) | Schema validation |
-| [date-fns](https://date-fns.org/) | Date utilities |
-
----
-
-## 🔑 Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Create production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint checks |
-
----
-
-## 📝 Notes
-
-- The app uses **Supabase Auth** for user authentication (email/password + Google OAuth).
-- After signing up, users are directed to **onboarding** to set up their profile.
-- The `middleware.ts` (root-level) protects all routes — unauthenticated users are redirected to `/login`.
-- The Spline 3D background is automatically **disabled on mobile** and when `prefers-reduced-motion` is enabled.
-
----
-
-*Made with ❤️ by IN NET CREATIONS*
+### 6. Vercel Deployment Checklist
+1. Push this repository to GitHub (`.env.local` is gitignored via `.gitignore` and `.vercelignore`).
+2. Import the repository into **Vercel** (`vercel.json` is preconfigured for `nextjs` and `engines.node >= 20.9.0`).
+3. Set these **Environment Variables** in Vercel Project Settings:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `NEXT_PUBLIC_SITE_URL` (`https://your-app.vercel.app`)
+   - *(Optional until Phase 8)* `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`)
+4. Apply both `supabase/migrations/0001_initial_schema.sql` and `supabase/migrations/0002_security_hardening.sql` in Supabase Dashboard → SQL Editor.
+5. In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://your-app.vercel.app` and add `https://your-app.vercel.app/auth/callback` and `https://your-app.vercel.app/auth/confirm` (plus `https://*-<your-scope>.vercel.app/**` if using Preview Deployments).
+6. Verify deployment health at `https://your-app.vercel.app/api/health`.

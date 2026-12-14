@@ -1,0 +1,369 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2, MailCheck } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/auth-redirect";
+import {
+  humanLoginSchema,
+  humanSignupSchema,
+  type HumanLoginInput,
+  type HumanSignupInput,
+} from "@/lib/schemas/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+interface HumanAuthFormsProps {
+  supabaseConfigured: boolean;
+  nextPath?: string;
+  initialError?: string;
+}
+
+export function HumanAuthForms({
+  supabaseConfigured,
+  nextPath,
+  initialError,
+}: HumanAuthFormsProps) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [serverError, setServerError] = useState<string | null>(
+    initialError ?? null
+  );
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null
+  );
+  const [oauthPending, setOauthPending] = useState(false);
+
+  const loginForm = useForm<HumanLoginInput>({
+    resolver: zodResolver(humanLoginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  const signupForm = useForm<HumanSignupInput>({
+    resolver: zodResolver(humanSignupSchema),
+    defaultValues: { email: "", password: "", confirmPassword: "" },
+  });
+
+  const safeNext = getSafeRedirectPath(nextPath, "/dashboard");
+
+  async function onSignIn(values: HumanLoginInput): Promise<void> {
+    if (!supabaseConfigured) return;
+    setServerError(null);
+
+    const supabase = createSupabaseBrowserClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: values.email,
+      password: values.password,
+    });
+
+    if (error) {
+      setServerError(error.message);
+      return;
+    }
+
+    router.push(safeNext);
+    router.refresh();
+  }
+
+  async function onSignUp(values: HumanSignupInput): Promise<void> {
+    if (!supabaseConfigured) return;
+    setServerError(null);
+
+    const supabase = createSupabaseBrowserClient();
+    const origin = window.location.origin;
+
+    const { data, error } = await supabase.auth.signUp({
+      email: values.email,
+      password: values.password,
+      options: {
+        emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
+      },
+    });
+
+    if (error) {
+      setServerError(error.message);
+      return;
+    }
+
+    if (data.session) {
+      router.push("/onboarding");
+      router.refresh();
+      return;
+    }
+
+    setVerificationEmail(values.email);
+  }
+
+  async function onGoogleLogin(): Promise<void> {
+    if (!supabaseConfigured) return;
+    setServerError(null);
+    setOauthPending(true);
+
+    const supabase = createSupabaseBrowserClient();
+    const origin = window.location.origin;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+      },
+    });
+
+    if (error) {
+      setOauthPending(false);
+      setServerError(error.message);
+    }
+  }
+
+  if (verificationEmail) {
+    return (
+      <div className="space-y-4 rounded-xl border border-border bg-muted/40 p-5 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary">
+          <MailCheck className="h-5 w-5" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-base font-semibold text-foreground">
+            Verify your email
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            We sent a confirmation link to{" "}
+            <span className="font-medium text-foreground">
+              {verificationEmail}
+            </span>
+            . Open it to activate your account and complete setup.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            setVerificationEmail(null);
+            setMode("signin");
+          }}
+        >
+          Back to sign in
+        </Button>
+      </div>
+    );
+  }
+
+  const isBusy =
+    loginForm.formState.isSubmitting ||
+    signupForm.formState.isSubmitting ||
+    oauthPending;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex rounded-lg border border-border bg-background/60 p-0.5 text-xs font-medium">
+        <button
+          type="button"
+          onClick={() => {
+            setMode("signin");
+            setServerError(null);
+          }}
+          className={cn(
+            "flex-1 rounded-md py-1.5 transition-colors cursor-pointer",
+            mode === "signin"
+              ? "bg-secondary text-foreground shadow-xs"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("signup");
+            setServerError(null);
+          }}
+          className={cn(
+            "flex-1 rounded-md py-1.5 transition-colors cursor-pointer",
+            mode === "signup"
+              ? "bg-secondary text-foreground shadow-xs"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          Create account
+        </button>
+      </div>
+
+      {serverError ? (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
+          {serverError}
+        </div>
+      ) : null}
+
+      {mode === "signin" ? (
+        <form
+          onSubmit={loginForm.handleSubmit(onSignIn)}
+          className="space-y-3.5"
+          noValidate
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="signin-email">Email</Label>
+            <Input
+              id="signin-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              disabled={!supabaseConfigured || isBusy}
+              {...loginForm.register("email")}
+            />
+            {loginForm.formState.errors.email ? (
+              <p className="text-xs text-destructive">
+                {loginForm.formState.errors.email.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="signin-password">Password</Label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <Input
+              id="signin-password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              disabled={!supabaseConfigured || isBusy}
+              {...loginForm.register("password")}
+            />
+            {loginForm.formState.errors.password ? (
+              <p className="text-xs text-destructive">
+                {loginForm.formState.errors.password.message}
+              </p>
+            ) : null}
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={!supabaseConfigured || isBusy}
+          >
+            {loginForm.formState.isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign in"
+            )}
+          </Button>
+        </form>
+      ) : (
+        <form
+          onSubmit={signupForm.handleSubmit(onSignUp)}
+          className="space-y-3.5"
+          noValidate
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-email">Email</Label>
+            <Input
+              id="signup-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              disabled={!supabaseConfigured || isBusy}
+              {...signupForm.register("email")}
+            />
+            {signupForm.formState.errors.email ? (
+              <p className="text-xs text-destructive">
+                {signupForm.formState.errors.email.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-password">Password</Label>
+            <Input
+              id="signup-password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              disabled={!supabaseConfigured || isBusy}
+              {...signupForm.register("password")}
+            />
+            {signupForm.formState.errors.password ? (
+              <p className="text-xs text-destructive">
+                {signupForm.formState.errors.password.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-confirm">Confirm password</Label>
+            <Input
+              id="signup-confirm"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Repeat password"
+              disabled={!supabaseConfigured || isBusy}
+              {...signupForm.register("confirmPassword")}
+            />
+            {signupForm.formState.errors.confirmPassword ? (
+              <p className="text-xs text-destructive">
+                {signupForm.formState.errors.confirmPassword.message}
+              </p>
+            ) : null}
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={!supabaseConfigured || isBusy}
+          >
+            {signupForm.formState.isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Creating account...
+              </>
+            ) : (
+              "Create account"
+            )}
+          </Button>
+        </form>
+      )}
+
+      <div className="relative py-1">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-card px-2 text-muted-foreground">or</span>
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        disabled={!supabaseConfigured || isBusy}
+        onClick={onGoogleLogin}
+      >
+        {oauthPending ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Connecting Google...
+          </>
+        ) : (
+          "Continue with Google"
+        )}
+      </Button>
+    </div>
+  );
+}

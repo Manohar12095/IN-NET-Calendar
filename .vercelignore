@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env
+.env*.local
+e2e
+playwright-report
+test-results
+coverage
+start-in-net-calendar.bat
+in-net-calendar-mega-prompt.md
