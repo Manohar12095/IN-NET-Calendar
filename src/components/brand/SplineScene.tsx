@@ -102,7 +102,37 @@ interface SplineSceneProps {
   eventsTarget?: "global" | "local";
   interactive?: boolean;
   showFallbackGradient?: boolean;
+  showBrandOverlay?: boolean;
   onStatusChange?: (status: "idle" | "loading" | "loaded" | "error") => void;
+}
+
+function suppressSplineWatermarkAndDrag(
+  viewerEl: HTMLElement,
+  interactive: boolean
+): void {
+  const sr = viewerEl.shadowRoot;
+  if (!sr) return;
+
+  if (!sr.querySelector("#innet-spline-override")) {
+    const style = document.createElement("style");
+    style.id = "innet-spline-override";
+    style.textContent = [
+      "#logo, a#logo, a[href*='spline.design'], [part='logo'] { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }",
+      interactive
+        ? ""
+        : ":host, canvas, #container { pointer-events: none !important; touch-action: none !important; user-select: none !important; }",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    sr.appendChild(style);
+  }
+
+  const logo = sr.querySelector<HTMLElement>("#logo, a[href*='spline.design']");
+  if (logo) {
+    logo.style.setProperty("display", "none", "important");
+    logo.setAttribute("aria-hidden", "true");
+    logo.remove();
+  }
 }
 
 export function SplineScene({
@@ -113,6 +143,7 @@ export function SplineScene({
   eventsTarget = "global",
   interactive = false,
   showFallbackGradient = true,
+  showBrandOverlay = false,
   onStatusChange,
 }: SplineSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -162,6 +193,7 @@ export function SplineScene({
     let isLoaded = false;
     let timeoutId: number | null = null;
     let viewerEl: HTMLElement | null = null;
+    let shadowObserver: MutationObserver | null = null;
 
     const mountViewer = async (): Promise<void> => {
       try {
@@ -192,7 +224,10 @@ export function SplineScene({
         viewerEl.setAttribute("url", sceneUrl);
         viewerEl.setAttribute("loading", "eager");
         viewerEl.setAttribute("loading-anim-type", "none");
-        viewerEl.setAttribute("events-target", eventsTarget);
+        viewerEl.setAttribute(
+          "events-target",
+          interactive ? eventsTarget : "local"
+        );
         viewerEl.setAttribute("aria-label", ariaLabel);
         viewerEl.style.position = "absolute";
         viewerEl.style.inset = "0";
@@ -200,11 +235,21 @@ export function SplineScene({
         viewerEl.style.height = "100%";
         viewerEl.style.display = "block";
         viewerEl.style.background = "transparent";
+        if (!interactive) {
+          viewerEl.style.pointerEvents = "none";
+          viewerEl.style.touchAction = "none";
+          viewerEl.style.userSelect = "none";
+        }
+
+        const applyOverrides = (): void => {
+          if (viewerEl) suppressSplineWatermarkAndDrag(viewerEl, interactive);
+        };
 
         const markLoaded = (): void => {
           if (cancelled || isLoaded) return;
           isLoaded = true;
           if (timeoutId !== null) window.clearTimeout(timeoutId);
+          applyOverrides();
           setLoaded(true);
           setFailed(false);
           onStatusChangeRef.current?.("loaded");
@@ -233,6 +278,15 @@ export function SplineScene({
 
         containerRef.current.innerHTML = "";
         containerRef.current.appendChild(viewerEl);
+        applyOverrides();
+
+        if (viewerEl.shadowRoot) {
+          shadowObserver = new MutationObserver(() => applyOverrides());
+          shadowObserver.observe(viewerEl.shadowRoot, {
+            childList: true,
+            subtree: true,
+          });
+        }
       } catch {
         if (!cancelled) {
           setFailed(true);
@@ -258,32 +312,42 @@ export function SplineScene({
         window.clearTimeout(idleHandle);
       }
       if (timeoutId !== null) window.clearTimeout(timeoutId);
+      shadowObserver?.disconnect();
       viewerEl?.remove();
       if (container) container.innerHTML = "";
     };
-  }, [eligible, sceneUrl, ariaLabel, eventsTarget]);
+  }, [eligible, sceneUrl, ariaLabel, eventsTarget, interactive]);
 
   return (
     <div
       aria-hidden={!interactive}
       className={cn(
-        "absolute inset-0 overflow-hidden select-none",
+        "fixed-spline-host pointer-events-none absolute inset-0 overflow-hidden select-none touch-none",
         interactive ? "pointer-events-auto" : "pointer-events-none",
         className
       )}
     >
       {showFallbackGradient ? (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.14),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(14,165,233,0.14),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.14),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(14,165,233,0.14),transparent_55%)]" />
       ) : null}
 
       {eligible && !failed ? (
         <div
           ref={containerRef}
           className={cn(
-            "absolute inset-0 h-full w-full transition-opacity duration-700",
+            "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700",
             loaded ? "opacity-100" : "opacity-0"
           )}
         />
+      ) : null}
+
+      {showBrandOverlay ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 bottom-2 z-20 flex min-h-11 min-w-44 items-center justify-center rounded-full border border-border/80 bg-background/95 px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground shadow-lg backdrop-blur-md"
+        >
+          IN NET CREATIONS
+        </div>
       ) : null}
     </div>
   );

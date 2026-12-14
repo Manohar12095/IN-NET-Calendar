@@ -140,7 +140,7 @@ export const DashboardRobotMascot = memo(function DashboardRobotMascot({
         <SplineScene
           sceneUrl={SPLINE_SCENES.dashboardRobot}
           forceReducedMotion={reducedMotion}
-          eventsTarget="global"
+          eventsTarget="local"
           interactive={false}
           showFallbackGradient={true}
           ariaLabel="IN NET Calendar 3D greeting robot"

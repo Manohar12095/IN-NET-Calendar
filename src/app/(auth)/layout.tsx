@@ -8,18 +8,21 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <SplineScene
-        sceneUrl={SPLINE_SCENES.loginBackground}
-        eventsTarget="global"
-        interactive={true}
-        ariaLabel="IN NET Calendar 3D background"
-      />
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden overflow-y-auto bg-background px-4 py-10">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none">
+        <SplineScene
+          sceneUrl={SPLINE_SCENES.loginBackground}
+          eventsTarget="local"
+          interactive={false}
+          showBrandOverlay={true}
+          ariaLabel="IN NET Calendar 3D background"
+        />
+      </div>
 
-      {/* Light edge vignette so the 3D scene remains sharp while framing the card */}
+      {/* Transparent fixed shield above 3D scene so pointer drag/wheel/zoom never moves or resizes the 3D scene */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(9,9,11,0.18)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_25%,rgba(9,9,11,0.45)_100%)]"
+        className="pointer-events-auto fixed inset-0 z-[1] select-none bg-[radial-gradient(circle_at_center,transparent_30%,rgba(9,9,11,0.18)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_25%,rgba(9,9,11,0.45)_100%)]"
       />
 
       <div className="pointer-events-none relative z-10 w-full max-w-md space-y-5">

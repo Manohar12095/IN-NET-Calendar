@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MailCheck } from "lucide-react";
+import { getPublicEnv } from "@/lib/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
 import {
@@ -56,48 +57,68 @@ export function HumanAuthForms({
     if (!supabaseConfigured) return;
     setServerError(null);
 
-    const supabase = createSupabaseBrowserClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: values.email,
-      password: values.password,
-    });
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
 
-    if (error) {
-      setServerError(error.message);
-      return;
+      if (error) {
+        if (error.message.toLowerCase().includes("invalid login credentials")) {
+          setServerError(
+            "Invalid email or password. If you are new here, switch to \"Create account\" above first."
+          );
+          return;
+        }
+        setServerError(error.message);
+        return;
+      }
+
+      router.push(safeNext);
+      router.refresh();
+    } catch (err) {
+      setServerError(
+        err instanceof Error ? err.message : "Unable to sign in right now."
+      );
     }
-
-    router.push(safeNext);
-    router.refresh();
   }
 
   async function onSignUp(values: HumanSignupInput): Promise<void> {
     if (!supabaseConfigured) return;
     setServerError(null);
 
-    const supabase = createSupabaseBrowserClient();
-    const origin = window.location.origin;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const origin = window.location.origin;
 
-    const { data, error } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: {
-        emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
-      },
-    });
+      const { data, error } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
+        },
+      });
 
-    if (error) {
-      setServerError(error.message);
-      return;
+      if (error) {
+        setServerError(error.message);
+        return;
+      }
+
+      if (data.session) {
+        router.push("/onboarding");
+        router.refresh();
+        return;
+      }
+
+      setVerificationEmail(values.email);
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : "Unable to create account right now."
+      );
     }
-
-    if (data.session) {
-      router.push("/onboarding");
-      router.refresh();
-      return;
-    }
-
-    setVerificationEmail(values.email);
   }
 
   async function onGoogleLogin(): Promise<void> {
@@ -105,18 +126,49 @@ export function HumanAuthForms({
     setServerError(null);
     setOauthPending(true);
 
-    const supabase = createSupabaseBrowserClient();
-    const origin = window.location.origin;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
-      },
-    });
+    try {
+      const { supabaseUrl, supabaseAnonKey } = getPublicEnv();
+      // Check Supabase auth settings first so disabled Google OAuth never strands the user on a raw JSON error page
+      const settingsRes = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+        },
+      }).catch(() => null);
 
-    if (error) {
+      if (settingsRes?.ok) {
+        const authSettings = (await settingsRes.json().catch(() => null)) as {
+          external?: { google?: boolean };
+        } | null;
+        if (authSettings?.external && authSettings.external.google === false) {
+          setOauthPending(false);
+          setServerError(
+            "Google Sign-In is disabled in your Supabase project right now. Use Email & Password above, or enable Google in Supabase → Authentication → Providers."
+          );
+          return;
+        }
+      }
+
+      const supabase = createSupabaseBrowserClient();
+      const origin = window.location.origin;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+        },
+      });
+
+      if (error) {
+        setOauthPending(false);
+        setServerError(error.message);
+      }
+    } catch (err) {
       setOauthPending(false);
-      setServerError(error.message);
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : "Unable to start Google sign-in right now."
+      );
     }
   }
 

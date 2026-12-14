@@ -154,13 +154,18 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
     expect(perfTiming).not.toBeNull();
     expect(perfTiming!.domContentLoadedMs).toBeLessThan(5000);
 
-    // Verify lazy <spline-viewer> attaches cleanly on desktop (allows CDN download of 3.5MB viewer)
+    // Verify lazy <spline-viewer> attaches cleanly on desktop in fixed non-draggable mode
     const splineEl = page.locator("spline-viewer");
     await expect(splineEl).toHaveCount(1, { timeout: 25_000 });
     await expect(splineEl).toHaveAttribute(
       "url",
       "https://prod.spline.design/vW6HMk6aCDcbffeC/scene.splinecode"
     );
+    await expect(splineEl).toHaveAttribute("events-target", "local");
+    const splinePointer = await splineEl.evaluate(
+      (el) => getComputedStyle(el).pointerEvents
+    );
+    expect(splinePointer).toBe("none");
 
     // Wait up to 15s for Spline load-complete or confirm form stays usable either way
     await page.getByRole("link", { name: "Agent Login" }).click();
