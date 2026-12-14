@@ -4,16 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Command,
   Globe,
   LogOut,
   Menu,
   Monitor,
   Moon,
+  Sparkles,
   Sun,
   User as UserIcon,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { applyThemeClasses } from "@/components/providers/ThemeSyncProvider";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { useUiStore } from "@/stores/ui-store";
 import type { ProfileRow, SettingsRow, ThemeSetting } from "@/types/database";
 import { Button } from "@/components/ui/button";
@@ -40,7 +43,8 @@ interface TopBarProps {
 export function TopBar({ profile, settings, userEmail }: TopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { setMobileSidebarOpen } = useUiStore();
+  const { setMobileSidebarOpen, setOmniboxOpen, openAiDrawerWithPrompt } =
+    useUiStore();
   const [theme, setTheme] = useState<ThemeSetting>(settings.theme);
   const [themeSaving, setThemeSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -107,9 +111,38 @@ export function TopBar({ profile, settings, userEmail }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setOmniboxOpen(true)}
+          aria-label="Open command omnibox"
+          className="hidden gap-2 text-xs text-muted-foreground md:inline-flex"
+        >
+          <Command className="h-3.5 w-3.5" />
+          <span>Quick Add / Search</span>
+          <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+            Ctrl+K
+          </kbd>
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => openAiDrawerWithPrompt()}
+          aria-label="Open AI assistant"
+          className="gap-1.5 text-xs"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-accent" />
+          <span className="hidden sm:inline">Ask AI</span>
+        </Button>
+
+        <NotificationCenter timezone={profile.timezone} />
+
         <div
           title={`Display timezone: ${profile.timezone}`}
-          className="hidden items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground sm:flex"
+          className="hidden items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground lg:flex"
         >
           <Globe className="h-3.5 w-3.5" />
           <span>{profile.timezone}</span>

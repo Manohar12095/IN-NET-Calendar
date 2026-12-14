@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import withSerwistInit from "@serwist/next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isHttpsSite =
   (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://") ||
@@ -14,7 +16,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.supabase.co https://prod.spline.design https://cdn.spline.design https://app.spline.design",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://prod.spline.design https://cdn.spline.design https://apis.spline.design https://hooks.spline.design https://relayserver.spline.design https://www.gstatic.com https://fonts.gstatic.com blob: data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://prod.spline.design https://cdn.spline.design https://apis.spline.design https://hooks.spline.design https://relayserver.spline.design https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.sentry.io https://*.sentry.io blob: data:",
   "worker-src 'self' blob:",
 ].join("; ");
 
@@ -43,6 +45,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  serverExternalPackages: ["@node-rs/argon2", "web-push"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -66,4 +69,24 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withSerwist = withSerwistInit({
+  swSrc: "src/app/sw.ts",
+  swDest: "public/sw.js",
+  disable: process.env.NODE_ENV === "development",
+  reloadOnOnline: true,
+});
+
+const wrappedWithSerwist = withSerwist(nextConfig);
+
+const hasSentryDsn = Boolean(
+  process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN
+);
+
+export default hasSentryDsn
+  ? withSentryConfig(wrappedWithSerwist, {
+      silent: true,
+      sourcemaps: {
+        disable: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    })
+  : wrappedWithSerwist;

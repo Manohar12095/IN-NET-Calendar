@@ -44,12 +44,45 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
   test("protects private routes and blocks unauthenticated API mutations", async ({
     request,
   }) => {
-    for (const protectedRoute of ["/dashboard", "/settings", "/onboarding"]) {
+    for (const protectedRoute of [
+      "/dashboard",
+      "/today",
+      "/tasks",
+      "/calendar",
+      "/search",
+      "/analytics",
+      "/trash",
+      "/settings",
+      "/onboarding",
+    ]) {
       const res = await request.get(protectedRoute, { maxRedirects: 0 });
       expect([302, 303, 307, 308]).toContain(res.status());
       const location = res.headers()["location"] ?? "";
       expect(location).toContain("/login");
     }
+
+    // Public REST API v1 and Remote MCP guard unauthenticated callers with 401
+    const v1Res = await request.get("/api/v1/tasks");
+    expect(v1Res.status()).toBe(401);
+
+    const mcpRes = await request.post("/api/mcp", {
+      headers: { "content-type": "application/json" },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/list" },
+    });
+    expect(mcpRes.status()).toBe(401);
+
+    // OpenAPI spec & PWA manifest serve cleanly
+    const openapiRes = await request.get("/api/v1/openapi.json");
+    expect(openapiRes.status()).toBe(200);
+    const spec = (await openapiRes.json()) as { openapi: string };
+    expect(spec.openapi).toBe("3.1.0");
+
+    const manifestRes = await request.get("/manifest.webmanifest");
+    expect(manifestRes.status()).toBe(200);
+
+    const swRes = await request.get("/sw.js", { maxRedirects: 0 });
+    expect(swRes.status()).toBe(200);
+    expect(swRes.headers()["content-type"]).toContain("javascript");
 
     const postRes = await request.post("/api/profile", {
       headers: { "content-type": "text/plain" },
@@ -138,16 +171,25 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
 
     await page.getByRole("link", { name: /Create Agent Account/i }).click();
     await expect(page).toHaveURL(/\/login\/agent\/register$/);
-    await page.getByRole("button", { name: /Register Agent Identity/i }).click();
-    await expect(page.getByText(/Phase 1 UI shell active/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Register Unlinked Agent Identity/i })
+    ).toBeVisible();
 
     await page.getByRole("link", { name: /Back to agent options/i }).click();
     await page.getByRole("link", { name: /I have an access link/i }).click();
     await expect(page).toHaveURL(/\/login\/agent\/redeem$/);
-    await page.getByRole("button", { name: /Redeem Access Link/i }).click();
-    await expect(page.getByText(/Phase 1 UI shell active/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Redeem One-Time Access Link/i })
+    ).toBeVisible();
+
+    // Public API docs page check
+    await page.goto("/docs", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { name: /Developer & Agent API/i })
+    ).toBeVisible();
 
     // Forgot password route check
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
     await page.getByRole("link", { name: "Human Login" }).click();
     await page.getByRole("link", { name: "Forgot password?" }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);

@@ -10,6 +10,7 @@ export type ThemeSetting = "light" | "dark" | "system";
 export type WeekStartSetting = "monday" | "sunday" | "saturday";
 export type TimeFormatSetting = "12h" | "24h";
 export type DefaultViewSetting = "month" | "week" | "day" | "agenda";
+export type DensitySetting = "compact" | "comfortable";
 export type TaskStatus = "todo" | "in_progress" | "completed" | "cancelled";
 export type UrgencyLevel = "emergency" | "high" | "medium" | "low";
 
@@ -19,6 +20,19 @@ export interface PermissionScopes {
   update: boolean;
   complete: boolean;
   delete: boolean;
+}
+
+export interface UrgencyColorsConfig {
+  emergency: string;
+  high: string;
+  medium: string;
+  low: string;
+}
+
+export interface UrgencyThresholdsConfig {
+  emergencyHours: number;
+  highHours: number;
+  mediumHours: number;
 }
 
 export interface Database {
@@ -64,6 +78,10 @@ export interface Database {
           dashboard_widgets: Json;
           ai_auto_apply: Json;
           reduced_motion: boolean;
+          urgency_colors: Json;
+          density: DensitySetting;
+          urgency_thresholds: Json;
+          ics_feed_token: string | null;
         };
         Insert: {
           user_id: string;
@@ -77,6 +95,10 @@ export interface Database {
           dashboard_widgets?: Json;
           ai_auto_apply?: Json;
           reduced_motion?: boolean;
+          urgency_colors?: Json;
+          density?: DensitySetting;
+          urgency_thresholds?: Json;
+          ics_feed_token?: string | null;
         };
         Update: {
           user_id?: string;
@@ -90,6 +112,10 @@ export interface Database {
           dashboard_widgets?: Json;
           ai_auto_apply?: Json;
           reduced_motion?: boolean;
+          urgency_colors?: Json;
+          density?: DensitySetting;
+          urgency_thresholds?: Json;
+          ics_feed_token?: string | null;
         };
         Relationships: [];
       };
@@ -100,6 +126,7 @@ export interface Database {
           name: string;
           color: string;
           icon: string | null;
+          visible: boolean;
           created_at: string;
         };
         Insert: {
@@ -108,6 +135,7 @@ export interface Database {
           name: string;
           color: string;
           icon?: string | null;
+          visible?: boolean;
           created_at?: string;
         };
         Update: {
@@ -116,6 +144,7 @@ export interface Database {
           name?: string;
           color?: string;
           icon?: string | null;
+          visible?: boolean;
           created_at?: string;
         };
         Relationships: [];
@@ -136,6 +165,7 @@ export interface Database {
           rrule: string | null;
           rrule_exceptions: string[] | null;
           timezone: string;
+          task_id: string | null;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
@@ -155,6 +185,7 @@ export interface Database {
           rrule?: string | null;
           rrule_exceptions?: string[] | null;
           timezone?: string;
+          task_id?: string | null;
           created_at?: string;
           updated_at?: string;
           deleted_at?: string | null;
@@ -174,6 +205,7 @@ export interface Database {
           rrule?: string | null;
           rrule_exceptions?: string[] | null;
           timezone?: string;
+          task_id?: string | null;
           created_at?: string;
           updated_at?: string;
           deleted_at?: string | null;
@@ -196,7 +228,12 @@ export interface Database {
           estimated_minutes: number | null;
           parent_task_id: string | null;
           carried_count: number;
+          postponed_count: number;
           rrule: string | null;
+          rrule_exceptions: string[] | null;
+          tags: string[];
+          lifecycle_history: Json;
+          depends_on: string[];
           completed_at: string | null;
           created_at: string;
           updated_at: string;
@@ -217,7 +254,12 @@ export interface Database {
           estimated_minutes?: number | null;
           parent_task_id?: string | null;
           carried_count?: number;
+          postponed_count?: number;
           rrule?: string | null;
+          rrule_exceptions?: string[] | null;
+          tags?: string[];
+          lifecycle_history?: Json;
+          depends_on?: string[];
           completed_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -238,7 +280,12 @@ export interface Database {
           estimated_minutes?: number | null;
           parent_task_id?: string | null;
           carried_count?: number;
+          postponed_count?: number;
           rrule?: string | null;
+          rrule_exceptions?: string[] | null;
+          tags?: string[];
+          lifecycle_history?: Json;
+          depends_on?: string[];
           completed_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -514,6 +561,7 @@ export interface Database {
           title: string;
           body: string | null;
           type: string;
+          metadata: Json;
           read_at: string | null;
           created_at: string;
         };
@@ -523,6 +571,7 @@ export interface Database {
           title: string;
           body?: string | null;
           type: string;
+          metadata?: Json;
           read_at?: string | null;
           created_at?: string;
         };
@@ -532,6 +581,7 @@ export interface Database {
           title?: string;
           body?: string | null;
           type?: string;
+          metadata?: Json;
           read_at?: string | null;
           created_at?: string;
         };
@@ -566,6 +616,7 @@ export interface Database {
           role: string;
           content: string | null;
           tool_calls: Json | null;
+          metadata: Json;
           created_at: string;
         };
         Insert: {
@@ -575,6 +626,7 @@ export interface Database {
           role: string;
           content?: string | null;
           tool_calls?: Json | null;
+          metadata?: Json;
           created_at?: string;
         };
         Update: {
@@ -584,6 +636,97 @@ export interface Database {
           role?: string;
           content?: string | null;
           tool_calls?: Json | null;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          endpoint?: string;
+          p256dh?: string;
+          auth?: string;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      saved_filters: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          query_json: Json;
+          is_pinned: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          query_json: Json;
+          is_pinned?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          query_json?: Json;
+          is_pinned?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      api_idempotency_keys: {
+        Row: {
+          id: string;
+          user_id: string;
+          api_key_id: string | null;
+          idempotency_key: string;
+          request_path: string;
+          response_status: number;
+          response_body: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          api_key_id?: string | null;
+          idempotency_key: string;
+          request_path: string;
+          response_status: number;
+          response_body: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          api_key_id?: string | null;
+          idempotency_key?: string;
+          request_path?: string;
+          response_status?: number;
+          response_body?: Json;
           created_at?: string;
         };
         Relationships: [];
@@ -598,3 +741,17 @@ export interface Database {
 
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type SettingsRow = Database["public"]["Tables"]["settings"]["Row"];
+export type CategoryRow = Database["public"]["Tables"]["categories"]["Row"];
+export type EventRow = Database["public"]["Tables"]["events"]["Row"];
+export type TaskRow = Database["public"]["Tables"]["tasks"]["Row"];
+export type ReminderRow = Database["public"]["Tables"]["reminders"]["Row"];
+export type AuditLogRow = Database["public"]["Tables"]["audit_log"]["Row"];
+export type NotificationRow = Database["public"]["Tables"]["notifications"]["Row"];
+export type ApiKeyRow = Database["public"]["Tables"]["api_keys"]["Row"];
+export type ApiRequestRow = Database["public"]["Tables"]["api_requests"]["Row"];
+export type AgentAccessLinkRow = Database["public"]["Tables"]["agent_access_links"]["Row"];
+export type AgentAccountRow = Database["public"]["Tables"]["agent_accounts"]["Row"];
+export type AiConversationRow = Database["public"]["Tables"]["ai_conversations"]["Row"];
+export type AiMessageRow = Database["public"]["Tables"]["ai_messages"]["Row"];
+export type SavedFilterRow = Database["public"]["Tables"]["saved_filters"]["Row"];
+export type PushSubscriptionRow = Database["public"]["Tables"]["push_subscriptions"]["Row"];

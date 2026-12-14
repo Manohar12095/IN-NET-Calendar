@@ -1,11 +1,10 @@
-import { PhasePreviewCard } from "@/components/shared/PhasePreviewCard";
+import { redirect } from "next/navigation";
+import { getAuthenticatedUserContext } from "@/lib/server/user-context";
+import { CalendarWorkspace } from "@/components/calendar/CalendarWorkspace";
 
-export default function CalendarPage() {
-  return (
-    <PhasePreviewCard
-      title="Calendar"
-      phase="Phase 3"
-      description="Synchronized month, week, day, and agenda views with category color coding arrive in Phase 3."
-    />
-  );
+export default async function CalendarPage() {
+  const ctx = await getAuthenticatedUserContext();
+  if (!ctx) redirect("/login");
+
+  return <CalendarWorkspace profile={ctx.profile} settings={ctx.settings} />;
 }

@@ -10,7 +10,27 @@ const PUBLIC_AUTH_PREFIXES = [
   "/auth/confirm",
 ];
 
-const API_KEY_AUTH_PREFIXES = ["/api/v1", "/api/mcp"];
+const API_KEY_AUTH_PREFIXES = [
+  "/api/v1",
+  "/api/mcp",
+  "/api/agents/register",
+  "/api/agents/redeem",
+  "/api/cron/reminders",
+  "/api/feed/ics",
+];
+
+const PUBLIC_VIEWABLE_PATHS = [
+  "/docs",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/icon.svg",
+];
+
+export function isPublicViewablePath(pathname: string): boolean {
+  return PUBLIC_VIEWABLE_PATHS.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 export function isPublicAuthPath(pathname: string): boolean {
   return PUBLIC_AUTH_PREFIXES.some(
@@ -28,6 +48,10 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const pathname = request.nextUrl.pathname;
 
   if (pathname === "/api/health" || isApiKeyPath(pathname)) {
+    return NextResponse.next({ request });
+  }
+
+  if (isPublicViewablePath(pathname)) {
     return NextResponse.next({ request });
   }
 

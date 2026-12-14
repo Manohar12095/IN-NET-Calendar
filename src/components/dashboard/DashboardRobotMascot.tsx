@@ -2,13 +2,14 @@
 
 import { memo, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bot, Settings2, Sun, X } from "lucide-react";
+import { BellPlus, Bot, Plus, Sparkles, Sun, X } from "lucide-react";
 import {
   SPLINE_SCENES,
   shouldEnableSpline,
 } from "@/lib/brand/spline-scenes";
 import { SplineScene } from "@/components/brand/SplineScene";
 import { cn } from "@/lib/utils";
+import { useUiStore } from "@/stores/ui-store";
 
 interface DashboardRobotMascotProps {
   userName: string;
@@ -21,6 +22,7 @@ export const DashboardRobotMascot = memo(function DashboardRobotMascot({
   greeting,
   reducedMotion,
 }: DashboardRobotMascotProps) {
+  const { setOmniboxOpen, openAiDrawerWithPrompt } = useUiStore();
   const [eligible, setEligible] = useState(false);
   const [bubbleOpen, setBubbleOpen] = useState(true);
   const [sceneStatus, setSceneStatus] = useState<
@@ -83,23 +85,44 @@ export const DashboardRobotMascot = memo(function DashboardRobotMascot({
             </button>
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Your shared human + AI planning space is ready. Quick actions expand
-            with Tasks and AI Chat in Phases 2 &amp; 7.
+            Ready to organize today? Pick a quick action below or press{" "}
+            <kbd className="rounded bg-muted px-1 font-mono text-[10px]">Ctrl+K</kbd>.
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOmniboxOpen(true)}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent cursor-pointer"
+            >
+              <Plus className="h-3 w-3 text-primary" />
+              Add task
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openAiDrawerWithPrompt("What is my plan for today and what should I tackle first?")
+              }
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent cursor-pointer"
+            >
+              <Sparkles className="h-3 w-3 text-primary" />
+              What&apos;s today?
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openAiDrawerWithPrompt("Schedule a reminder for me at ")
+              }
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent cursor-pointer"
+            >
+              <BellPlus className="h-3 w-3 text-primary" />
+              Set reminder
+            </button>
             <Link
               href="/today"
               className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
             >
               <Sun className="h-3 w-3 text-primary" />
-              Today
-            </Link>
-            <Link
-              href="/settings"
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
-            >
-              <Settings2 className="h-3 w-3 text-primary" />
-              Preferences
+              Show overdue
             </Link>
           </div>
         </div>

@@ -1,11 +1,10 @@
-import { PhasePreviewCard } from "@/components/shared/PhasePreviewCard";
+import { redirect } from "next/navigation";
+import { getAuthenticatedUserContext } from "@/lib/server/user-context";
+import { TodayWorkspace } from "@/components/tasks/TodayWorkspace";
 
-export default function TodayPage() {
-  return (
-    <PhasePreviewCard
-      title="Today"
-      phase="Phase 2"
-      description="Tasks due today sorted by urgency with remaining, completed, and overdue counters will appear here in Phase 2."
-    />
-  );
+export default async function TodayPage() {
+  const ctx = await getAuthenticatedUserContext();
+  if (!ctx) redirect("/login");
+
+  return <TodayWorkspace profile={ctx.profile} settings={ctx.settings} />;
 }

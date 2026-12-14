@@ -69,27 +69,35 @@ if not errorlevel 1 (
 )
 
 git diff --cached --quiet
-if errorlevel 1 (
-  set "COMMIT_MSG=%~1"
-  if "%COMMIT_MSG%"=="" (
-    echo.
-    git status --short
-    echo.
-    set /p "COMMIT_MSG=Enter commit message [Update IN NET Calendar]: "
-  )
-  if "%COMMIT_MSG%"=="" set "COMMIT_MSG=Update IN NET Calendar"
+if not errorlevel 1 goto :already_committed
 
-  echo.
-  echo [2/3] Creating commit...
-  git commit -m "%COMMIT_MSG%"
-  if errorlevel 1 (
-    echo [ERROR] Commit failed.
-    if "%~1"=="" pause
-    exit /b 1
-  )
-) else (
-  echo [2/3] Working tree already committed; pushing existing local commits on main.
+set "COMMIT_MSG=%~1"
+if not "%COMMIT_MSG%"=="" goto :have_commit_msg
+
+echo.
+git status --short
+echo.
+set /p "COMMIT_MSG=Enter commit message [Update IN NET Calendar]: "
+
+:have_commit_msg
+if "%COMMIT_MSG%"=="" set "COMMIT_MSG=Update IN NET Calendar"
+set "COMMIT_MSG=%COMMIT_MSG:"=%"
+if "%COMMIT_MSG%"=="" set "COMMIT_MSG=Update IN NET Calendar"
+
+echo.
+echo [2/3] Creating commit...
+git commit -m "%COMMIT_MSG%"
+if errorlevel 1 (
+  echo [ERROR] Commit failed.
+  if "%~1"=="" pause
+  exit /b 1
 )
+goto :do_push
+
+:already_committed
+echo [2/3] Working tree already committed; pushing existing local commits on main.
+
+:do_push
 
 echo.
 echo [3/3] Pushing branch main to GitHub...

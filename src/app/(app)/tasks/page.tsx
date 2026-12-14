@@ -1,11 +1,10 @@
-import { PhasePreviewCard } from "@/components/shared/PhasePreviewCard";
+import { redirect } from "next/navigation";
+import { getAuthenticatedUserContext } from "@/lib/server/user-context";
+import { TasksWorkspace } from "@/components/tasks/TasksWorkspace";
 
-export default function TasksPage() {
-  return (
-    <PhasePreviewCard
-      title="Tasks"
-      phase="Phase 2"
-      description="Full task creation, four-level urgency controls, completion, and optimistic updates arrive in Phase 2."
-    />
-  );
+export default async function TasksPage() {
+  const ctx = await getAuthenticatedUserContext();
+  if (!ctx) redirect("/login");
+
+  return <TasksWorkspace profile={ctx.profile} settings={ctx.settings} />;
 }

@@ -1,11 +1,10 @@
-import { PhasePreviewCard } from "@/components/shared/PhasePreviewCard";
+import { redirect } from "next/navigation";
+import { getAuthenticatedUserContext } from "@/lib/server/user-context";
+import { TrashWorkspace } from "@/components/tasks/TrashWorkspace";
 
-export default function TrashPage() {
-  return (
-    <PhasePreviewCard
-      title="30-Day Trash"
-      phase="Phase 2"
-      description="Soft-deleted tasks, events, and reminders with one-click restore arrive in Phase 2."
-    />
-  );
+export default async function TrashPage() {
+  const ctx = await getAuthenticatedUserContext();
+  if (!ctx) redirect("/login");
+
+  return <TrashWorkspace timezone={ctx.profile.timezone} />;
 }

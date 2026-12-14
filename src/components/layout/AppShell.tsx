@@ -1,9 +1,13 @@
 "use client";
 
-import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
-import { ThemeSyncProvider } from "@/components/providers/ThemeSyncProvider";
+import type { CSSProperties } from "react";
+import { AiChatDrawer } from "@/components/ai/AiChatDrawer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
+import { CommandOmnibox } from "@/components/omnibox/CommandOmnibox";
+import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
+import { ThemeSyncProvider } from "@/components/providers/ThemeSyncProvider";
+import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import type { ProfileRow, SettingsRow } from "@/types/database";
 
 interface AppShellProps {
@@ -19,8 +23,16 @@ export function AppShell({
   userEmail,
   children,
 }: AppShellProps) {
+  const customStyle: CSSProperties = {
+    "--accent-hex": settings.accent_color || "#3b82f6",
+  } as CSSProperties;
+
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div
+      data-density={settings.density ?? "comfortable"}
+      style={customStyle}
+      className="flex min-h-screen bg-background text-foreground"
+    >
       <ThemeSyncProvider
         theme={settings.theme}
         reducedMotion={settings.reduced_motion}
@@ -34,6 +46,9 @@ export function AppShell({
           </div>
         </main>
       </div>
+      <CommandOmnibox timezone={profile.timezone} />
+      <AiChatDrawer />
+      <OnboardingTour />
     </div>
   );
 }
