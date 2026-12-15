@@ -129,9 +129,12 @@ function suppressSplineWatermarkAndDrag(
 
   const logo = sr.querySelector<HTMLElement>("#logo, a[href*='spline.design']");
   if (logo) {
+    // Keep #logo in DOM so @splinetool/viewer's internal style updates do not throw on null.
     logo.style.setProperty("display", "none", "important");
+    logo.style.setProperty("opacity", "0", "important");
+    logo.style.setProperty("visibility", "hidden", "important");
+    logo.style.setProperty("pointer-events", "none", "important");
     logo.setAttribute("aria-hidden", "true");
-    logo.remove();
   }
 }
 

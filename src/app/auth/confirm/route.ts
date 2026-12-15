@@ -1,8 +1,9 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseRouteHandlerClient } from "@/lib/supabase/server";
 import {
   buildAuthRedirectUrl,
+  buildLoginErrorRedirectUrl,
   getSafeRedirectPath,
 } from "@/lib/auth-redirect";
 
@@ -22,13 +23,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const typeParam = searchParams.get("type");
   const next = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
 
-  const supabase = await createSupabaseServerClient();
+  const { supabase, applyCookies } = createSupabaseRouteHandlerClient(request);
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      return NextResponse.redirect(
-        buildAuthRedirectUrl(request, "/login?error=verification_failed")
+      return applyCookies(
+        NextResponse.redirect(
+          buildLoginErrorRedirectUrl(
+            request,
+            "verification_failed",
+            error.message
+          )
+        )
       );
     }
   } else if (
@@ -41,13 +48,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       token_hash: tokenHash,
     });
     if (error) {
-      return NextResponse.redirect(
-        buildAuthRedirectUrl(request, "/login?error=verification_failed")
+      return applyCookies(
+        NextResponse.redirect(
+          buildLoginErrorRedirectUrl(
+            request,
+            "verification_failed",
+            error.message
+          )
+        )
       );
     }
   } else {
     return NextResponse.redirect(
-      buildAuthRedirectUrl(request, "/login?error=verification_failed")
+      buildLoginErrorRedirectUrl(request, "verification_failed")
     );
   }
 
@@ -63,9 +76,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .maybeSingle();
 
     if (!profile?.onboarded_at) {
-      return NextResponse.redirect(buildAuthRedirectUrl(request, "/onboarding"));
+      return applyCookies(
+        NextResponse.redirect(buildAuthRedirectUrl(request, "/onboarding"))
+      );
     }
   }
 
-  return NextResponse.redirect(buildAuthRedirectUrl(request, next));
+  return applyCookies(
+    NextResponse.redirect(buildAuthRedirectUrl(request, next))
+  );
 }

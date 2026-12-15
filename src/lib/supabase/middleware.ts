@@ -104,10 +104,18 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return response;
   }
 
+  const redirectWithCookies = (targetUrl: URL): NextResponse => {
+    const redirectResponse = NextResponse.redirect(targetUrl);
+    for (const cookie of response.cookies.getAll()) {
+      redirectResponse.cookies.set(cookie);
+    }
+    return redirectResponse;
+  };
+
   if (pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = user ? "/dashboard" : "/login";
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url);
   }
 
   if (!user && !isPublicAuthPath(pathname)) {
@@ -115,7 +123,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       const url = request.nextUrl.clone();
       url.pathname = "/forgot-password";
       url.searchParams.set("error", "recovery_required");
-      return NextResponse.redirect(url);
+      return redirectWithCookies(url);
     }
 
     const url = request.nextUrl.clone();
@@ -123,14 +131,14 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     if (pathname !== "/dashboard") {
       url.searchParams.set("next", pathname);
     }
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url);
   }
 
   if (user && isPublicAuthPath(pathname) && !pathname.startsWith("/auth/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url);
   }
 
   return response;

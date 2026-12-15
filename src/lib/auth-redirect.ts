@@ -63,3 +63,17 @@ export function buildAuthRedirectUrl(
 
   return `${reqUrl.origin}${safePath}`;
 }
+
+export function buildLoginErrorRedirectUrl(
+  request: Request,
+  errorCode: string,
+  errorDescription?: string | null
+): string {
+  const target = new URL(buildAuthRedirectUrl(request, "/login", "/login"));
+  target.searchParams.set("error", errorCode);
+  const cleaned = errorDescription?.replace(/[\x00-\x1f\x7f]/g, " ").trim();
+  if (cleaned) {
+    target.searchParams.set("error_description", cleaned.slice(0, 200));
+  }
+  return target.toString();
+}

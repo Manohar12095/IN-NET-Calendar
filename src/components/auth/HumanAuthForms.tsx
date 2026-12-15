@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MailCheck } from "lucide-react";
@@ -31,7 +30,6 @@ export function HumanAuthForms({
   nextPath,
   initialError,
 }: HumanAuthFormsProps) {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [serverError, setServerError] = useState<string | null>(
     initialError ?? null
@@ -75,8 +73,8 @@ export function HumanAuthForms({
         return;
       }
 
-      router.push(safeNext);
-      router.refresh();
+      // Full navigation ensures fresh Supabase SSR auth cookies hit middleware cleanly.
+      window.location.assign(safeNext);
     } catch (err) {
       setServerError(
         err instanceof Error ? err.message : "Unable to sign in right now."
@@ -106,8 +104,7 @@ export function HumanAuthForms({
       }
 
       if (data.session) {
-        router.push("/onboarding");
-        router.refresh();
+        window.location.assign("/onboarding");
         return;
       }
 
