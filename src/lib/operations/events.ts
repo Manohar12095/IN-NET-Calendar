@@ -214,6 +214,17 @@ export async function updateEvent(
     throw new Error("Event not found");
   }
 
+  const effectiveStartAt =
+    input.start_at ?? (input.edit_scope === "occurrence" ? input.occurrence_start_at : undefined) ?? before.start_at;
+  const effectiveEndAt =
+    input.end_at !== undefined ? input.end_at : before.end_at;
+  if (
+    effectiveEndAt &&
+    new Date(effectiveEndAt).getTime() < new Date(effectiveStartAt).getTime()
+  ) {
+    throw new Error("Event end time must be at or after the start time");
+  }
+
   // Edit single occurrence: add exception to series & spawn detached override event
   if (
     input.edit_scope === "occurrence" &&

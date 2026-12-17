@@ -169,3 +169,71 @@ describe("Phase 10 — ICS Export/Import & Analytics Aggregation", () => {
     expect(metrics.byCategory[0]?.open).toBe(1);
   });
 });
+
+describe("Input validation — event/task time ranges & recurrence rules", () => {
+  it("rejects events whose end_at is before start_at and accepts valid ranges", async () => {
+    const { createEventSchema } = await import("@/lib/schemas/event");
+    const bad = createEventSchema.safeParse({
+      title: "Bad range",
+      start_at: "2026-12-20T11:00:00+05:30",
+      end_at: "2026-12-20T10:00:00+05:30",
+    });
+    expect(bad.success).toBe(false);
+    const noEnd = createEventSchema.safeParse({
+      title: "No end",
+      start_at: "2026-12-20T11:00:00+05:30",
+    });
+    expect(noEnd.success).toBe(true);
+    const equal = createEventSchema.safeParse({
+      title: "Zero length",
+      start_at: "2026-12-20T11:00:00+05:30",
+      end_at: "2026-12-20T11:00:00+05:30",
+    });
+    expect(equal.success).toBe(true);
+  });
+
+  it("rejects invalid RRULE strings on events and tasks", async () => {
+    const { createEventSchema, updateEventSchema } = await import(
+      "@/lib/schemas/event"
+    );
+    const { createTaskSchema, updateTaskSchema } = await import(
+      "@/lib/schemas/task"
+    );
+    expect(
+      createEventSchema.safeParse({
+        title: "Bad rrule",
+        start_at: "2026-12-20T11:00:00+05:30",
+        rrule: "NOT-A-RULE",
+      }).success
+    ).toBe(false);
+    expect(
+      createEventSchema.safeParse({
+        title: "Good rrule",
+        start_at: "2026-12-20T11:00:00+05:30",
+        rrule: "RRULE:FREQ=WEEKLY;BYDAY=MO",
+      }).success
+    ).toBe(true);
+    expect(
+      createEventSchema.safeParse({
+        title: "Empty rrule",
+        start_at: "2026-12-20T11:00:00+05:30",
+        rrule: "",
+      }).success
+    ).toBe(true);
+    expect(updateEventSchema.safeParse({ rrule: "NOT-A-RULE" }).success).toBe(
+      false
+    );
+    expect(
+      createTaskSchema.safeParse({ title: "Task", rrule: "GARBAGE" }).success
+    ).toBe(false);
+    expect(
+      createTaskSchema.safeParse({
+        title: "Task",
+        rrule: "FREQ=DAILY",
+      }).success
+    ).toBe(true);
+    expect(updateTaskSchema.safeParse({ rrule: "GARBAGE" }).success).toBe(
+      false
+    );
+  });
+});

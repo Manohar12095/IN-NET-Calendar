@@ -1,8 +1,20 @@
 import { z } from "zod";
+import { validateRRule } from "@/lib/engines/recurrence";
 import { timezoneSchema } from "@/lib/schemas/profile";
 
 const CONTROL_CHAR_REGEX = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+
+const rruleField = z
+  .string()
+  .trim()
+  .max(500)
+  .nullable()
+  .optional()
+  .refine(
+    (value) => !value || validateRRule(value).valid,
+    "Recurrence rule (RRULE) is invalid"
+  );
 
 export const createEventSchema = z
   .object({
@@ -24,7 +36,7 @@ export const createEventSchema = z
       .nullable()
       .optional(),
     notes: z.string().trim().max(10000).nullable().optional(),
-    rrule: z.string().trim().max(500).nullable().optional(),
+    rrule: rruleField,
     rrule_exceptions: z
       .array(z.string().datetime({ offset: true }))
       .nullable()
@@ -32,7 +44,16 @@ export const createEventSchema = z
     timezone: timezoneSchema.optional(),
     task_id: z.string().uuid().nullable().optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (obj) =>
+      !obj.end_at ||
+      new Date(obj.end_at).getTime() >= new Date(obj.start_at).getTime(),
+    {
+      message: "End time must be at or after the start time",
+      path: ["end_at"],
+    }
+  );
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
@@ -57,7 +78,7 @@ export const updateEventSchema = z
       .nullable()
       .optional(),
     notes: z.string().trim().max(10000).nullable().optional(),
-    rrule: z.string().trim().max(500).nullable().optional(),
+    rrule: rruleField,
     rrule_exceptions: z
       .array(z.string().datetime({ offset: true }))
       .nullable()

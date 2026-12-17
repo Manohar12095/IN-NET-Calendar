@@ -28,6 +28,12 @@ export async function POST(
     if (!connection) {
       return noStoreJson({ error: "Connection not found" }, { status: 404 });
     }
+    if (connection.provider !== "telegram" && connection.provider !== "whatsapp") {
+      return noStoreJson(
+        { error: "Link codes are only available for Telegram and WhatsApp connections." },
+        { status: 400 }
+      );
+    }
 
     const { code, expires_at } = await generateLinkCodeForConnection({
       db,

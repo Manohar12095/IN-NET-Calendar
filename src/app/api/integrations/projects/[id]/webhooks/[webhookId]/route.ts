@@ -4,10 +4,11 @@ import {
   deleteProjectWebhook,
   updateProjectWebhook,
 } from "@/lib/integrations/projects";
-import { noStoreJson } from "@/lib/security/request-guard";
+import { noStoreJson, verifySameOriginMutation } from "@/lib/security/request-guard";
 import {
   handleOperationError,
   requireHumanJsonMutation,
+  requireHumanSession,
 } from "@/lib/security/route-helper";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +75,10 @@ export async function DELETE(
   request: Request,
   context: RouteContext
 ): Promise<Response> {
-  const auth = await requireHumanJsonMutation(request, "integrations:webhooks:delete", 40);
+  const originCheck = verifySameOriginMutation(request);
+  if (!originCheck.ok) return originCheck.response;
+
+  const auth = await requireHumanSession("integrations:webhooks:delete", 40);
   if (!auth.ok) return auth.response;
 
   try {

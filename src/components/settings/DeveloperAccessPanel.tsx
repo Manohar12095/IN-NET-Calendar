@@ -142,11 +142,9 @@ export function DeveloperAccessPanel({
   const [agentLinkScopes, setAgentLinkScopes] = useState(DEFAULT_SCOPES);
   const [agentLinkNotice, setAgentLinkNotice] = useState<string | null>(null);
 
-  const [feedUrl, setFeedUrl] = useState<string | null>(() =>
-    initialFeedToken && typeof window !== "undefined"
-      ? `${window.location.origin}/api/feed/ics?token=${encodeURIComponent(initialFeedToken)}`
-      : null
-  );
+  // Start as null on both server and first client render so hydration matches;
+  // the effect below fills in the origin-qualified URL after mount.
+  const [feedUrl, setFeedUrl] = useState<string | null>(null);
 
   const [icsPreview, setIcsPreview] = useState<
     Array<{ title: string; start_at: string; rrule: string | null }>

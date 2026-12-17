@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateRRule } from "@/lib/engines/recurrence";
 
 export const taskStatusEnum = z.enum([
   "todo",
@@ -10,6 +11,17 @@ export const taskStatusEnum = z.enum([
 export const taskUrgencyEnum = z.enum(["emergency", "high", "medium", "low"]);
 
 const CONTROL_CHAR_REGEX = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
+
+const taskRruleField = z
+  .string()
+  .trim()
+  .max(500)
+  .nullable()
+  .optional()
+  .refine(
+    (value) => !value || validateRRule(value).valid,
+    "Recurrence rule (RRULE) is invalid"
+  );
 
 export const createTaskSchema = z
   .object({
@@ -35,7 +47,7 @@ export const createTaskSchema = z
       .nullable()
       .optional(),
     parent_task_id: z.string().uuid().nullable().optional(),
-    rrule: z.string().trim().max(500).nullable().optional(),
+    rrule: taskRruleField,
     tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
     depends_on: z.array(z.string().uuid()).max(20).optional(),
   })
@@ -68,7 +80,7 @@ export const updateTaskSchema = z
       .nullable()
       .optional(),
     parent_task_id: z.string().uuid().nullable().optional(),
-    rrule: z.string().trim().max(500).nullable().optional(),
+    rrule: taskRruleField,
     rrule_exceptions: z
       .array(z.string().datetime({ offset: true }))
       .nullable()
