@@ -27,36 +27,92 @@ Deno.serve(async (req: Request) => {
   const now = new Date();
   let carriedTotal = 0;
 
-  for (const profile of profiles ?? []) {
-    const tz = profile.timezone || "UTC";
-    const localParts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: tz,
+  const partsAt = (date: Date, timeZone: string) => {
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
-      hour12: false,
-    }).formatToParts(now);
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const parts = formatter.formatToParts(date);
+    const get = (type: string) =>
+      Number(parts.find((p) => p.type === type)?.value ?? "0");
+    return {
+      year: get("year"),
+      month: get("month"),
+      day: get("day"),
+      hour: get("hour"),
+      minute: get("minute"),
+      second: get("second"),
+    };
+  };
 
-    const getPart = (type: string) =>
-      localParts.find((p) => p.type === type)?.value ?? "";
-    const localHour = Number(getPart("hour"));
+  const zonedWallTimeToUtc = (
+    y: number,
+    m: number,
+    d: number,
+    h: number,
+    min: number,
+    timeZone: string
+  ): Date => {
+    const guess = Date.UTC(y, m - 1, d, h, min, 0);
+    const asLocal = partsAt(new Date(guess), timeZone);
+    const localAsUtc = Date.UTC(
+      asLocal.year,
+      asLocal.month - 1,
+      asLocal.day,
+      asLocal.hour,
+      asLocal.minute,
+      asLocal.second
+    );
+    const offset = localAsUtc - guess;
+    let result = guess - offset;
+    // Re-check once in case the offset changed across a DST boundary.
+    const check = partsAt(new Date(result), timeZone);
+    const checkAsUtc = Date.UTC(
+      check.year,
+      check.month - 1,
+      check.day,
+      check.hour,
+      check.minute,
+      check.second
+    );
+    result -= checkAsUtc - result;
+    return new Date(result);
+  };
+
+  for (const profile of profiles ?? []) {
+    const tz = profile.timezone || "UTC";
+    let local;
+    try {
+      local = partsAt(now, tz);
+    } catch {
+      local = partsAt(now, "UTC");
+    }
 
     // Run carry-forward during the user's midnight hour (00:00 - 00:59 local)
-    if (localHour !== 0) continue;
+    if (local.hour !== 0) continue;
 
-    const todayLocal = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
     // Compute exact UTC instant of local 00:00:00 in user's timezone
-    const utcMidnightApprox = new Date(`${todayLocal}T00:00:00Z`);
-    const localAtUtcMid = new Date(
-      utcMidnightApprox.toLocaleString("en-US", { timeZone: tz })
-    );
-    const utcAtUtcMid = new Date(
-      utcMidnightApprox.toLocaleString("en-US", { timeZone: "UTC" })
-    );
-    const offsetMs = localAtUtcMid.getTime() - utcAtUtcMid.getTime();
-    const midnightApproxUtc = new Date(
-      utcMidnightApprox.getTime() - offsetMs
+    const safeTz = (() => {
+      try {
+        partsAt(now, tz);
+        return tz;
+      } catch {
+        return "UTC";
+      }
+    })();
+    const midnightApproxUtc = zonedWallTimeToUtc(
+      local.year,
+      local.month,
+      local.day,
+      0,
+      0,
+      safeTz
     ).toISOString();
 
     const { data: overdueTasks } = await admin

@@ -49,17 +49,29 @@ export async function PATCH(request: Request): Promise<Response> {
     const nowIso = new Date().toISOString();
 
     if (input.mark_all) {
-      await mut.value.db
+      const { error } = await mut.value.db
         .from("notifications")
         .update({ read_at: nowIso })
         .eq("user_id", mut.value.ctx.userId)
         .is("read_at", null);
+      if (error) {
+        return noStoreJson(
+          { error: "Unable to update notifications." },
+          { status: 500 }
+        );
+      }
     } else if (input.id) {
-      await mut.value.db
+      const { error } = await mut.value.db
         .from("notifications")
         .update({ read_at: nowIso })
         .eq("id", input.id)
         .eq("user_id", mut.value.ctx.userId);
+      if (error) {
+        return noStoreJson(
+          { error: "Unable to update notifications." },
+          { status: 500 }
+        );
+      }
     }
 
     return noStoreJson({ updated: true });

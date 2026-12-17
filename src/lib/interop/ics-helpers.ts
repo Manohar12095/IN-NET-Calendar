@@ -1,4 +1,5 @@
 import { createEvents, type DateArray, type EventAttributes } from "ics";
+import { fromZonedTime } from "date-fns-tz";
 import type { EventRow } from "@/types/database";
 
 export interface ParsedIcsEventInput {
@@ -9,6 +10,8 @@ export interface ParsedIcsEventInput {
   end_at: string;
   all_day: boolean;
   rrule: string | null;
+  rrule_exceptions: string[] | null;
+  timezone: string;
 }
 
 function isoToUtcDateArray(iso: string): DateArray {
@@ -46,6 +49,9 @@ export function buildIcsFromEvents(
         recurrenceRule: ev.rrule
           ? ev.rrule.replace(/^RRULE:/i, "")
           : undefined,
+        exclusionDates: ev.rrule_exceptions?.length
+          ? ev.rrule_exceptions.map(isoToUtcDateArray)
+          : undefined,
       };
       return base;
     });
@@ -72,27 +78,91 @@ export function buildIcsFromEvents(
   return value;
 }
 
-function parseIcsDateValue(rawValue: string): {
+function parseIcsParams(rawKey: string): Record<string, string> {
+  const params: Record<string, string> = {};
+  const parts = rawKey.split(";").slice(1);
+  for (const part of parts) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    const name = part.slice(0, eq).trim().toUpperCase();
+    const value = part
+      .slice(eq + 1)
+      .trim()
+      .replace(/^"(.*)"$/, "$1");
+    params[name] = value;
+  }
+  return params;
+}
+
+function isValidTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveIsoInTimeZone(
+  y: string,
+  m: string,
+  d: string,
+  hh: string,
+  mm: string,
+  ss: string,
+  timeZone: string
+): string {
+  const naive = `${y}-${m}-${d}T${hh}:${mm}:${ss}`;
+  try {
+    return fromZonedTime(naive, timeZone).toISOString();
+  } catch {
+    // Unknown/invalid TZID: fall back to treating the wall time as UTC.
+    return `${y}-${m}-${d}T${hh}:${mm}:${ss}.000Z`;
+  }
+}
+
+function parseIcsDateValue(
+  rawValue: string,
+  params: Record<string, string>,
+  defaultTimeZone: string
+): {
   iso: string;
   allDay: boolean;
+  timeZone: string;
 } | null {
   const v = rawValue.trim();
-  // All-day format YYYYMMDD
+  const valueType = params.VALUE?.toUpperCase();
+  // All-day format YYYYMMDD (VALUE=DATE or bare date)
   const dateOnly = /^(\d{4})(\d{2})(\d{2})$/.exec(v);
-  if (dateOnly) {
-    const [, y, m, d] = dateOnly;
+  if (dateOnly && (valueType === "DATE" || valueType === undefined)) {
+    const [, y = "", m = "", d = ""] = dateOnly;
+    const requested = defaultTimeZone || "UTC";
+    const timeZone = isValidTimeZone(requested) ? requested : "UTC";
     return {
-      iso: `${y}-${m}-${d}T00:00:00.000Z`,
+      iso: resolveIsoInTimeZone(y, m, d, "00", "00", "00", timeZone),
       allDay: true,
+      timeZone,
     };
   }
-  // DateTime YYYYMMDDTHHMMSS(Z)?
-  const dateTime = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/i.exec(v);
+  // DateTime YYYYMMDDTHHMMSS(Z)? or YYYYMMDDTHHMM
+  const dateTime =
+    /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)$/i.exec(v);
   if (dateTime) {
-    const [, y, m, d, hh, mm, ss] = dateTime;
+    const [, y = "", m = "", d = "", hh = "", mm = "", ssRaw, z] = dateTime;
+    const ss = ssRaw ?? "00";
+    if (z) {
+      return {
+        iso: `${y}-${m}-${d}T${hh}:${mm}:${ss}.000Z`,
+        allDay: false,
+        timeZone: "UTC",
+      };
+    }
+    const requested = params.TZID || defaultTimeZone || "UTC";
+    const timeZone = isValidTimeZone(requested) ? requested : "UTC";
     return {
-      iso: `${y}-${m}-${d}T${hh}:${mm}:${ss}.000Z`,
+      iso: resolveIsoInTimeZone(y, m, d, hh, mm, ss, timeZone),
       allDay: false,
+      timeZone,
     };
   }
   return null;
@@ -106,7 +176,10 @@ function unescapeIcsText(val: string): string {
     .replace(/\\\\/g, "\\");
 }
 
-export function parseIcsTextToEvents(icsText: string): ParsedIcsEventInput[] {
+export function parseIcsTextToEvents(
+  icsText: string,
+  defaultTimeZone = "UTC"
+): ParsedIcsEventInput[] {
   // Unfold RFC 5545 folded lines
   const unfolded = icsText
     .replace(/\r\n[ \t]/g, "")
@@ -121,7 +194,13 @@ export function parseIcsTextToEvents(icsText: string): ParsedIcsEventInput[] {
     const trimmed = line.trim();
     if (trimmed === "BEGIN:VEVENT") {
       inEvent = true;
-      current = { all_day: false, description: null, location: null, rrule: null };
+      current = {
+        all_day: false,
+        description: null,
+        location: null,
+        rrule: null,
+        rrule_exceptions: null,
+      };
       continue;
     }
     if (trimmed === "END:VEVENT") {
@@ -141,6 +220,8 @@ export function parseIcsTextToEvents(icsText: string): ParsedIcsEventInput[] {
           end_at: endAt,
           all_day: Boolean(current.all_day),
           rrule: current.rrule ?? null,
+          rrule_exceptions: current.rrule_exceptions ?? null,
+          timezone: current.timezone ?? "UTC",
         });
       }
       inEvent = false;
@@ -151,8 +232,9 @@ export function parseIcsTextToEvents(icsText: string): ParsedIcsEventInput[] {
 
     const colonIdx = line.indexOf(":");
     if (colonIdx <= 0) continue;
-    const rawKey = line.slice(0, colonIdx).toUpperCase();
-    const key = rawKey.split(";")[0] ?? rawKey;
+    const rawKey = line.slice(0, colonIdx);
+    const key = (rawKey.split(";")[0] ?? rawKey).toUpperCase();
+    const params = parseIcsParams(rawKey);
     const value = line.slice(colonIdx + 1).trim();
 
     if (key === "SUMMARY") {
@@ -162,18 +244,31 @@ export function parseIcsTextToEvents(icsText: string): ParsedIcsEventInput[] {
     } else if (key === "LOCATION") {
       current.location = unescapeIcsText(value);
     } else if (key === "DTSTART") {
-      const dt = parseIcsDateValue(value);
+      const dt = parseIcsDateValue(value, params, defaultTimeZone);
       if (dt) {
         current.start_at = dt.iso;
         current.all_day = dt.allDay;
+        current.timezone = dt.timeZone;
       }
     } else if (key === "DTEND") {
-      const dt = parseIcsDateValue(value);
+      const dt = parseIcsDateValue(value, params, defaultTimeZone);
       if (dt) {
         current.end_at = dt.iso;
       }
     } else if (key === "RRULE" && value) {
       current.rrule = value.replace(/^RRULE:/i, "");
+    } else if (key === "EXDATE" && value) {
+      const exceptions: string[] = [];
+      for (const part of value.split(",")) {
+        const dt = parseIcsDateValue(part.trim(), params, defaultTimeZone);
+        if (dt) exceptions.push(dt.iso);
+      }
+      if (exceptions.length > 0) {
+        current.rrule_exceptions = [
+          ...(current.rrule_exceptions ?? []),
+          ...exceptions,
+        ];
+      }
     }
   }
 

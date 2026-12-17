@@ -170,11 +170,13 @@ export async function getTasks(
 
   if (query.search && query.search.trim().length > 0) {
     const q = query.search.trim().toLowerCase();
+    const tagQ = q.startsWith("#") ? q.slice(1) : q;
     enriched = enriched.filter(
       (t) =>
         t.title.toLowerCase().includes(q) ||
         (t.description ?? "").toLowerCase().includes(q) ||
-        t.tags.some((tag) => tag.toLowerCase().includes(q))
+        (tagQ.length > 0 &&
+          t.tags.some((tag) => tag.toLowerCase().includes(tagQ)))
     );
   }
 

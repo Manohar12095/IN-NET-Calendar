@@ -70,6 +70,11 @@ export async function POST(request: Request): Promise<Response> {
       .single();
 
     if (keyErr || !apiKey) {
+      // Avoid leaving an orphan agent account when credential creation fails.
+      await adminDb
+        .from("agent_accounts")
+        .delete()
+        .eq("id", agentAccount.id);
       return noStoreJson(
         { error: keyErr?.message ?? "Failed to create unlinked credential" },
         { status: 500 }

@@ -141,8 +141,13 @@ export async function PATCH(request: Request): Promise<Response> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .update(updatePayload)
-    .eq("id", user.id)
+    .upsert(
+      {
+        id: user.id,
+        ...updatePayload,
+      },
+      { onConflict: "id" }
+    )
     .select("*")
     .single();
 

@@ -229,7 +229,10 @@ export function DeveloperAccessPanel({
   };
 
   const handleRevokeKey = async (id: string) => {
-    const res = await fetch(`/api/keys/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/keys/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+    });
     if (res.ok) await loadDeveloperData();
   };
 
@@ -257,7 +260,10 @@ export function DeveloperAccessPanel({
   };
 
   const handleRevokeLink = async (id: string) => {
-    const res = await fetch(`/api/agent-links/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/agent-links/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+    });
     if (res.ok) await loadDeveloperData();
   };
 

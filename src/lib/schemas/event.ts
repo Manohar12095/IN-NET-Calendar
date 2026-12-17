@@ -25,7 +25,11 @@ export const createEventSchema = z
       .optional(),
     notes: z.string().trim().max(10000).nullable().optional(),
     rrule: z.string().trim().max(500).nullable().optional(),
-    timezone: timezoneSchema.optional().default("UTC"),
+    rrule_exceptions: z
+      .array(z.string().datetime({ offset: true }))
+      .nullable()
+      .optional(),
+    timezone: timezoneSchema.optional(),
     task_id: z.string().uuid().nullable().optional(),
   })
   .strict();

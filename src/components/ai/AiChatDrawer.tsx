@@ -92,7 +92,10 @@ export function AiChatDrawer() {
     stop,
     clearError,
   } = useChat({
-    id: conversationId ?? "innet-new-chat",
+    // Keep the chat instance id stable: changing `id` recreates the internal
+    // Chat and would wipe the streamed reply when a new conversation id is
+    // returned in the X-AI-Conversation-Id response header.
+    id: "innet-ai-planner",
     transport,
     onFinish: async () => {
       await Promise.all([
@@ -188,6 +191,7 @@ export function AiChatDrawer() {
   const handleDeleteConversation = async (id: string) => {
     const res = await fetch(`/api/ai/conversations/${id}`, {
       method: "DELETE",
+      headers: { "Content-Type": "application/json" },
     });
     if (res.ok) {
       setConversations((prev) => prev.filter((c) => c.id !== id));

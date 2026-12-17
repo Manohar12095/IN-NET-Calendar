@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseIcsTextToEvents } from "@/lib/interop/ics-helpers";
-import { createEvent } from "@/lib/planning-operations";
+import { createEvent, getUserTimezone } from "@/lib/planning-operations";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
 
@@ -22,7 +22,8 @@ export async function POST(request: Request): Promise<Response> {
 
     const { db, ctx, body } = auth.value;
     const parsed = importIcsSchema.parse(body);
-    const parsedEvents = parseIcsTextToEvents(parsed.icsText);
+    const timezone = await getUserTimezone(db, ctx);
+    const parsedEvents = parseIcsTextToEvents(parsed.icsText, timezone);
 
     if (!parsed.confirm) {
       return noStoreJson({
@@ -45,6 +46,8 @@ export async function POST(request: Request): Promise<Response> {
           end_at: ev.end_at,
           all_day: ev.all_day,
           rrule: ev.rrule,
+          rrule_exceptions: ev.rrule_exceptions,
+          timezone: ev.timezone,
           category_id: parsed.categoryId ?? null,
         });
         createdCount += 1;

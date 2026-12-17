@@ -187,7 +187,7 @@ export async function recordApiRequest(
 
 export async function authenticateApiRequest(
   request: Request,
-  requiredScope: ApiScope,
+  requiredScope: ApiScope | null,
   options?: { actor?: "api_key" | "mcp" }
 ): Promise<
   | { ok: true; value: AuthenticatedApiActor }
@@ -344,7 +344,10 @@ export async function authenticateApiRequest(
     };
   }
 
-  if (!hasPermissionScope(matchedKey.permissions, requiredScope)) {
+  if (
+    requiredScope !== null &&
+    !hasPermissionScope(matchedKey.permissions, requiredScope)
+  ) {
     await recordApiRequest(adminDb, {
       apiKeyId: matchedKey.id,
       userId: matchedKey.user_id,

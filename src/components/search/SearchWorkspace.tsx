@@ -95,6 +95,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
   async function deleteSavedFilter(id: string): Promise<void> {
     await fetch(`/api/saved-filters?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
+      headers: { "Content-Type": "application/json" },
     });
     void qc.invalidateQueries({ queryKey: ["saved-filters"] });
   }

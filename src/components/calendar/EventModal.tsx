@@ -46,7 +46,10 @@ export function EventModal({
   const updateEvent = useUpdateEventMutation();
   const deleteEvent = useDeleteEventMutation();
 
-  const evTz = editingEvent?.timezone || timezone;
+  // Display and edit in the user's profile timezone so the modal matches the
+  // calendar view (which always renders occurrences in profile timezone),
+  // even for events imported/created via API with a different stored timezone.
+  const evTz = timezone;
   const fallbackDate =
     defaultDateKey ??
     formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");

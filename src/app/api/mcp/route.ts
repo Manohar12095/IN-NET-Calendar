@@ -53,7 +53,9 @@ function forbiddenScopeResult(scope: ApiScope) {
 }
 
 async function handleMcpHttp(request: Request): Promise<Response> {
-  const auth = await authenticateApiRequest(request, "read", { actor: "mcp" });
+  // Scope checks are enforced per tool below so write-only keys can use
+  // create/update/complete/delete tools over MCP without a read scope.
+  const auth = await authenticateApiRequest(request, null, { actor: "mcp" });
   if (!auth.ok) return auth.response;
 
   const { adminDb, ctx, permissions, apiKeyId, userId, startedAt } = auth.value;
@@ -71,6 +73,9 @@ async function handleMcpHttp(request: Request): Promise<Response> {
       inputSchema: z.object({ dateIso: z.string().optional() }),
     },
     async ({ dateIso }) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
       const summary = await getDailySummary(adminDb, ctx, dateIso);
       return jsonResult(summary);
     }
@@ -89,7 +94,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         search: z.string().optional(),
       }),
     },
-    async (args) => jsonResult(await getTasks(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await getTasks(adminDb, ctx, args));
+    }
   );
 
   server.registerTool(
@@ -160,7 +170,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         range_end: z.string().datetime({ offset: true }),
       }),
     },
-    async (args) => jsonResult(await getEvents(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await getEvents(adminDb, ctx, args));
+    }
   );
 
   server.registerTool(
@@ -224,7 +239,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
           .optional(),
       }),
     },
-    async (args) => jsonResult(await getReminders(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await getReminders(adminDb, ctx, args));
+    }
   );
 
   server.registerTool(
@@ -250,7 +270,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         range_end: z.string().datetime({ offset: true }),
       }),
     },
-    async (args) => jsonResult(await getCalendar(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await getCalendar(adminDb, ctx, args));
+    }
   );
 
   server.registerTool(
@@ -263,7 +288,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         duration_minutes: z.number().int().min(10).max(720).default(30),
       }),
     },
-    async (args) => jsonResult(await findFreeSlots(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await findFreeSlots(adminDb, ctx, args));
+    }
   );
 
   server.registerTool(
@@ -274,7 +304,12 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         q: z.string().min(1).max(160),
       }),
     },
-    async (args) => jsonResult(await search(adminDb, ctx, args))
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      return jsonResult(await search(adminDb, ctx, args));
+    }
   );
 
   const transport = new WebStandardStreamableHTTPServerTransport({
@@ -301,5 +336,9 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  return handleMcpHttp(request);
+}
+
+export async function DELETE(request: Request): Promise<Response> {
   return handleMcpHttp(request);
 }

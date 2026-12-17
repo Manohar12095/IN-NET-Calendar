@@ -157,6 +157,7 @@ export async function createEvent(
   rawInput: unknown
 ): Promise<{ event: EventRow; auditLogId: string | null }> {
   const input = createEventSchema.parse(rawInput);
+  const timezone = input.timezone ?? (await getUserTimezone(db, ctx));
 
   const { data, error } = await db
     .from("events")
@@ -172,7 +173,8 @@ export async function createEvent(
       color: input.color ?? null,
       notes: input.notes ?? null,
       rrule: input.rrule ?? null,
-      timezone: input.timezone,
+      rrule_exceptions: input.rrule_exceptions ?? null,
+      timezone,
       task_id: input.task_id ?? null,
     })
     .select("*")

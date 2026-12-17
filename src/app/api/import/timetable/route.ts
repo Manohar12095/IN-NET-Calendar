@@ -1,7 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
+import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { z } from "zod";
-import { createEvent } from "@/lib/planning-operations";
+import { createEvent, getUserTimezone } from "@/lib/planning-operations";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
 
@@ -43,10 +44,15 @@ const extractedTimetableSchema = z.object({
   ),
 });
 
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
 function buildNextWeekOccurrencePair(
   dayCode: "MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU",
   startHhmm: string,
-  endHhmm: string
+  endHhmm: string,
+  timeZone = "UTC"
 ): { start_at: string; end_at: string; rrule: string } {
   const dayMap: Record<string, number> = {
     SU: 0,
@@ -57,22 +63,38 @@ function buildNextWeekOccurrencePair(
     FR: 5,
     SA: 6,
   };
-  const now = new Date();
   const targetDay = dayMap[dayCode] ?? 1;
-  const diff = (targetDay - now.getUTCDay() + 7) % 7;
-  const baseDate = new Date(now);
-  baseDate.setUTCDate(baseDate.getUTCDate() + diff);
+  const localNow = toZonedTime(new Date(), timeZone);
+  const diff = (targetDay - localNow.getDay() + 7) % 7;
+  const baseDate = new Date(
+    Date.UTC(
+      localNow.getFullYear(),
+      localNow.getMonth(),
+      localNow.getDate() + diff
+    )
+  );
+  const datePart = `${baseDate.getUTCFullYear()}-${pad2(
+    baseDate.getUTCMonth() + 1
+  )}-${pad2(baseDate.getUTCDate())}`;
 
   const [sh = "09", sm = "00"] = startHhmm.split(":");
   const [eh = "10", em = "00"] = endHhmm.split(":");
 
-  const start = new Date(baseDate);
-  start.setUTCHours(Number(sh) || 9, Number(sm) || 0, 0, 0);
+  const toInstant = (hh: string, mm: string, fallbackHour: number) => {
+    const hours = Number(hh);
+    const minutes = Number(mm);
+    const h = Number.isFinite(hours) ? hours : fallbackHour;
+    const m = Number.isFinite(minutes) ? minutes : 0;
+    return fromZonedTime(
+      `${datePart}T${pad2(h)}:${pad2(m)}:00`,
+      timeZone
+    );
+  };
 
-  const end = new Date(baseDate);
-  end.setUTCHours(Number(eh) || 10, Number(em) || 0, 0, 0);
+  const start = toInstant(sh, sm, 9);
+  let end = toInstant(eh, em, 10);
   if (end <= start) {
-    end.setTime(start.getTime() + 3600_000);
+    end = new Date(start.getTime() + 3600_000);
   }
 
   return {
@@ -94,6 +116,7 @@ export async function POST(request: Request): Promise<Response> {
 
     const { db, ctx, body } = auth.value;
     const parsed = timetableExtractRequestSchema.parse(body);
+    const timezone = await getUserTimezone(db, ctx);
 
     if (parsed.mode === "commit") {
       let createdCount = 0;
@@ -105,6 +128,7 @@ export async function POST(request: Request): Promise<Response> {
           end_at: item.end_at,
           all_day: false,
           rrule: item.rrule ?? null,
+          timezone,
           category_id: parsed.categoryId ?? null,
         });
         createdCount += 1;
@@ -152,7 +176,8 @@ export async function POST(request: Request): Promise<Response> {
       const timing = buildNextWeekOccurrencePair(
         item.day_of_week,
         item.start_hhmm,
-        item.end_hhmm
+        item.end_hhmm,
+        timezone
       );
       return {
         title: item.title,
