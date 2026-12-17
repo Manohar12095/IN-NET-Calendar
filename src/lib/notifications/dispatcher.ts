@@ -5,6 +5,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { ReminderEmail } from "@/emails/ReminderEmail";
 import { sendReminderToConnections } from "@/lib/integrations/notify";
+import { getSiteUrl } from "@/lib/integrations/catalog";
 import { scheduleProjectEvent } from "@/lib/integrations/outbound";
 
 export function isWithinQuietHours(
@@ -67,8 +68,7 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
   const resend = resendApiKey ? new Resend(resendApiKey) : null;
   const emailFrom =
     process.env.EMAIL_FROM?.trim() || "IN NET Calendar <onboarding@resend.dev>";
-  const appUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+  const appUrl = getSiteUrl("http://localhost:3000");
 
   let pushed = 0;
   let emailed = 0;

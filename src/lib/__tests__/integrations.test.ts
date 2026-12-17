@@ -16,6 +16,7 @@ import {
 import { checkLinkAttempt } from "@/lib/integrations/linking";
 import { mapAuditEntryToProjectEvent } from "@/lib/integrations/outbound";
 import { BOT_HELP_TEXT, executeCommand } from "@/lib/integrations/commands";
+import { getSiteUrl } from "@/lib/integrations/catalog";
 import type { IntegrationConnection } from "@/lib/integrations/types";
 
 beforeAll(() => {
@@ -267,5 +268,77 @@ describe("chat command routing", () => {
     expect(result.ok).toBe(true);
     expect(result.action).toBe("help");
     expect(result.text).toContain("remind me to call");
+  });
+});
+
+describe("site URL resolution", () => {
+  const keys = [
+    "NEXT_PUBLIC_SITE_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "VERCEL_URL",
+  ];
+
+  function withEnv(
+    env: Partial<Record<(typeof keys)[number], string | undefined>>,
+    run: () => void
+  ): void {
+    const previous: Record<string, string | undefined> = {};
+    for (const key of keys) {
+      previous[key] = process.env[key];
+      if (env[key] === undefined) delete process.env[key];
+      else process.env[key] = env[key];
+    }
+    try {
+      run();
+    } finally {
+      for (const key of keys) {
+        if (previous[key] === undefined) delete process.env[key];
+        else process.env[key] = previous[key];
+      }
+    }
+  }
+
+  it("prefers a public configured site URL", () => {
+    withEnv(
+      {
+        NEXT_PUBLIC_SITE_URL: "https://calendar.example.com/some/path",
+        VERCEL_PROJECT_PRODUCTION_URL: "in-net-calendar.vercel.app",
+      },
+      () => {
+        expect(getSiteUrl("http://localhost:3000")).toBe(
+          "https://calendar.example.com"
+        );
+      }
+    );
+  });
+
+  it("never lets a localhost configured URL hijack a public request origin", () => {
+    withEnv(
+      {
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+        VERCEL_PROJECT_PRODUCTION_URL: undefined,
+        VERCEL_URL: undefined,
+      },
+      () => {
+        expect(getSiteUrl("https://in-net-calendar.vercel.app")).toBe(
+          "https://in-net-calendar.vercel.app"
+        );
+      }
+    );
+  });
+
+  it("falls back to the Vercel production host when the request origin is local", () => {
+    withEnv(
+      {
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+        VERCEL_PROJECT_PRODUCTION_URL: "in-net-calendar.vercel.app",
+        VERCEL_URL: "in-net-calendar-abc.vercel.app",
+      },
+      () => {
+        expect(getSiteUrl("http://localhost:3000")).toBe(
+          "https://in-net-calendar.vercel.app"
+        );
+      }
+    );
   });
 });

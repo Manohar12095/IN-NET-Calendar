@@ -83,16 +83,60 @@ const PROVIDERS: ProviderDefinition[] = [
   },
 ];
 
+function normalizeOrigin(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    return new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`)
+      .origin;
+  } catch {
+    return null;
+  }
+}
+
+function isLocalOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host === "[::1]" ||
+      host === "::1"
+    );
+  } catch {
+    return false;
+  }
+}
+
 function getSiteUrl(fallbackOrigin: string): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      // fall through
+  const fallback = normalizeOrigin(fallbackOrigin) ?? "http://localhost:3000";
+  const configured =
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "") ?? null;
+
+  // A public configured URL wins; a localhost build-time value must never
+  // hijack a public deployment.
+  if (configured && !isLocalOrigin(configured)) {
+    return configured;
+  }
+  if (!isLocalOrigin(fallback)) {
+    return fallback;
+  }
+
+  // On Vercel, request.url can occasionally resolve to localhost and a
+  // sensitive NEXT_PUBLIC_* env var can be empty at build time. Fall back to
+  // the system-provided production/deployment host instead.
+  for (const systemHost of [
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ]) {
+    const systemOrigin = normalizeOrigin(systemHost?.trim() ?? "");
+    if (systemOrigin && !isLocalOrigin(systemOrigin)) {
+      return systemOrigin;
     }
   }
-  return fallbackOrigin;
+
+  return configured ?? fallback;
 }
 
 export function getOAuthEnv(
