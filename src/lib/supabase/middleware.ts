@@ -48,6 +48,41 @@ export function isApiKeyPath(pathname: string): boolean {
   );
 }
 
+/**
+ * Resolve the browser-facing origin from forwarding headers instead of
+ * request.nextUrl, whose hostname can be the local bind address (localhost)
+ * rather than the host the user actually visited (127.0.0.1, preview alias,
+ * or custom domain). Relative same-origin redirects then keep working under
+ * proxies and CSP.
+ */
+export function resolveRequestOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const hostHeader = forwardedHost ?? request.headers.get("host");
+  const host = hostHeader?.split(",")[0]?.trim();
+  if (!host) return request.nextUrl.origin;
+
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  const protocol =
+    forwardedProto?.split(",")[0]?.trim() ||
+    request.nextUrl.protocol.replace(/:$/, "") ||
+    "https";
+  return `${protocol}://${host}`;
+}
+
+function buildRedirectUrl(
+  request: NextRequest,
+  pathname: string,
+  search?: Record<string, string>
+): URL {
+  const url = new URL(pathname, resolveRequestOrigin(request));
+  if (search) {
+    for (const [key, value] of Object.entries(search)) {
+      url.searchParams.set(key, value);
+    }
+  }
+  return url;
+}
+
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
 
@@ -68,16 +103,12 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     }
     if (isPublicAuthPath(pathname) || pathname === "/") {
       if (pathname === "/") {
-        const url = request.nextUrl.clone();
-        url.pathname = "/login";
-        return NextResponse.redirect(url);
+        return NextResponse.redirect(buildRedirectUrl(request, "/login"));
       }
       return NextResponse.next({ request });
     }
 
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(buildRedirectUrl(request, "/login"));
   }
 
   let response = NextResponse.next({ request });
@@ -117,32 +148,31 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   };
 
   if (pathname === "/") {
-    const url = request.nextUrl.clone();
-    url.pathname = user ? "/dashboard" : "/login";
-    return redirectWithCookies(url);
+    return redirectWithCookies(
+      buildRedirectUrl(request, user ? "/dashboard" : "/login")
+    );
   }
 
   if (!user && !isPublicAuthPath(pathname)) {
     if (pathname === "/reset-password") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/forgot-password";
-      url.searchParams.set("error", "recovery_required");
-      return redirectWithCookies(url);
+      return redirectWithCookies(
+        buildRedirectUrl(request, "/forgot-password", {
+          error: "recovery_required",
+        })
+      );
     }
 
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    if (pathname !== "/dashboard") {
-      url.searchParams.set("next", pathname);
-    }
-    return redirectWithCookies(url);
+    return redirectWithCookies(
+      buildRedirectUrl(
+        request,
+        "/login",
+        pathname !== "/dashboard" ? { next: pathname } : undefined
+      )
+    );
   }
 
   if (user && isPublicAuthPath(pathname) && !pathname.startsWith("/auth/")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    url.search = "";
-    return redirectWithCookies(url);
+    return redirectWithCookies(buildRedirectUrl(request, "/dashboard"));
   }
 
   return response;

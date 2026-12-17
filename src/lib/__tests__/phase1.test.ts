@@ -34,7 +34,9 @@ import {
 import {
   isApiKeyPath,
   isPublicAuthPath,
+  resolveRequestOrigin,
 } from "@/lib/supabase/middleware";
+import { NextRequest } from "next/server";
 import {
   SPLINE_DESKTOP_MIN_WIDTH_PX,
   SPLINE_SCENES,
@@ -71,6 +73,33 @@ describe("Phase 1 — Auth & Open-Redirect Security Guards", () => {
     expect(isApiKeyPath("/api/v1/tasks")).toBe(true);
     expect(isApiKeyPath("/api/mcp")).toBe(true);
     expect(isApiKeyPath("/api/profile")).toBe(false);
+  });
+
+  it("resolves middleware redirect origins from the browser-facing host headers", () => {
+    const directRequest = new NextRequest(
+      "http://localhost:3100/integrations",
+      { headers: { host: "127.0.0.1:3100" } }
+    );
+    expect(resolveRequestOrigin(directRequest)).toBe("http://127.0.0.1:3100");
+
+    const proxiedRequest = new NextRequest(
+      "http://localhost:3000/integrations",
+      {
+        headers: {
+          host: "internal:3000",
+          "x-forwarded-host": "in-net-calendar.vercel.app, proxy.internal",
+          "x-forwarded-proto": "https, http",
+        },
+      }
+    );
+    expect(resolveRequestOrigin(proxiedRequest)).toBe(
+      "https://in-net-calendar.vercel.app"
+    );
+
+    const fallbackRequest = new NextRequest("http://127.0.0.1:3100/docs");
+    expect(resolveRequestOrigin(fallbackRequest)).toBe(
+      fallbackRequest.nextUrl.origin
+    );
   });
 });
 

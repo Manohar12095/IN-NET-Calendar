@@ -94,7 +94,7 @@ export default function ApiDocsPage() {
             Connected Projects (Inbound Webhook &amp; Outbound Events)
           </div>
           <p className="text-xs text-muted-foreground">
-            Create a project in <Link href="/integrations" className="font-medium underline underline-offset-2">Integrations</Link> to get a scoped API key, an inbound webhook URL, and signed outbound webhooks for task/event/reminder events.
+            Create a project in <Link href="/integrations" prefetch={false} className="font-medium underline underline-offset-2">Integrations</Link> to get a scoped API key, an inbound webhook URL, and signed outbound webhooks for task/event/reminder events.
           </p>
           <pre className="overflow-x-auto rounded-xl bg-muted/60 p-4 font-mono text-xs leading-relaxed">
 {`# Natural language or structured action to your project's inbound URL
