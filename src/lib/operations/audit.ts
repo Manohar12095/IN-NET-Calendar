@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import {
+  mapAuditEntryToProjectEvent,
+  scheduleProjectEvent,
+} from "@/lib/integrations/outbound";
 import type { Database, Json } from "@/types/database";
 
 export type ActorType =
@@ -7,6 +11,7 @@ export type ActorType =
   | "ai_chat"
   | "api_key"
   | "mcp"
+  | "integration"
   | "system_cron";
 
 export interface ActorContext {
@@ -73,6 +78,16 @@ export async function recordAuditLog(
     throw new Error(
       `Audit log write failed: ${error?.message ?? "unknown error"}`
     );
+  }
+
+  // Notify connected projects (outbound webhooks) about domain mutations.
+  const mapped = mapAuditEntryToProjectEvent(entry);
+  if (mapped) {
+    scheduleProjectEvent(ctx.userId, mapped.event, {
+      ...mapped.data,
+      audit_log_id: data.id,
+      actor: ctx.actor,
+    });
   }
 
   return data.id;

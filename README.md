@@ -39,6 +39,9 @@ Copy `.env.example` to `.env.local` (or set variables in Vercel Project Settings
   - `RESEND_API_KEY`, `EMAIL_FROM` (email reminders)
   - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (distributed public API rate limiting; falls back to local sliding-window limiter)
   - `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` (Sentry error monitoring)
+  - `INTEGRATION_ENCRYPTION_KEY` (dedicated AES-256-GCM key for stored integration credentials; falls back to `SUPABASE_SECRET_KEY` if omitted)
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Gmail OAuth: send reminders + import unread `INNET`-subject emails as tasks)
+  - `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (Outlook / Microsoft 365 OAuth: send reminders + import unread `INNET`-subject emails as tasks)
 
 ### 2. Database Migrations & Edge Functions (Supabase)
 Apply all migrations in order to your Supabase Postgres database:
@@ -70,7 +73,19 @@ In Supabase Dashboard → **Authentication → URL Configuration**:
   - `[7]` Push local changes to GitHub (`push.bat`)
 - Double-click `push.bat` (blocks `.env.local` and `.env.vercel` from ever being committed)
 
-### 5. Manual Verification Commands
+### 5. Integrations Hub (Telegram, WhatsApp, Gmail, Outlook, Slack, Discord, Future Projects)
+
+Open **Integrations** in the sidebar (`/integrations`). All connection state and encrypted credentials are stored inside your existing `settings.ai_auto_apply.__integrationHub` JSONB key — no extra database migration is required.
+
+- **Telegram (two-way bot):** Create a bot with `@BotFather`, paste its token in Integrations. The webhook `…/api/integrations/telegram/webhook/<connectionId>` is registered automatically (with a per-connection secret header). Generate a link code and send `/start CODE` or `link CODE` to the bot. After linking, chat commands work: quick-add text, `remind me to …`, `event … at 3pm`, `today`, `tasks`, `agenda`, `done 2`, `delete 2`, `search …`, `help`. Due reminders are delivered to the linked chat.
+- **WhatsApp (Cloud API):** Paste your Phone number ID, permanent access token, and Meta app secret. Copy the Callback URL (`…/api/integrations/whatsapp/webhook/<connectionId>`) and Verify token into Meta → WhatsApp → Configuration, subscribe to `messages`, then link your number by sending `link CODE` from WhatsApp. Inbound webhooks are verified with `X-Hub-Signature-256`.
+- **Gmail / Outlook:** Set the OAuth env vars above, add the redirect URI `<NEXT_PUBLIC_SITE_URL>/api/integrations/oauth/<gmail|outlook>/callback` in Google Cloud / Microsoft Entra, then click **Connect**. You can send test emails, receive email-channel reminders, and sync unread emails whose subject contains `INNET` into tasks.
+- **Slack / Discord:** Paste an incoming webhook URL to receive due reminder notifications in a channel.
+- **Custom webhook / automation:** Point any public HTTPS endpoint (n8n, Make, Home Assistant, ntfy bridge, custom server) at the webhook. Requests are signed with `X-INNET-Signature: sha256=HMAC_SHA256(secret, "${timestamp}.${body}")`, `X-INNET-Timestamp` and `X-INNET-Event`.
+- **Future projects:** Under **Projects & Webhooks**, click **Connect a project** to generate a scoped API key (`innet_sk_…`), an inbound webhook URL (`/api/inbound/<userId>/<token>`), and outbound webhooks subscribed to task/event/reminder events. Inbound accepts either natural language (`{"text":"Pay rent tomorrow at 9am"}`) or structured actions (`create_task`, `create_event`, `create_reminder`, `complete_task`, `delete_task`, `list_tasks`, `today`, `agenda`, `search`, `ping`). Tokens and keys can be rotated or revoked at any time from the project card.
+- **Security:** Credentials are encrypted with AES-256-GCM (`v1.` format). Link codes are 8 characters, stored hashed, valid for 15 minutes, single-use. Outbound webhook destinations reject localhost/private IPs. Public inbound routes are rate limited and never require a browser session; management routes always require your signed-in session.
+
+### 6. Manual Verification Commands
 *(On Windows PowerShell, use `npm.cmd` / `npx.cmd`.)*
 
 ```powershell

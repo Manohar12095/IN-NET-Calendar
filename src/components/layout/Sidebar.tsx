@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Blocks,
   Calendar,
   CalendarClock,
   CheckSquare,
@@ -33,6 +34,7 @@ const PRIMARY_NAV: NavItem[] = [
   { label: "Tasks", href: "/tasks", icon: CheckSquare, phaseBadge: "P2" },
   { label: "Calendar", href: "/calendar", icon: Calendar, phaseBadge: "P3" },
   { label: "Search", href: "/search", icon: Search, phaseBadge: "P6" },
+  { label: "Integrations", href: "/integrations", icon: Blocks },
   { label: "Analytics", href: "/analytics", icon: BarChart3, phaseBadge: "P10" },
   { label: "Trash", href: "/trash", icon: Trash2, phaseBadge: "P2" },
 ];

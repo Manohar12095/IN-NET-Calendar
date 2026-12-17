@@ -52,12 +52,40 @@ export async function PATCH(request: Request): Promise<Response> {
     );
   }
 
+  // Preserve the integration hub state stored inside the ai_auto_apply JSON
+  // document when the user saves their AI auto-apply preferences.
+  let aiAutoApplyToSave = parsed.data.ai_auto_apply;
+  if (aiAutoApplyToSave) {
+    const { data: existingSettings } = await supabase
+      .from("settings")
+      .select("ai_auto_apply")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const existingAuto = existingSettings?.ai_auto_apply;
+    if (
+      existingAuto &&
+      typeof existingAuto === "object" &&
+      !Array.isArray(existingAuto)
+    ) {
+      const hub = (existingAuto as Record<string, unknown>)[
+        "__integrationHub"
+      ];
+      if (hub !== undefined) {
+        aiAutoApplyToSave = {
+          ...aiAutoApplyToSave,
+          __integrationHub: hub,
+        } as typeof aiAutoApplyToSave;
+      }
+    }
+  }
+
   const { data, error } = await supabase
     .from("settings")
     .upsert(
       {
         user_id: user.id,
         ...parsed.data,
+        ...(aiAutoApplyToSave ? { ai_auto_apply: aiAutoApplyToSave } : {}),
       },
       { onConflict: "user_id" }
     )

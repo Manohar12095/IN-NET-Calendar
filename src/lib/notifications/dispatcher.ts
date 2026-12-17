@@ -4,6 +4,8 @@ import { render } from "@react-email/render";
 import { formatInTimeZone } from "date-fns-tz";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { ReminderEmail } from "@/emails/ReminderEmail";
+import { sendReminderToConnections } from "@/lib/integrations/notify";
+import { scheduleProjectEvent } from "@/lib/integrations/outbound";
 
 export function isWithinQuietHours(
   now: Date,
@@ -27,6 +29,8 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
   processed: number;
   pushed: number;
   emailed: number;
+  integrations: number;
+  integrationErrors: number;
   deferredQuietHours: number;
 }> {
   const admin = createSupabaseAdminClient();
@@ -41,7 +45,14 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
     .limit(100);
 
   if (error || !dueReminders?.length) {
-    return { processed: 0, pushed: 0, emailed: 0, deferredQuietHours: 0 };
+    return {
+      processed: 0,
+      pushed: 0,
+      emailed: 0,
+      integrations: 0,
+      integrationErrors: 0,
+      deferredQuietHours: 0,
+    };
   }
 
   const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
@@ -61,6 +72,8 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
 
   let pushed = 0;
   let emailed = 0;
+  let integrations = 0;
+  let integrationErrors = 0;
   let deferredQuietHours = 0;
 
   for (const reminder of dueReminders) {
@@ -131,6 +144,38 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
 
     let delivered = false;
 
+    scheduleProjectEvent(reminder.user_id, "reminder.due", {
+      reminder_id: reminder.id,
+      task_id: reminder.task_id,
+      event_id: reminder.event_id,
+      title: itemTitle,
+      body: dueLabel,
+      channel: reminder.channel,
+    });
+
+    // 0. Deliver to every connected integration (Telegram, WhatsApp, Slack,
+    //    Discord, custom webhooks, and Gmail/Outlook for email reminders).
+    let integrationEmailDelivered = false;
+    try {
+      const integrationResult = await sendReminderToConnections({
+        db: admin,
+        userId: reminder.user_id,
+        payload: {
+          title: `Reminder: ${itemTitle}`,
+          body: dueLabel,
+          url: `${appUrl.replace(/\/$/, "")}/today`,
+        },
+        includeEmail: reminder.channel === "email",
+      });
+      integrations += integrationResult.delivered;
+      integrationErrors += integrationResult.errors.length;
+      integrationEmailDelivered = integrationResult.emailDelivered;
+      if (integrationResult.delivered > 0) delivered = true;
+    } catch (integrationError) {
+      integrationErrors += 1;
+      console.error("Integration reminder delivery failed:", integrationError);
+    }
+
     // 1. Web Push if requested & VAPID configured
     if (reminder.channel === "push" && vapidPublic && vapidPrivate) {
       const { data: subs } = await admin
@@ -159,8 +204,11 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
       }
     }
 
-    // 2. Email fallback via Resend if channel is email or push didn't deliver
-    if ((!delivered || reminder.channel === "email") && resend) {
+    // 2. Email fallback via Resend if channel is email (and no connected
+    //    Gmail/Outlook handled it) or when no other channel delivered.
+    const shouldUseResend =
+      reminder.channel === "email" ? !integrationEmailDelivered : !delivered;
+    if (shouldUseResend && resend) {
       const { data: authUser } = await admin.auth.admin.getUserById(
         reminder.user_id
       );
@@ -205,12 +253,24 @@ export async function dispatchDueReminders(now = new Date()): Promise<{
         sent_at: nowIso,
       })
       .eq("id", reminder.id);
+
+    scheduleProjectEvent(reminder.user_id, "reminder.sent", {
+      reminder_id: reminder.id,
+      task_id: reminder.task_id,
+      event_id: reminder.event_id,
+      title: itemTitle,
+      body: dueLabel,
+      channel: reminder.channel,
+      sent_at: nowIso,
+    });
   }
 
   return {
     processed: dueReminders.length,
     pushed,
     emailed,
+    integrations,
+    integrationErrors,
     deferredQuietHours,
   };
 }

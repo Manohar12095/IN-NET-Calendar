@@ -88,6 +88,33 @@ export default function ApiDocsPage() {
           </pre>
         </section>
 
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Code2 className="h-4 w-4 text-accent" />
+            Connected Projects (Inbound Webhook &amp; Outbound Events)
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Create a project in <Link href="/integrations" className="font-medium underline underline-offset-2">Integrations</Link> to get a scoped API key, an inbound webhook URL, and signed outbound webhooks for task/event/reminder events.
+          </p>
+          <pre className="overflow-x-auto rounded-xl bg-muted/60 p-4 font-mono text-xs leading-relaxed">
+{`# Natural language or structured action to your project's inbound URL
+curl -X POST https://your-domain/api/inbound/<userId>/<inbound_token> \\
+  -H "Content-Type: application/json" \\
+  -d '{"text": "remind me to call Alex at 5pm !high #work"}'
+
+curl -X POST https://your-domain/api/inbound/<userId>/<inbound_token> \\
+  -H "Content-Type: application/json" \\
+  -d '{"action": "create_task", "title": "Pay rent", "due_at": "tomorrow 9am"}'`}
+          </pre>
+          <p className="text-xs text-muted-foreground">
+            Outbound deliveries include <code className="font-mono">X-INNET-Event</code>,{" "}
+            <code className="font-mono">X-INNET-Delivery</code>,{" "}
+            <code className="font-mono">X-INNET-Timestamp</code> and{" "}
+            <code className="font-mono">X-INNET-Signature: sha256=HMAC_SHA256(secret, &quot;$&#123;timestamp&#125;.$&#123;rawBody&#125;&quot;)</code>.
+            Telegram, WhatsApp, Gmail, Outlook, Slack, Discord and custom automation connections are managed on the same page.
+          </p>
+        </section>
+
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Endpoints &amp; Scopes</h2>
           <div className="overflow-hidden rounded-2xl border border-border">

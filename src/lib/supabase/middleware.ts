@@ -17,6 +17,10 @@ const API_KEY_AUTH_PREFIXES = [
   "/api/agents/redeem",
   "/api/cron/reminders",
   "/api/feed/ics",
+  "/api/integrations/telegram/webhook",
+  "/api/integrations/whatsapp/webhook",
+  "/api/integrations/oauth",
+  "/api/inbound",
 ];
 
 const PUBLIC_VIEWABLE_PATHS = [
