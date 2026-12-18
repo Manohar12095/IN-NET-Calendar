@@ -1,17 +1,54 @@
 /// <reference lib="webworker" />
 import { defaultCache } from "@serwist/next/worker";
-import { type PrecacheEntry, Serwist } from "serwist";
+import {
+  CacheFirst,
+  ExpirationPlugin,
+  StaleWhileRevalidate,
+  type PrecacheEntry,
+  type RuntimeCaching,
+  Serwist,
+} from "serwist";
 
 declare const self: ServiceWorkerGlobalScope & {
   __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
 };
+
+const splineRuntimeCaching: RuntimeCaching[] = [
+  {
+    matcher:
+      /^https:\/\/cdn\.spline\.design\/.*\/build\/spline-viewer\.webgl\.js$/i,
+    handler: new CacheFirst({
+      cacheName: "spline-viewer-script",
+      plugins: [
+        new ExpirationPlugin({
+          maxEntries: 4,
+          maxAgeSeconds: 60 * 60 * 24 * 30,
+          maxAgeFrom: "last-used",
+        }),
+      ],
+    }),
+  },
+  {
+    matcher: /^https:\/\/prod\.spline\.design\/.+\/scene\.splinecode$/i,
+    handler: new StaleWhileRevalidate({
+      cacheName: "spline-scenes",
+      plugins: [
+        new ExpirationPlugin({
+          maxEntries: 8,
+          maxAgeSeconds: 60 * 60 * 24 * 30,
+          maxAgeFrom: "last-used",
+        }),
+      ],
+    }),
+  },
+];
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  runtimeCaching: [...splineRuntimeCaching, ...defaultCache],
 });
 
 serwist.addEventListeners();

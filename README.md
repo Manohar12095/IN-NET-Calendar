@@ -9,7 +9,7 @@ Repository: `https://github.com/Manohar12095/IN-NET-Calendar`
 
 ## Implemented Architecture (Phases 1–10)
 
-- **Foundation & Auth (Phase 1):** Email/password, Google OAuth, password reset, onboarding timezone/preferences setup, collapsible dark/light workspace shell, 3D Spline greeting scenes (lazy-loaded desktop only; skipped on mobile & `prefers-reduced-motion`).
+- **Foundation & Auth (Phase 1):** Email/password, Google OAuth, password reset, onboarding timezone/preferences setup, collapsible dark/light workspace shell, 3D Spline greeting scenes (lazy-loaded on desktop & mobile via the lightweight WebGL viewer, high-DPI render resolution capped on phones, skipped on `prefers-reduced-motion` and Data Saver, cached by the service worker after first visit).
 - **Tasks Core (Phase 2):** Dynamic urgency engine (`emergency`, `high`, `medium`, `low`), recurring tasks (`RRULE`), categories, carry-forward counts, 30-day soft-delete Trash + Restore.
 - **Full Calendar & Events (Phase 3):** Month, Week, Day, and Agenda views with RRULE series vs. single-occurrence editing, overlapping conflict highlights, and color coding.
 - **Today View & Nightly Carry-Forward (Phase 4):** Dedicated daily focus queue, overdue triage, and Supabase Edge Function `nightly-carry-forward` (scheduled via `pg_cron`).

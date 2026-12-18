@@ -1,5 +1,8 @@
 import { SplineScene } from "@/components/brand/SplineScene";
-import { SPLINE_SCENES } from "@/lib/brand/spline-scenes";
+import {
+  SPLINE_SCENES,
+  SPLINE_VIEWER_SCRIPT_SRC,
+} from "@/lib/brand/spline-scenes";
 import { CalendarClock } from "lucide-react";
 
 export default function AuthLayout({
@@ -9,6 +12,19 @@ export default function AuthLayout({
 }) {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden overflow-y-auto bg-background px-4 py-10">
+      <link
+        rel="modulepreload"
+        href={SPLINE_VIEWER_SCRIPT_SRC}
+        crossOrigin="anonymous"
+        fetchPriority="low"
+      />
+      <link
+        rel="preload"
+        as="fetch"
+        href={SPLINE_SCENES.loginBackground}
+        crossOrigin="anonymous"
+        fetchPriority="low"
+      />
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none">
         <SplineScene
           sceneUrl={SPLINE_SCENES.loginBackground}

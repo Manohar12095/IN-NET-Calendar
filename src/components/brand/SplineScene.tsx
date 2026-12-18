@@ -2,17 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  SPLINE_PRECONNECT_ORIGINS,
   SPLINE_VIEWER_SCRIPT_SRC,
+  getSplineRenderScale,
   shouldEnableSpline,
 } from "@/lib/brand/spline-scenes";
 import { cn } from "@/lib/utils";
 
-const LOAD_TIMEOUT_MS = 25000;
+const LOAD_TIMEOUT_MS = 20000;
 
 let scriptLoadPromise: Promise<void> | null = null;
 
+interface SplineViewerElement extends HTMLElement {
+  hint?: boolean;
+}
+
 function ensurePreconnect(href: string): void {
   if (document.querySelector(`link[rel="preconnect"][href="${href}"]`)) return;
+  if (!document.querySelector(`link[rel="dns-prefetch"][href="${href}"]`)) {
+    const dnsPrefetch = document.createElement("link");
+    dnsPrefetch.rel = "dns-prefetch";
+    dnsPrefetch.href = href;
+    document.head.appendChild(dnsPrefetch);
+  }
   const link = document.createElement("link");
   link.rel = "preconnect";
   link.href = href;
@@ -20,12 +32,35 @@ function ensurePreconnect(href: string): void {
   document.head.appendChild(link);
 }
 
+/**
+ * Warm the scene download in parallel with the viewer module. The viewer's
+ * fetch reuses this preloaded CORS response, removing the second network
+ * round-trip on first visit.
+ */
+function ensureScenePreload(sceneUrl: string): void {
+  if (
+    document.querySelector(
+      `link[rel="preload"][as="fetch"][href="${sceneUrl}"]`
+    )
+  ) {
+    return;
+  }
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "fetch";
+  link.href = sceneUrl;
+  link.crossOrigin = "anonymous";
+  link.setAttribute("fetchpriority", "low");
+  document.head.appendChild(link);
+}
+
 function ensureSplineViewerScript(): Promise<void> {
   if (typeof window === "undefined") {
     return Promise.resolve();
   }
-  ensurePreconnect("https://cdn.spline.design");
-  ensurePreconnect("https://prod.spline.design");
+  for (const origin of SPLINE_PRECONNECT_ORIGINS) {
+    ensurePreconnect(origin);
+  }
   if (window.customElements?.get("spline-viewer")) {
     return Promise.resolve();
   }
@@ -70,6 +105,7 @@ function ensureSplineViewerScript(): Promise<void> {
 
     const script = document.createElement("script");
     script.type = "module";
+    script.crossOrigin = "anonymous";
     script.src = SPLINE_VIEWER_SCRIPT_SRC;
     script.async = true;
     script.onload = finishWhenDefined;
@@ -106,8 +142,13 @@ interface SplineSceneProps {
   onStatusChange?: (status: "idle" | "loading" | "loaded" | "error") => void;
 }
 
-function suppressSplineWatermarkAndDrag(
-  viewerEl: HTMLElement,
+const HIDDEN_LOGO_CSS =
+  "#logo, a#logo, a[href*='spline.design'], [part='logo'] { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }";
+const NON_INTERACTIVE_CSS =
+  ":host, canvas, #container { pointer-events: none !important; touch-action: none !important; user-select: none !important; }";
+
+function applyViewerOverrides(
+  viewerEl: SplineViewerElement,
   interactive: boolean
 ): void {
   const sr = viewerEl.shadowRoot;
@@ -116,25 +157,32 @@ function suppressSplineWatermarkAndDrag(
   if (!sr.querySelector("#innet-spline-override")) {
     const style = document.createElement("style");
     style.id = "innet-spline-override";
-    style.textContent = [
-      "#logo, a#logo, a[href*='spline.design'], [part='logo'] { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }",
-      interactive
-        ? ""
-        : ":host, canvas, #container { pointer-events: none !important; touch-action: none !important; user-select: none !important; }",
-    ]
-      .filter(Boolean)
-      .join("\n");
+    style.textContent = interactive
+      ? HIDDEN_LOGO_CSS
+      : `${HIDDEN_LOGO_CSS}\n${NON_INTERACTIVE_CSS}`;
     sr.appendChild(style);
   }
 
-  const logo = sr.querySelector<HTMLElement>("#logo, a[href*='spline.design']");
+  const logo = sr.querySelector<HTMLElement>(
+    "#logo, a[href*='spline.design'], [part='logo']"
+  );
   if (logo) {
     // Keep #logo in DOM so @splinetool/viewer's internal style updates do not throw on null.
-    logo.style.setProperty("display", "none", "important");
-    logo.style.setProperty("opacity", "0", "important");
-    logo.style.setProperty("visibility", "hidden", "important");
-    logo.style.setProperty("pointer-events", "none", "important");
-    logo.setAttribute("aria-hidden", "true");
+    if (logo.style.getPropertyValue("display") !== "none") {
+      logo.style.setProperty("display", "none", "important");
+    }
+    if (logo.style.getPropertyValue("opacity") !== "0") {
+      logo.style.setProperty("opacity", "0", "important");
+    }
+    if (logo.style.getPropertyValue("visibility") !== "hidden") {
+      logo.style.setProperty("visibility", "hidden", "important");
+    }
+    if (logo.style.getPropertyValue("pointer-events") !== "none") {
+      logo.style.setProperty("pointer-events", "none", "important");
+    }
+    if (logo.getAttribute("aria-hidden") !== "true") {
+      logo.setAttribute("aria-hidden", "true");
+    }
   }
 }
 
@@ -154,6 +202,7 @@ export function SplineScene({
   onStatusChangeRef.current = onStatusChange;
 
   const [eligible, setEligible] = useState(false);
+  const [renderScale, setRenderScale] = useState(1);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -163,12 +212,19 @@ export function SplineScene({
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updateEligibility = (): void => {
+      const viewportWidth = window.innerWidth;
       setEligible(
         shouldEnableSpline({
-          viewportWidth: window.innerWidth,
+          viewportWidth,
           prefersReducedMotion: motionQuery.matches,
           userReducedMotion: forceReducedMotion,
           saveData: isSaveDataEnabled(),
+        })
+      );
+      setRenderScale(
+        getSplineRenderScale({
+          viewportWidth,
+          devicePixelRatio: window.devicePixelRatio || 1,
         })
       );
     };
@@ -176,10 +232,12 @@ export function SplineScene({
     updateEligibility();
     motionQuery.addEventListener("change", updateEligibility);
     window.addEventListener("resize", updateEligibility);
+    window.visualViewport?.addEventListener("resize", updateEligibility);
 
     return () => {
       motionQuery.removeEventListener("change", updateEligibility);
       window.removeEventListener("resize", updateEligibility);
+      window.visualViewport?.removeEventListener("resize", updateEligibility);
     };
   }, [forceReducedMotion]);
 
@@ -192,11 +250,27 @@ export function SplineScene({
       return;
     }
 
+    for (const origin of SPLINE_PRECONNECT_ORIGINS) {
+      ensurePreconnect(origin);
+    }
+    ensureScenePreload(sceneUrl);
+
     let cancelled = false;
     let isLoaded = false;
     let timeoutId: number | null = null;
-    let viewerEl: HTMLElement | null = null;
+    let viewerEl: SplineViewerElement | null = null;
+    let shadowRoot: ShadowRoot | null = null;
     let shadowObserver: MutationObserver | null = null;
+    let handleLoaded: (() => void) | null = null;
+    let handleLoadStart: (() => void) | null = null;
+
+    const markFailed = (): void => {
+      if (cancelled) return;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      setFailed(true);
+      setLoaded(false);
+      onStatusChangeRef.current?.("error");
+    };
 
     const mountViewer = async (): Promise<void> => {
       try {
@@ -205,7 +279,7 @@ export function SplineScene({
         if (cancelled || !containerRef.current) return;
 
         // Wait until layout gives the host container non-zero bounds so
-        // WebGPURenderer never creates a 0x0 depthBuffer swapchain texture.
+        // WebGL never creates a 0x0 depthBuffer swapchain texture.
         await new Promise<void>((resolve) => {
           const checkBounds = (): void => {
             if (cancelled) {
@@ -223,15 +297,27 @@ export function SplineScene({
         });
         if (cancelled || !containerRef.current) return;
 
-        viewerEl = document.createElement("spline-viewer");
+        handleLoaded = (): void => {
+          if (cancelled || isLoaded) return;
+          isLoaded = true;
+          if (timeoutId !== null) window.clearTimeout(timeoutId);
+          if (viewerEl) applyViewerOverrides(viewerEl, interactive);
+          setLoaded(true);
+          setFailed(false);
+          onStatusChangeRef.current?.("loaded");
+        };
+
+        viewerEl = document.createElement("spline-viewer") as SplineViewerElement;
         viewerEl.setAttribute("url", sceneUrl);
         viewerEl.setAttribute("loading", "eager");
         viewerEl.setAttribute("loading-anim-type", "none");
+        viewerEl.setAttribute("renderer", "webgl");
         viewerEl.setAttribute(
           "events-target",
           interactive ? eventsTarget : "local"
         );
         viewerEl.setAttribute("aria-label", ariaLabel);
+        viewerEl.hint = false;
         viewerEl.style.position = "absolute";
         viewerEl.style.inset = "0";
         viewerEl.style.width = "100%";
@@ -244,32 +330,14 @@ export function SplineScene({
           viewerEl.style.userSelect = "none";
         }
 
-        const applyOverrides = (): void => {
-          if (viewerEl) suppressSplineWatermarkAndDrag(viewerEl, interactive);
-        };
-
-        const markLoaded = (): void => {
-          if (cancelled || isLoaded) return;
-          isLoaded = true;
-          if (timeoutId !== null) window.clearTimeout(timeoutId);
-          applyOverrides();
-          setLoaded(true);
-          setFailed(false);
-          onStatusChangeRef.current?.("loaded");
-        };
-
-        const markFailed = (): void => {
-          if (cancelled) return;
-          if (timeoutId !== null) window.clearTimeout(timeoutId);
-          setFailed(true);
-          setLoaded(false);
-          onStatusChangeRef.current?.("error");
+        handleLoadStart = (): void => {
+          if (viewerEl) applyViewerOverrides(viewerEl, interactive);
         };
 
         // @splinetool/viewer dispatches "load-complete" on the host element
-        // and bubbling "splineerror" on its internal canvas.
-        viewerEl.addEventListener("load-complete", markLoaded);
-        viewerEl.addEventListener("load", markLoaded);
+        // and a non-composed "splineerror" inside its shadow root.
+        viewerEl.addEventListener("load-complete", handleLoaded);
+        viewerEl.addEventListener("load-start", handleLoadStart);
         viewerEl.addEventListener("splineerror", markFailed);
         viewerEl.addEventListener("error", markFailed);
 
@@ -281,13 +349,19 @@ export function SplineScene({
 
         containerRef.current.innerHTML = "";
         containerRef.current.appendChild(viewerEl);
-        applyOverrides();
+        applyViewerOverrides(viewerEl, interactive);
 
-        if (viewerEl.shadowRoot) {
-          shadowObserver = new MutationObserver(() => applyOverrides());
-          shadowObserver.observe(viewerEl.shadowRoot, {
+        shadowRoot = viewerEl.shadowRoot;
+        if (shadowRoot) {
+          shadowRoot.addEventListener("splineerror", markFailed);
+          shadowObserver = new MutationObserver(() => {
+            if (viewerEl) applyViewerOverrides(viewerEl, interactive);
+          });
+          shadowObserver.observe(shadowRoot, {
             childList: true,
             subtree: true,
+            attributes: true,
+            attributeFilter: ["style"],
           });
         }
       } catch {
@@ -301,8 +375,10 @@ export function SplineScene({
 
     const idleHandle =
       typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(() => void mountViewer(), { timeout: 600 })
-        : window.setTimeout(() => void mountViewer(), 120);
+        ? window.requestIdleCallback(() => void mountViewer(), {
+            timeout: 250,
+          })
+        : window.setTimeout(() => void mountViewer(), 50);
 
     return () => {
       cancelled = true;
@@ -316,14 +392,30 @@ export function SplineScene({
       }
       if (timeoutId !== null) window.clearTimeout(timeoutId);
       shadowObserver?.disconnect();
+      shadowRoot?.removeEventListener("splineerror", markFailed);
+      if (handleLoaded) {
+        viewerEl?.removeEventListener("load-complete", handleLoaded);
+      }
+      if (handleLoadStart) {
+        viewerEl?.removeEventListener("load-start", handleLoadStart);
+      }
+      viewerEl?.removeEventListener("splineerror", markFailed);
+      viewerEl?.removeEventListener("error", markFailed);
       viewerEl?.remove();
       if (container) container.innerHTML = "";
     };
   }, [eligible, sceneUrl, ariaLabel, eventsTarget, interactive]);
 
+  const scaled = Math.abs(renderScale - 1) > 0.001;
+
   return (
     <div
       aria-hidden={!interactive}
+      data-spline-eligible={eligible ? "true" : "false"}
+      data-spline-scale={renderScale.toFixed(2)}
+      data-spline-status={
+        failed ? "error" : loaded ? "loaded" : eligible ? "loading" : "idle"
+      }
       className={cn(
         "fixed-spline-host pointer-events-none absolute inset-0 overflow-hidden select-none touch-none",
         interactive ? "pointer-events-auto" : "pointer-events-none",
@@ -336,12 +428,22 @@ export function SplineScene({
 
       {eligible && !failed ? (
         <div
-          ref={containerRef}
-          className={cn(
-            "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700",
-            loaded ? "opacity-100" : "opacity-0"
-          )}
-        />
+          className="pointer-events-none absolute top-0 left-0"
+          style={{
+            width: `${renderScale * 100}%`,
+            height: `${renderScale * 100}%`,
+            transform: scaled ? `scale(${1 / renderScale})` : undefined,
+            transformOrigin: "top left",
+          }}
+        >
+          <div
+            ref={containerRef}
+            className={cn(
+              "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-500",
+              loaded ? "opacity-100" : "opacity-0"
+            )}
+          />
+        </div>
       ) : null}
 
       {showBrandOverlay ? (

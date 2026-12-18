@@ -63,13 +63,13 @@ export const DashboardRobotMascot = memo(function DashboardRobotMascot({
   return (
     <div
       aria-label="Dashboard assistant mascot"
-      className="pointer-events-none fixed right-5 bottom-5 z-30 flex flex-col items-end gap-2.5"
+      className="pointer-events-none fixed right-3 bottom-3 z-30 flex flex-col items-end gap-2.5 sm:right-5 sm:bottom-5"
     >
       {bubbleOpen ? (
         <div
           role="dialog"
           aria-label="Greeting assistant"
-          className="pointer-events-auto w-64 rounded-2xl border border-border bg-card/95 p-3.5 shadow-xl backdrop-blur-md"
+          className="pointer-events-auto w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-card/95 p-3.5 shadow-xl backdrop-blur-md"
         >
           <div className="flex items-start justify-between gap-2">
             <p className="text-xs font-semibold text-foreground">
@@ -134,7 +134,7 @@ export const DashboardRobotMascot = memo(function DashboardRobotMascot({
         aria-label={bubbleOpen ? "Hide greeting robot" : "Show greeting robot"}
         onClick={() => setBubbleOpen((open) => !open)}
         className={cn(
-          "pointer-events-auto relative h-36 w-36 overflow-hidden rounded-2xl border border-border/70 bg-card/60 shadow-lg backdrop-blur-md transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-ring cursor-pointer"
+          "pointer-events-auto relative h-28 w-28 overflow-hidden rounded-2xl border border-border/70 bg-card/60 shadow-lg backdrop-blur-md transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-ring cursor-pointer sm:h-36 sm:w-36"
         )}
       >
         <SplineScene

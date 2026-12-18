@@ -39,8 +39,11 @@ import {
 } from "@/lib/supabase/middleware";
 import { NextRequest } from "next/server";
 import {
-  SPLINE_DESKTOP_MIN_WIDTH_PX,
+  SPLINE_DESKTOP_MAX_PIXEL_RATIO,
+  SPLINE_MOBILE_MAX_PIXEL_RATIO,
   SPLINE_SCENES,
+  SPLINE_VIEWER_SCRIPT_SRC,
+  getSplineRenderScale,
   shouldEnableSpline,
 } from "@/lib/brand/spline-scenes";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -311,30 +314,43 @@ describe("Phase 1 — Timezone & Calendar Accuracy", () => {
 });
 
 describe("Phase 1 — Spline 3D Capability Guards", () => {
-  it("exposes Part 0.1 scene URLs and enforces reduced-motion, mobile, and saveData guards", () => {
+  it("exposes Part 0.1 scene URLs and uses the lightweight WebGL viewer build", () => {
     expect(SPLINE_SCENES.loginBackground).toContain("vW6HMk6aCDcbffeC");
     expect(SPLINE_SCENES.dashboardRobot).toContain("UBdbp2TcxT13JhTe");
+    expect(SPLINE_VIEWER_SCRIPT_SRC).toContain("spline-viewer.webgl.js");
+    expect(SPLINE_VIEWER_SCRIPT_SRC).not.toMatch(/\/build\/spline-viewer\.js$/);
+  });
 
+  it("enables 3D on desktop and mobile while honoring reduced-motion, user preference, and Data Saver", () => {
     expect(
       shouldEnableSpline({
-        viewportWidth: SPLINE_DESKTOP_MIN_WIDTH_PX,
+        viewportWidth: 1440,
         prefersReducedMotion: false,
         userReducedMotion: false,
         saveData: false,
       })
     ).toBe(true);
 
+    // Mobile viewports now get the 3D scene too, with resolution capped below.
     expect(
       shouldEnableSpline({
-        viewportWidth: SPLINE_DESKTOP_MIN_WIDTH_PX - 1,
+        viewportWidth: 390,
+        prefersReducedMotion: false,
+        userReducedMotion: false,
+        saveData: false,
+      })
+    ).toBe(true);
+    expect(
+      shouldEnableSpline({
+        viewportWidth: 320,
         prefersReducedMotion: false,
         userReducedMotion: false,
       })
-    ).toBe(false);
+    ).toBe(true);
 
     expect(
       shouldEnableSpline({
-        viewportWidth: 1440,
+        viewportWidth: 390,
         prefersReducedMotion: true,
         userReducedMotion: false,
       })
@@ -350,12 +366,47 @@ describe("Phase 1 — Spline 3D Capability Guards", () => {
 
     expect(
       shouldEnableSpline({
-        viewportWidth: 1440,
+        viewportWidth: 390,
         prefersReducedMotion: false,
         userReducedMotion: false,
         saveData: true,
       })
     ).toBe(false);
+
+    expect(
+      shouldEnableSpline({
+        viewportWidth: 0,
+        prefersReducedMotion: false,
+        userReducedMotion: false,
+      })
+    ).toBe(false);
+  });
+
+  it("caps render pixel ratio for high-DPI phones and desktop displays", () => {
+    expect(
+      getSplineRenderScale({ viewportWidth: 390, devicePixelRatio: 3 })
+    ).toBeCloseTo(SPLINE_MOBILE_MAX_PIXEL_RATIO / 3);
+    expect(
+      getSplineRenderScale({ viewportWidth: 390, devicePixelRatio: 2 })
+    ).toBeCloseTo(SPLINE_MOBILE_MAX_PIXEL_RATIO / 2);
+    expect(
+      getSplineRenderScale({
+        viewportWidth: 390,
+        devicePixelRatio: SPLINE_MOBILE_MAX_PIXEL_RATIO,
+      })
+    ).toBe(1);
+    expect(
+      getSplineRenderScale({ viewportWidth: 390, devicePixelRatio: 1 })
+    ).toBe(1);
+    expect(
+      getSplineRenderScale({ viewportWidth: 1440, devicePixelRatio: 2 })
+    ).toBe(1);
+    expect(
+      getSplineRenderScale({ viewportWidth: 1440, devicePixelRatio: 3 })
+    ).toBeCloseTo(SPLINE_DESKTOP_MAX_PIXEL_RATIO / 3);
+    expect(
+      getSplineRenderScale({ viewportWidth: 1440, devicePixelRatio: Number.NaN })
+    ).toBe(1);
   });
 });
 

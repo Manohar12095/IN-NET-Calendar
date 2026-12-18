@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { SPLINE_PRECONNECT_ORIGINS } from "@/lib/brand/spline-scenes";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -35,6 +36,21 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {SPLINE_PRECONNECT_ORIGINS.flatMap((origin) => [
+          <link
+            key={`${origin}-preconnect`}
+            rel="preconnect"
+            href={origin}
+            crossOrigin="anonymous"
+          />,
+          <link
+            key={`${origin}-dns-prefetch`}
+            rel="dns-prefetch"
+            href={origin}
+          />,
+        ])}
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <AppProviders>{children}</AppProviders>
       </body>

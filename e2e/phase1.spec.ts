@@ -204,24 +204,54 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("skips 3D Spline on reduced-motion and mobile viewports with zero horizontal overflow", async ({
+  test("skips 3D Spline on reduced-motion, mounts and loads it on mobile, and avoids horizontal overflow", async ({
     page,
   }) => {
+    const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+
     // 1. Reduced motion on desktop -> zero <spline-viewer>
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/login", { waitUntil: "networkidle" });
     await expect(page.locator("spline-viewer")).toHaveCount(0);
+    await expect(
+      page.locator("[data-spline-status]")
+    ).toHaveAttribute("data-spline-status", "idle");
 
-    // 2. Mobile viewport with normal motion -> zero <spline-viewer> & no overflow
+    // 2. Mobile viewport with normal motion -> 3D loads and stays non-interactive
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/login", { waitUntil: "networkidle" });
-    await expect(page.locator("spline-viewer")).toHaveCount(0);
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
+
+    const mobileViewer = page.locator("spline-viewer");
+    await expect(mobileViewer).toHaveCount(1, { timeout: 25_000 });
+    await expect(mobileViewer).toHaveAttribute(
+      "url",
+      "https://prod.spline.design/vW6HMk6aCDcbffeC/scene.splinecode"
+    );
+    await expect(mobileViewer).toHaveAttribute("events-target", "local");
+    const mobilePointer = await mobileViewer.evaluate(
+      (el) => getComputedStyle(el).pointerEvents
+    );
+    expect(mobilePointer).toBe("none");
+
+    await expect(
+      page.locator("[data-spline-status]")
+    ).toHaveAttribute("data-spline-status", "loaded", { timeout: 25_000 });
+    await expect(page.locator("#signin-email")).toBeVisible();
 
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(hasHorizontalOverflow).toBe(false);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
   });
 });
