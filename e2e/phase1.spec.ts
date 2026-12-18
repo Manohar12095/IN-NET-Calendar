@@ -247,6 +247,19 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
     ).toHaveAttribute("data-spline-status", "loaded", { timeout: 25_000 });
     await expect(page.locator("#signin-email")).toBeVisible();
 
+    // WebGL watermark overlay pass must be disabled (badge hidden on canvas)
+    const watermarkPassEnabled = await mobileViewer.evaluate((el) => {
+      const viewer = el as HTMLElement & {
+        _spline?: {
+          _renderer?: { pipeline?: { logoOverlayPass?: { enabled?: boolean } } };
+        };
+      };
+      return Boolean(
+        viewer._spline?._renderer?.pipeline?.logoOverlayPass?.enabled
+      );
+    });
+    expect(watermarkPassEnabled).toBe(false);
+
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );

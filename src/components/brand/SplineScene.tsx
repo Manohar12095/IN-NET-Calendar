@@ -15,6 +15,31 @@ let scriptLoadPromise: Promise<void> | null = null;
 
 interface SplineViewerElement extends HTMLElement {
   hint?: boolean;
+  _spline?: {
+    _renderer?: {
+      pipeline?: {
+        setWatermark?: (texture: null) => void;
+      };
+    };
+    requestRender?: () => void;
+  };
+}
+
+/**
+ * Viewer 2.0.53 draws its "Built with Spline" badge as a WebGL overlay pass,
+ * so the shadow-DOM `#logo` CSS override alone can't hide it. Clearing the
+ * pipeline watermark removes the badge and skips the extra fullscreen pass.
+ */
+function suppressWebglWatermark(viewerEl: SplineViewerElement): void {
+  try {
+    const pipeline = viewerEl._spline?._renderer?.pipeline;
+    if (typeof pipeline?.setWatermark === "function") {
+      pipeline.setWatermark(null);
+      viewerEl._spline?.requestRender?.();
+    }
+  } catch {
+    // Best-effort cosmetic override; never let it break 3D rendering.
+  }
 }
 
 function ensurePreconnect(href: string): void {
@@ -301,7 +326,10 @@ export function SplineScene({
           if (cancelled || isLoaded) return;
           isLoaded = true;
           if (timeoutId !== null) window.clearTimeout(timeoutId);
-          if (viewerEl) applyViewerOverrides(viewerEl, interactive);
+          if (viewerEl) {
+            applyViewerOverrides(viewerEl, interactive);
+            suppressWebglWatermark(viewerEl);
+          }
           setLoaded(true);
           setFailed(false);
           onStatusChangeRef.current?.("loaded");
