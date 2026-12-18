@@ -3,6 +3,7 @@ import {
   buildAuthRedirectUrl,
   getSafeRedirectPath,
 } from "@/lib/auth-redirect";
+import { describeAuthError } from "@/lib/auth-errors";
 import {
   formatClockInTimezone,
   getCalendarDayKey,
@@ -405,5 +406,37 @@ describe("Phase 1 — Supabase Environment Key Compatibility", () => {
     expect(buildAuthRedirectUrl(maliciousHostReq, "/dashboard")).toBe(
       "https://app.example.com/dashboard"
     );
+  });
+});
+
+describe("Phase 1 — Friendly Auth Error Messages", () => {
+  it("maps common Supabase auth errors to actionable messages", () => {
+    expect(describeAuthError({ message: "Invalid login credentials" }).message).toMatch(
+      /Invalid email or password/
+    );
+    expect(
+      describeAuthError({ code: "email_not_confirmed", message: "Email not confirmed" })
+    ).toEqual({
+      message: expect.stringMatching(/not confirmed/i),
+      emailUnconfirmed: true,
+    });
+    expect(
+      describeAuthError({
+        code: "over_email_send_rate_limit",
+        message: "email rate limit exceeded",
+      }).message
+    ).toMatch(/Too many email requests/);
+    expect(
+      describeAuthError({
+        code: "user_already_exists",
+        message: "User already registered",
+      }).message
+    ).toMatch(/already exists/);
+    expect(
+      describeAuthError({ message: "Failed to fetch" }).message
+    ).toMatch(/Unable to reach the authentication service/);
+    expect(
+      describeAuthError({ message: "Auth session missing!" }).message
+    ).toMatch(/expired/i);
   });
 });

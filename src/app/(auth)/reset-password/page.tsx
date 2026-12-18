@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { describeAuthError } from "@/lib/auth-errors";
 import {
   resetPasswordSchema,
   type ResetPasswordInput,
@@ -26,19 +27,29 @@ export default function ResetPasswordPage() {
 
   async function onSubmit(values: ResetPasswordInput): Promise<void> {
     setServerError(null);
-    const supabase = createSupabaseBrowserClient();
+    try {
+      const supabase = createSupabaseBrowserClient();
 
-    const { error } = await supabase.auth.updateUser({
-      password: values.password,
-    });
+      const { error } = await supabase.auth.updateUser({
+        password: values.password,
+      });
 
-    if (error) {
-      setServerError(error.message);
-      return;
+      if (error) {
+        setServerError(describeAuthError(error).message);
+        return;
+      }
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      setServerError(
+        describeAuthError(
+          err instanceof Error
+            ? err
+            : { message: "Unable to update your password right now." }
+        ).message
+      );
     }
-
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (

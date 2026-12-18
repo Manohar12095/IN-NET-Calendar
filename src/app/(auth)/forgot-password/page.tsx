@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { describeAuthError } from "@/lib/auth-errors";
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
@@ -33,19 +34,32 @@ function ForgotPasswordFormInner() {
 
   async function onSubmit(values: ForgotPasswordInput): Promise<void> {
     setServerError(null);
-    const supabase = createSupabaseBrowserClient();
-    const origin = window.location.origin;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const origin = window.location.origin;
 
-    const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
-      redirectTo: `${origin}/auth/confirm?next=/reset-password`,
-    });
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        values.email,
+        {
+          redirectTo: `${origin}/auth/confirm?next=/reset-password`,
+        }
+      );
 
-    if (error) {
-      setServerError(error.message);
-      return;
+      if (error) {
+        setServerError(describeAuthError(error).message);
+        return;
+      }
+
+      setSentTo(values.email);
+    } catch (err) {
+      setServerError(
+        describeAuthError(
+          err instanceof Error
+            ? err
+            : { message: "Unable to send a reset email right now." }
+        ).message
+      );
     }
-
-    setSentTo(values.email);
   }
 
   if (sentTo) {

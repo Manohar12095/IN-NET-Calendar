@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, MailCheck } from "lucide-react";
+import { Loader2, MailCheck, RefreshCw } from "lucide-react";
 import { getPublicEnv } from "@/lib/env";
+import { describeAuthError } from "@/lib/auth-errors";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
 import {
@@ -37,6 +38,10 @@ export function HumanAuthForms({
   const [verificationEmail, setVerificationEmail] = useState<string | null>(
     null
   );
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [oauthPending, setOauthPending] = useState(false);
 
   const loginForm = useForm<HumanLoginInput>({
@@ -63,13 +68,15 @@ export function HumanAuthForms({
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes("invalid login credentials")) {
-          setServerError(
-            "Invalid email or password. If you are new here, switch to \"Create account\" above first."
-          );
+        const friendly = describeAuthError(error);
+        if (friendly.emailUnconfirmed) {
+          setVerificationEmail(values.email);
+          setVerificationPending(true);
+          setResendSent(false);
+          setResendError(null);
           return;
         }
-        setServerError(error.message);
+        setServerError(friendly.message);
         return;
       }
 
@@ -77,7 +84,9 @@ export function HumanAuthForms({
       window.location.assign(safeNext);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Unable to sign in right now."
+        describeAuthError(
+          err instanceof Error ? err : { message: "Unable to sign in right now." }
+        ).message
       );
     }
   }
@@ -99,7 +108,7 @@ export function HumanAuthForms({
       });
 
       if (error) {
-        setServerError(error.message);
+        setServerError(describeAuthError(error).message);
         return;
       }
 
@@ -109,12 +118,53 @@ export function HumanAuthForms({
       }
 
       setVerificationEmail(values.email);
+      setVerificationPending(false);
+      setResendSent(false);
+      setResendError(null);
     } catch (err) {
       setServerError(
-        err instanceof Error
-          ? err.message
-          : "Unable to create account right now."
+        describeAuthError(
+          err instanceof Error
+            ? err
+            : { message: "Unable to create account right now." }
+        ).message
       );
+    }
+  }
+
+  async function resendConfirmation(): Promise<void> {
+    if (!verificationEmail || resending) return;
+    setResending(true);
+    setResendError(null);
+    setResendSent(false);
+
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const origin = window.location.origin;
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: verificationEmail,
+        options: {
+          emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
+        },
+      });
+
+      if (error) {
+        setResendError(describeAuthError(error).message);
+        return;
+      }
+
+      setResendSent(true);
+    } catch (err) {
+      setResendError(
+        describeAuthError(
+          err instanceof Error
+            ? err
+            : { message: "Unable to resend the email right now." }
+        ).message
+      );
+    } finally {
+      setResending(false);
     }
   }
 
@@ -157,14 +207,16 @@ export function HumanAuthForms({
 
       if (error) {
         setOauthPending(false);
-        setServerError(error.message);
+        setServerError(describeAuthError(error).message);
       }
     } catch (err) {
       setOauthPending(false);
       setServerError(
-        err instanceof Error
-          ? err.message
-          : "Unable to start Google sign-in right now."
+        describeAuthError(
+          err instanceof Error
+            ? err
+            : { message: "Unable to start Google sign-in right now." }
+        ).message
       );
     }
   }
@@ -180,24 +232,83 @@ export function HumanAuthForms({
             Verify your email
           </h3>
           <p className="text-sm text-muted-foreground">
-            We sent a confirmation link to{" "}
-            <span className="font-medium text-foreground">
-              {verificationEmail}
-            </span>
-            . Open it to activate your account and complete setup.
+            {verificationPending ? (
+              <>
+                Your email address isn&apos;t confirmed yet. Send a new
+                confirmation link to{" "}
+                <span className="font-medium text-foreground">
+                  {verificationEmail}
+                </span>{" "}
+                and open it to finish signing in.
+              </>
+            ) : (
+              <>
+                We sent a confirmation link to{" "}
+                <span className="font-medium text-foreground">
+                  {verificationEmail}
+                </span>
+                . Open it to activate your account and complete setup.
+              </>
+            )}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={() => {
-            setVerificationEmail(null);
-            setMode("signin");
-          }}
-        >
-          Back to sign in
-        </Button>
+
+        {resendSent ? (
+          <div
+            role="status"
+            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+          >
+            New confirmation email sent. Check your inbox and spam folder.
+          </div>
+        ) : null}
+
+        {resendError ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {resendError}
+          </div>
+        ) : null}
+
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant={verificationPending ? "default" : "outline"}
+            className="w-full"
+            disabled={resending}
+            onClick={() => void resendConfirmation()}
+          >
+            {resending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Sending...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4" />
+                {resendSent
+                  ? "Resend confirmation email again"
+                  : "Resend confirmation email"}
+              </>
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => {
+              setVerificationEmail(null);
+              setVerificationPending(false);
+              setResendSent(false);
+              setResendError(null);
+              setServerError(null);
+              setMode("signin");
+            }}
+          >
+            Back to sign in
+          </Button>
+        </div>
       </div>
     );
   }
