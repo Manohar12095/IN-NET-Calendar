@@ -547,19 +547,6 @@ Open **Integrations** in the sidebar (`/integrations`). All connection state and
 
 ---
 
-## 9. Manual verification commands
 
-*(On Windows PowerShell, use `npm.cmd` / `npx.cmd`.)*
-
-```powershell
-npm.cmd install
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run test
-npm.cmd run build
-npm.cmd run test:e2e
-```
-
----
 
 **Built with care by IN NET CREATIONS.** For questions, feedback, or support, contact `innetcreations@gmail.com`.
