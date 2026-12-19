@@ -298,7 +298,11 @@ export async function sendReminderToConnections(params: {
       type: "outbound",
       provider: outcome.name,
       summary: `Reminder: ${params.payload.title}`,
-      detail: outcome.ok ? "Delivered" : (outcome.error ?? "Delivery failed"),
+      detail: outcome.ok
+        ? outcome.provider === "whatsapp"
+          ? "Accepted by WhatsApp (delivery status follows via webhook)"
+          : "Delivered"
+        : (outcome.error ?? "Delivery failed"),
       status: outcome.ok ? "ok" : "error",
     });
   }

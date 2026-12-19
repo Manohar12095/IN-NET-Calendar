@@ -10,9 +10,14 @@ import {
   findConnectionOwner,
   loadHubState,
   nowIso,
+  pushActivity,
   saveHubState,
 } from "@/lib/integrations/store";
-import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
+import {
+  describeWhatsAppFailure,
+  sendWhatsAppMessage,
+  type WhatsAppDeliveryStatus,
+} from "@/lib/integrations/whatsapp";
 import { processInboundChat } from "@/lib/integrations/webhook-bot";
 import {
   checkSlidingWindowRateLimit,
@@ -44,6 +49,7 @@ interface WhatsAppPayload {
       value?: {
         contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
         messages?: WhatsAppMessage[];
+        statuses?: WhatsAppDeliveryStatus[];
       };
     }>;
   }>;
@@ -154,6 +160,7 @@ export async function POST(
       message: WhatsAppMessage;
       contactName: string | null;
     }> = [];
+    const statuses: WhatsAppDeliveryStatus[] = [];
     for (const entry of payload.entry ?? []) {
       for (const change of entry.changes ?? []) {
         const value = change.value;
@@ -166,8 +173,79 @@ export async function POST(
             contactName: contact?.profile?.name ?? null,
           });
         }
+        statuses.push(...(value?.statuses ?? []));
       }
     }
+    if (messages.length === 0 && statuses.length === 0) return ok();
+
+    if (statuses.length > 0) {
+      const recentStatusKeys = new Set(
+        (owner.connection.config.recent_statuses ?? "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
+      );
+      const newStatusKeys: string[] = [];
+      const failures: string[] = [];
+      let sawDelivered = false;
+
+      for (const status of statuses) {
+        const failure = describeWhatsAppFailure(status);
+        if (failure) {
+          const key = `${status.id ?? status.timestamp ?? "unknown"}:failed`;
+          if (!recentStatusKeys.has(key)) {
+            recentStatusKeys.add(key);
+            newStatusKeys.push(key);
+            failures.push(failure);
+          }
+        } else if (status.status === "delivered") {
+          sawDelivered = true;
+        }
+      }
+
+      if (failures.length > 0 || sawDelivered) {
+        const latest = await loadHubState(admin, owner.userId);
+        const latestConnection = findConnection(latest, connectionId);
+        if (latestConnection) {
+          const statusAt = nowIso();
+          if (failures.length > 0) {
+            latestConnection.last_error = failures[failures.length - 1]!;
+            latestConnection.last_event_at = statusAt;
+            pushActivity(
+              latest,
+              failures.map((detail) => ({
+                type: "outbound" as const,
+                provider: latestConnection.name,
+                summary: "WhatsApp delivery failed",
+                detail,
+                status: "error" as const,
+              }))
+            );
+          } else if (
+            latestConnection.last_error?.startsWith("WhatsApp delivery failed")
+          ) {
+            latestConnection.last_error = null;
+            latestConnection.last_event_at = statusAt;
+          }
+          if (newStatusKeys.length > 0) {
+            const mergedStatuses = [
+              ...newStatusKeys,
+              ...(latestConnection.config.recent_statuses ?? "")
+                .split(",")
+                .map((v) => v.trim())
+                .filter((v) => v && !newStatusKeys.includes(v)),
+            ].slice(0, 25);
+            latestConnection.config = {
+              ...latestConnection.config,
+              recent_statuses: mergedStatuses.join(","),
+            };
+          }
+          latestConnection.updated_at = statusAt;
+          await saveHubState(admin, owner.userId, latest);
+        }
+      }
+    }
+
     if (messages.length === 0) return ok();
 
     const recentIds = new Set(

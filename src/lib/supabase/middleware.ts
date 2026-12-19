@@ -25,6 +25,7 @@ const API_KEY_AUTH_PREFIXES = [
 
 const PUBLIC_VIEWABLE_PATHS = [
   "/docs",
+  "/privacy",
   "/sw.js",
   "/manifest.webmanifest",
   "/icon.svg",

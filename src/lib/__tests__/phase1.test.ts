@@ -35,6 +35,7 @@ import {
 import {
   isApiKeyPath,
   isPublicAuthPath,
+  isPublicViewablePath,
   resolveRequestOrigin,
 } from "@/lib/supabase/middleware";
 import { NextRequest } from "next/server";
@@ -77,6 +78,11 @@ describe("Phase 1 — Auth & Open-Redirect Security Guards", () => {
     expect(isApiKeyPath("/api/v1/tasks")).toBe(true);
     expect(isApiKeyPath("/api/mcp")).toBe(true);
     expect(isApiKeyPath("/api/profile")).toBe(false);
+
+    expect(isPublicViewablePath("/privacy")).toBe(true);
+    expect(isPublicViewablePath("/privacy/")).toBe(true);
+    expect(isPublicViewablePath("/docs")).toBe(true);
+    expect(isPublicViewablePath("/dashboard")).toBe(false);
   });
 
   it("resolves middleware redirect origins from the browser-facing host headers", () => {

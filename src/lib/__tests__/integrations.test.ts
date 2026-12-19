@@ -17,6 +17,7 @@ import { checkLinkAttempt } from "@/lib/integrations/linking";
 import { mapAuditEntryToProjectEvent } from "@/lib/integrations/outbound";
 import { BOT_HELP_TEXT, executeCommand } from "@/lib/integrations/commands";
 import { getSiteUrl } from "@/lib/integrations/catalog";
+import { describeWhatsAppFailure } from "@/lib/integrations/whatsapp";
 import type { IntegrationConnection } from "@/lib/integrations/types";
 
 beforeAll(() => {
@@ -268,6 +269,60 @@ describe("chat command routing", () => {
     expect(result.ok).toBe(true);
     expect(result.action).toBe("help");
     expect(result.text).toContain("remind me to call");
+  });
+});
+
+describe("WhatsApp delivery status callbacks", () => {
+  it("surfaces failed statuses with the Meta error code and recipient", () => {
+    expect(
+      describeWhatsAppFailure({
+        id: "wamid.test-1",
+        status: "failed",
+        recipient_id: "916369036210",
+        errors: [
+          {
+            code: 131031,
+            title: "Business Account locked",
+            message: "Your account is locked.",
+          },
+        ],
+      })
+    ).toBe(
+      "WhatsApp delivery failed to +916369036210: error 131031 — Business Account locked — Your account is locked."
+    );
+  });
+
+  it("ignores non-failed statuses", () => {
+    expect(describeWhatsAppFailure({ status: "sent" })).toBeNull();
+    expect(describeWhatsAppFailure({ status: "delivered" })).toBeNull();
+    expect(describeWhatsAppFailure({ status: "read" })).toBeNull();
+  });
+
+  it("falls back when Meta omits error details", () => {
+    expect(
+      describeWhatsAppFailure({
+        status: "failed",
+        recipient_id: "+916369036210",
+      })
+    ).toBe(
+      "WhatsApp delivery failed to +916369036210: Meta did not include an error reason"
+    );
+  });
+
+  it("prefers error_data details when message is missing", () => {
+    const text = describeWhatsAppFailure({
+      status: "failed",
+      errors: [
+        {
+          code: 131047,
+          title: "Re-engagement message",
+          error_data: { details: "Message failed to send because more than 24 hours passed." },
+        },
+      ],
+    });
+    expect(text).toBe(
+      "WhatsApp delivery failed: error 131047 — Re-engagement message — Message failed to send because more than 24 hours passed."
+    );
   });
 });
 

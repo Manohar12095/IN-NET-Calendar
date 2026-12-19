@@ -8,6 +8,46 @@ interface GraphErrorBody {
   error?: { message?: string; code?: number };
 }
 
+export interface WhatsAppDeliveryStatus {
+  id?: string;
+  status?: string;
+  timestamp?: string;
+  recipient_id?: string;
+  errors?: Array<{
+    code?: number;
+    title?: string;
+    message?: string;
+    error_data?: { details?: string };
+  }>;
+}
+
+/**
+ * Turn a failed WhatsApp Cloud API delivery status callback into a readable
+ * message. Meta accepts outbound sends with HTTP 200 and reports asynchronous
+ * failures (for example 131031 "Business Account locked") only via webhooks.
+ */
+export function describeWhatsAppFailure(
+  status: WhatsAppDeliveryStatus
+): string | null {
+  if (status.status !== "failed") return null;
+  const err = status.errors?.[0];
+  const parts: string[] = [];
+  if (typeof err?.code === "number") parts.push(`error ${err.code}`);
+  const title = err?.title?.trim();
+  if (title) parts.push(title);
+  const detail = err?.message?.trim() || err?.error_data?.details?.trim();
+  if (detail) parts.push(detail);
+  const reason =
+    parts.length > 0
+      ? parts.join(" — ")
+      : "Meta did not include an error reason";
+  const recipient = status.recipient_id
+    ? ` to +${status.recipient_id.replace(/^\+/, "")}`
+    : "";
+  const clipped = reason.length > 500 ? `${reason.slice(0, 497)}…` : reason;
+  return `WhatsApp delivery failed${recipient}: ${clipped}`;
+}
+
 async function parseGraphError(res: Response, fallback: string): Promise<Error> {
   const body = (await res.json().catch(() => null)) as GraphErrorBody | null;
   const message = body?.error?.message

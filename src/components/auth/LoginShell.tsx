@@ -81,6 +81,19 @@ export function LoginShell({
       </div>
 
       {children}
+
+      <div className="mt-5 flex items-center justify-center gap-4 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+        <Link
+          href="/privacy"
+          prefetch={false}
+          className="hover:text-foreground"
+        >
+          Privacy Policy
+        </Link>
+        <Link href="/docs" prefetch={false} className="hover:text-foreground">
+          API Docs
+        </Link>
+      </div>
     </div>
   );
 }

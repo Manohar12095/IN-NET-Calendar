@@ -67,7 +67,11 @@ export async function POST(
       type: "test",
       provider: connection.name,
       summary: "Test notification",
-      detail: ok ? "Delivered successfully" : (errorMessage ?? "Delivery failed"),
+      detail: ok
+        ? connection.provider === "whatsapp"
+          ? "Accepted by WhatsApp — delivery status arrives via webhook"
+          : "Delivered successfully"
+        : (errorMessage ?? "Delivery failed"),
       status: ok ? "ok" : "error",
     });
     await saveHubState(db, ctx.userId, latest);
