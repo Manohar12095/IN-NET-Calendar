@@ -1,7 +1,7 @@
-import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { z } from "zod";
+import { getAiModel, getAiNotConfiguredMessage } from "@/lib/ai/provider";
 import { createEvent, getUserTimezone } from "@/lib/planning-operations";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
@@ -136,11 +136,11 @@ export async function POST(request: Request): Promise<Response> {
       return noStoreJson({ createdCount }, { status: 201 });
     }
 
-    if (!process.env.ANTHROPIC_API_KEY) {
+    const visionModel = getAiModel();
+    if (!visionModel) {
       return noStoreJson(
         {
-          error:
-            "AI timetable vision extraction requires ANTHROPIC_API_KEY. Use .ics upload in the meantime or add ANTHROPIC_API_KEY in .env.local.",
+          error: `AI timetable vision extraction is unavailable. ${getAiNotConfiguredMessage()} Use .ics upload in the meantime.`,
           code: "AI_NOT_CONFIGURED",
         },
         { status: 503 }
@@ -148,11 +148,9 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const base64Clean = parsed.imageBase64.replace(/^data:[^;]+;base64,/, "");
-    const modelId =
-      process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929";
 
     const { output } = await generateText({
-      model: anthropic(modelId),
+      model: visionModel.model,
       output: Output.object({ schema: extractedTimetableSchema }),
       messages: [
         {

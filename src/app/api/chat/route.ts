@@ -1,6 +1,6 @@
-import { anthropic } from "@ai-sdk/anthropic";
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
 import { z } from "zod";
+import { getAiModel, getAiNotConfiguredMessage } from "@/lib/ai/provider";
 import { buildPlannerAiTools, normalizeAiAutoApply } from "@/lib/ai/tools";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
@@ -24,11 +24,11 @@ export async function POST(request: Request): Promise<Response> {
     const auth = await requireHumanJsonMutation(request, "ai:chat", 40, 256 * 1024);
     if (!auth.ok) return auth.response;
 
-    if (!process.env.ANTHROPIC_API_KEY) {
+    const aiModel = getAiModel();
+    if (!aiModel) {
       return noStoreJson(
         {
-          error:
-            "AI assistant is not configured yet. Add ANTHROPIC_API_KEY in .env.local or Vercel environment variables to enable Claude planning chat.",
+          error: getAiNotConfiguredMessage(),
           code: "AI_NOT_CONFIGURED",
         },
         { status: 503 }
@@ -127,12 +127,11 @@ export async function POST(request: Request): Promise<Response> {
       }))
     );
 
-    const modelId =
-      process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929";
+    const modelId = aiModel.modelId;
     const tools = buildPlannerAiTools(db, userCtx, autoApply);
 
     const result = streamText({
-      model: anthropic(modelId),
+      model: aiModel.model,
       system: systemPrompt,
       messages: modelMessages,
       tools,

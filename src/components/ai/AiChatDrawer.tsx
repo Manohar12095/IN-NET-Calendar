@@ -384,8 +384,9 @@ export function AiChatDrawer() {
                 <p className="font-medium">Assistant unavailable</p>
                 <p className="mt-0.5 opacity-90">
                   {error.message.includes("AI_NOT_CONFIGURED") ||
-                  error.message.includes("ANTHROPIC_API_KEY")
-                    ? "Add ANTHROPIC_API_KEY to .env.local or Vercel environment variables to activate live Claude chat. Local smart quick-add and planning remain active."
+                  error.message.includes("ANTHROPIC_API_KEY") ||
+                  error.message.includes("GOOGLE_GENERATIVE_AI_API_KEY")
+                    ? "The AI assistant is not configured on the server yet. Add GOOGLE_GENERATIVE_AI_API_KEY (free Gemini API key) or ANTHROPIC_API_KEY in Vercel environment variables to activate live AI chat. Local smart quick-add and planning remain active."
                     : error.message}
                 </p>
               </div>

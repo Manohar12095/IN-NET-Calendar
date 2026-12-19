@@ -1,6 +1,6 @@
-import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { getAiModel } from "@/lib/ai/provider";
 import { parseQuickAddLocally } from "@/lib/engines/nlp-parser";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
@@ -36,20 +36,19 @@ export async function POST(request: Request): Promise<Response> {
     const timezone = profile?.timezone ?? "UTC";
     // Always run local deterministic NLP first (Rule 9)
     const localParsed = parseQuickAddLocally(text, timezone);
+    const fastModel = getAiModel({ fast: true });
 
-    if (!localParsed.needsLlmFallback || !process.env.ANTHROPIC_API_KEY) {
+    if (!localParsed.needsLlmFallback || !fastModel) {
       return noStoreJson({
         source: "local",
         parsed: localParsed,
-        llmConfigured: Boolean(process.env.ANTHROPIC_API_KEY),
+        llmConfigured: Boolean(fastModel),
       });
     }
 
     try {
-      const modelId =
-        process.env.ANTHROPIC_FAST_MODEL || "claude-haiku-4-5-20251001";
       const { output } = await generateText({
-        model: anthropic(modelId),
+        model: fastModel.model,
         output: Output.object({ schema: llmFallbackSchema }),
         prompt: [
           `Extract task or event details from: "${text}"`,
