@@ -476,6 +476,8 @@ export function DeveloperAccessPanel({
         </CardHeader>
         <CardContent className="space-y-5 text-sm">
           <div className="flex flex-wrap gap-2">
+            {/* API download endpoints are intentionally plain anchors, not Next.js page links. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/api/export/json"
               className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted"
@@ -483,6 +485,7 @@ export function DeveloperAccessPanel({
               <Download className="h-3.5 w-3.5" />
               Export JSON Backup
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/api/export/ics"
               className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted"
