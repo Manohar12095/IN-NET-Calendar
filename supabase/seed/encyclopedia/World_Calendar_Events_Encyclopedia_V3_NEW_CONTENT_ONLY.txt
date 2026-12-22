@@ -1,0 +1,1569 @@
+WORLD CALENDAR & EVENTS ENCYCLOPEDIA
+VOLUME 3 — ADDITIONS ONLY / DEEPER REGIONAL AND LOCAL CALENDAR SUPPLEMENT
+Research review date: 22 December 2026
+Companion files:
+  1. World_Calendar_Events_Encyclopedia.txt (Version 1)
+  2. World_Calendar_Events_Encyclopedia_V2_NEW_CONTENT_ONLY.txt (Version 2)
+
+========================================================================================
+READ THIS FIRST — WHAT THIS VOLUME ADDS
+========================================================================================
+
+This volume is an additive supplement. It is not a replacement for Version 1 or Version 2, and
+it intentionally avoids reproducing the broad common-day list, country national-day directory,
+country calendar entries, US state leads, Canadian/Australian state examples, Japan prefecture
+examples, Indian state summaries, or Tamil Nadu district leads already present in those files.
+
+The content added here concentrates on gaps that remained after reviewing both earlier volumes.
+The supplement adds selected new records and dated editions; it does not certify that every
+administrative region or locality has been researched.
+Repeated parent festivals already present in Version 1 or Version 2 have been removed; only distinct
+child processions, locality records, event series, or genuinely new events are retained.
+
+A. A separate recurring-events calendar for international sporting championships, global arts and
+   film festivals, major trade fairs, and periodic multi-sport events. These are calendar events,
+   but they are not national public holidays.
+B. Additional state/province/locality event records in North America, Latin America, Europe,
+   Africa, South Asia, East and Southeast Asia, and Oceania.
+C. More specific district, city, and community festival entries that were absent or only broadly
+   named in the earlier volumes.
+D. A more rigorous method for representing event series, seasonal events, annual editions, and
+   local religious/community observances without inventing fixed Gregorian dates.
+
+DUPLICATE CONTROL
+- The two earlier files remain the primary record for their existing items.
+- A repeated country or state heading in this volume does not mean that its previous events are
+  being copied. Only the additional events written under that heading are new records.
+- Where an earlier volume already named a festival generally, this volume does not repeat its
+  basic calendar entry. It may add a separately scheduled procession or programme only when it is a
+  distinct calendar record and not merely a restatement of the parent event.
+- Before importing the three volumes into a database, run canonical-name, alias, date-rule,
+  locality, and source-based duplicate checks.
+
+IMPORTANT LIMIT
+No static file can truthfully contain every public, private, religious, village, school, club,
+commercial, indigenous, and one-off event worldwide. There is no single global registry for these.
+Many locality-level events are announced by a temple, church, mosque, municipality, tribal council,
+association, university, sports federation, or private organizer only weeks before the event.
+This volume expands verified coverage; it does not certify literal completeness.
+
+EVENT STATUS LABELS
+[OFFICIAL]       Government, municipal, or statutory programme; holiday status still needs checking.
+[TRADITIONAL]    Traditional, religious, cultural, or community observance.
+[TOURISM]        Event promoted by a tourism authority or destination organization.
+[SPORT]          Sporting competition, race, match, or tournament.
+[ARTS]           Film, music, visual art, theatre, literature, or cultural programme.
+[TRADE]          Business, technology, book, or industry fair.
+[SEASONAL]       Depends on harvest, weather, flowering, river level, or another natural cycle.
+[PERIODIC]       Takes place on a multi-year or organizer-defined cycle.
+[LOCAL-VERIFY]   Event identity is useful, but the exact current date must be confirmed locally.
+
+DATE PRECISION
+FIXED           The normal date is fixed in the Gregorian calendar.
+WEEKDAY RULE    A weekday rule such as first Saturday or last weekend.
+LUNAR           Date is calculated from a lunar/lunisolar calendar.
+SEASON          Month range or season only; exact date is published by the organizer/community.
+CYCLE           Event is held every two, four, six, or more years, or on an irregular cycle.
+ANNUAL EDITION  Recurs every year, but exact dates and programme are set separately each year.
+
+========================================================================================
+SECTION J — INTERNATIONAL RECURRING EVENTS NOT TREATED AS PUBLIC HOLIDAYS
+========================================================================================
+
+Purpose: Versions 1 and 2 focused primarily on observances, holidays and cultural festivals.
+This section adds recurring worldwide event series that users may reasonably expect in a complete
+calendar. Their schedules are controlled by international federations, host cities, or organizers.
+Do not assign a permanent day/month unless the organizer publishes a stable rule.
+
+J1. GLOBAL MULTI-SPORT AND CHAMPIONSHIP CYCLES
+----------------------------------------------------------------------------------------
+
+SUMMER OLYMPIC GAMES
+Scope: Global / host city and country rotate.
+Date rule: Every four years; the edition normally occurs during the northern-hemisphere summer.
+Type: International multi-sport championship. [SPORT/PERIODIC]
+Calendar treatment: Store each edition as a separate event series with host city, host country,
+opening ceremony, closing ceremony, competition period, and qualification-period references.
+The International Olympic Committee lists the Los Angeles 2028 Summer Games for 14–30 July 2028
+and Brisbane 2032 for 23 July–8 August 2032. Future dates should be copied from the IOC host-edition
+page, not extrapolated from a presumed fixed weekday rule.
+
+WINTER OLYMPIC GAMES
+Scope: Global / host city and country rotate.
+Date rule: Every four years, normally in January or February. Winter and Summer Games alternate
+within the four-year Olympiad, with a two-year gap between their editions. [SPORT/PERIODIC]
+Calendar treatment: Store the Games as a distinct series from the Summer Olympics. Do not merge
+Olympic and Paralympic records into a single all-day event.
+
+SUMMER PARALYMPIC GAMES
+Scope: Global / normally follows the Summer Olympic Games in the same host region.
+Date rule: Every four years; exact date range announced by the International Paralympic Committee
+and host organizing committee. [SPORT/PERIODIC]
+Calendar treatment: Link to the corresponding Olympic host-city record, but retain its own event ID,
+opening/closing dates, sport programme, and competition calendar.
+
+WINTER PARALYMPIC GAMES
+Scope: Global / normally follows the Winter Olympic Games in the same host region.
+Date rule: Every four years; exact dates set by the host and IPC. [SPORT/PERIODIC]
+
+FIFA MEN'S WORLD CUP
+Scope: Global / host countries rotate.
+Date rule: Normally every four years; match calendar and tournament window vary by edition and
+host climate. [SPORT/PERIODIC]
+Calendar treatment: Create a parent event for the tournament and child records for opening match,
+group stage, knockout stage, semi-finals, third-place match, and final. A national team's match
+schedule is not known until the draw and tournament schedule are issued.
+
+FIFA WOMEN'S WORLD CUP
+Scope: Global / host country or countries rotate.
+Date rule: Normally every four years; dates are set for each edition. [SPORT/PERIODIC]
+Calendar treatment: Store as its own championship; do not combine with the men's tournament.
+
+ICC MEN'S CRICKET WORLD CUP — ONE-DAY INTERNATIONAL FORMAT
+Scope: International cricket nations.
+Date rule: Every four years under the established cycle; host and exact dates vary. [SPORT/PERIODIC]
+Calendar treatment: The 50-over World Cup is distinct from the T20 World Cup and Champions Trophy.
+
+ICC WOMEN'S CRICKET WORLD CUP — ONE-DAY INTERNATIONAL FORMAT
+Scope: International cricket nations.
+Date rule: Every four years; edition calendar is published by the ICC. [SPORT/PERIODIC]
+
+ICC MEN'S AND WOMEN'S T20 WORLD CUPS
+Scope: International cricket nations.
+Date rule: The T20 World Cup has moved to a two-year rotation; men's and women's edition timing
+must be taken from the ICC's current tournament cycle rather than assumed to be simultaneous.
+[SPORT/PERIODIC]
+
+ICC UNDER-19 CRICKET WORLD CUP
+Scope: International youth cricket.
+Date rule: The men's event is generally on a two-year cycle; confirm women's/youth event cycles
+from the ICC's competition calendar. [SPORT/PERIODIC]
+
+ICC WORLD TEST CHAMPIONSHIP FINAL
+Scope: Top qualifying Test-playing nations.
+Date rule: Multi-year championship cycle; the final follows the league phase and qualification
+standings. The final date and venue are set by the ICC. [SPORT/PERIODIC]
+
+RUGBY WORLD CUP — MEN
+Scope: International rugby union.
+Date rule: Traditionally on a four-year cycle; tournament windows vary. [SPORT/PERIODIC]
+Calendar treatment: Store pool stages and finals after the official match schedule is published.
+
+RUGBY WORLD CUP — WOMEN
+Scope: International women's rugby union.
+Date rule: Multi-year cycle determined by World Rugby; verify the current cycle before recording.
+[SPORT/PERIODIC]
+
+ASIAN GAMES
+Scope: Asian Olympic Council member countries and regions.
+Date rule: Every four years; host city and competition dates vary. [SPORT/PERIODIC]
+Calendar treatment: Create separate records for opening ceremony, closing ceremony, and the full
+competition period. Asian Winter Games and Asian Indoor and Martial Arts Games are separate events.
+
+ASIAN WINTER GAMES
+Scope: Asian winter-sport delegations.
+Date rule: Normally four-year cycle, subject to Olympic Council of Asia host decisions. [SPORT/PERIODIC]
+
+COMMONWEALTH GAMES
+Scope: Commonwealth member teams.
+Date rule: Traditionally four-year cycle, but the host and edition schedule can be disrupted or
+changed. Use the current Commonwealth Sport announcement for each edition. [SPORT/PERIODIC]
+
+PAN AMERICAN GAMES
+Scope: Americas.
+Date rule: Four-year cycle; host city and competition window vary. [SPORT/PERIODIC]
+
+PARAPAN AMERICAN GAMES
+Scope: Americas.
+Date rule: Usually aligned with the Pan American Games cycle; maintain a separate record. [SPORT/PERIODIC]
+
+AFRICAN GAMES
+Scope: African national teams.
+Date rule: Multi-year cycle set by the Association of National Olympic Committees of Africa and
+host organizers; actual edition timing can shift. [SPORT/PERIODIC]
+
+SOUTHEAST ASIAN GAMES (SEA GAMES)
+Scope: Southeast Asian nations.
+Date rule: Generally biennial, but hosts and dates can change. [SPORT/PERIODIC]
+
+EUROPEAN GAMES
+Scope: European National Olympic Committees.
+Date rule: Multi-year cycle; confirm edition announcements and competition dates. [SPORT/PERIODIC]
+
+WORLD ATHLETICS CHAMPIONSHIPS
+Scope: Global.
+Date rule: Normally biennial in recent cycles; exact dates and host city vary. [SPORT/PERIODIC]
+
+WORLD AQUATICS CHAMPIONSHIPS
+Scope: Global aquatics.
+Date rule: Edition frequency and event window set by World Aquatics; check the current calendar.
+[SPORT/PERIODIC]
+
+TOUR DE FRANCE
+Scope: France and occasionally neighbouring countries.
+Date rule: Annual, usually during July; exact route, start city, rest days and finish date are
+announced separately each year. [SPORT/ANNUAL EDITION]
+Calendar treatment: Store race period and each stage as separate records. Do not assume the event
+always starts in Paris or finishes on the same date.
+
+GIRO D'ITALIA
+Scope: Italy and occasional neighbouring-country stages.
+Date rule: Annual, generally May; route and dates vary. [SPORT/ANNUAL EDITION]
+
+VUELTA A ESPAÑA
+Scope: Spain and occasional neighbouring-country stages.
+Date rule: Annual, normally August–September; route and dates vary. [SPORT/ANNUAL EDITION]
+
+BOSTON MARATHON
+Scope: Boston and surrounding Massachusetts communities, USA.
+Date rule: Traditionally held on Patriots' Day, the third Monday in April; confirm the annual race
+notice for any exceptional schedule. [SPORT/WEEKDAY RULE]
+
+LONDON MARATHON
+Scope: London, United Kingdom.
+Date rule: Annual spring event; Sunday date is announced by the organizer. [SPORT/ANNUAL EDITION]
+
+NEW YORK CITY MARATHON
+Scope: New York City, USA.
+Date rule: Annual, normally the first Sunday in November; confirm current event regulations and
+road-closure schedule. [SPORT/WEEKDAY RULE]
+
+J2. GLOBAL FILM, MUSIC, LITERATURE AND CULTURAL FESTIVAL CIRCUIT
+----------------------------------------------------------------------------------------
+
+BERLINALE — BERLIN INTERNATIONAL FILM FESTIVAL
+Location: Berlin, Germany.
+Date rule: Annual, generally February; exact festival and industry-market dates are published by
+the festival office. [ARTS/ANNUAL EDITION]
+Calendar treatment: Keep public screenings, opening/closing ceremonies, European Film Market,
+Co-Production Market and Berlinale Talents as linked but distinct records.
+
+CANNES FILM FESTIVAL
+Location: Cannes, Provence-Alpes-Côte d'Azur, France.
+Date rule: Annual, normally May; dates and press/industry events are edition-specific. [ARTS]
+
+VENICE INTERNATIONAL FILM FESTIVAL
+Location: Venice, Veneto, Italy.
+Date rule: Annual, usually late August or September; official dates announced by La Biennale.
+[ARTS]
+
+TORONTO INTERNATIONAL FILM FESTIVAL (TIFF)
+Location: Toronto, Ontario, Canada.
+Date rule: Annual, generally September; dates and screening programme vary. [ARTS]
+
+BUSAN INTERNATIONAL FILM FESTIVAL
+Location: Busan, South Korea.
+Date rule: Annual, usually autumn; date and programme confirmed by the festival. [ARTS]
+
+SUNDANCE FILM FESTIVAL
+Location: Host location and operating model may change by edition.
+Date rule: Annual, traditionally January; confirm the current official venue, dates and programme.
+[ARTS]
+
+EUROVISION SONG CONTEST
+Scope: Participating European Broadcasting Union members and invited participants.
+Date rule: Annual, usually May; host broadcaster and host city rotate according to the previous
+edition's result and competition rules. [MUSIC/ANNUAL EDITION]
+Calendar treatment: Store semi-final nights and final night separately after host broadcaster
+releases the schedule.
+
+FRANKFURT BOOK FAIR
+Location: Frankfurt am Main, Germany.
+Date rule: Annual, generally October; trade days and public days differ. [TRADE]
+
+LEIPZIG BOOK FAIR
+Location: Leipzig, Saxony, Germany.
+Date rule: Annual, generally March; dates vary by edition. [TRADE/ARTS]
+
+HAY FESTIVAL OF LITERATURE AND ARTS
+Location: Hay-on-Wye, Wales, United Kingdom; international satellite editions also occur.
+Date rule: Annual main edition usually in late spring; satellite event dates are separate. [ARTS]
+
+EDINBURGH INTERNATIONAL FESTIVAL AND EDINBURGH FESTIVAL FRINGE
+Location: Edinburgh, Scotland, United Kingdom.
+Date rule: Annual, generally August; the International Festival, Fringe, Book Festival, Art
+Festival, and Military Tattoo are separate calendars even when their seasons overlap. [ARTS]
+
+GLASTONBURY FESTIVAL
+Location: Worthy Farm, Somerset, England, United Kingdom.
+Date rule: Usually late June in years when held; the festival periodically takes a fallow year.
+Do not assume an annual edition every calendar year. [MUSIC/PERIODIC]
+
+MONTREUX JAZZ FESTIVAL
+Location: Montreux, Vaud, Switzerland.
+Date rule: Annual, typically July; exact dates and programme are organizer-set. [MUSIC]
+
+NORTH SEA JAZZ FESTIVAL
+Location: Rotterdam, Netherlands.
+Date rule: Annual, generally July; confirm venue and dates for the edition. [MUSIC]
+
+SALZBURG FESTIVAL
+Location: Salzburg, Austria.
+Date rule: Annual summer festival, usually July–August; opera, theatre and concert programme
+changes each year. [ARTS]
+
+BAYREUTH FESTIVAL
+Location: Bayreuth, Bavaria, Germany.
+Date rule: Annual summer opera festival, usually July–August; specific performance dates are
+published by the festival. [ARTS]
+
+AVIGNON FESTIVAL
+Location: Avignon, Provence-Alpes-Côte d'Azur, France.
+Date rule: Annual, usually July; the Festival d'Avignon and OFF programme are separate organizers.
+[ARTS]
+
+EDINBURGH MILITARY TATTOO
+Location: Edinburgh Castle esplanade, Scotland.
+Date rule: Annual August programme; dates and performances are ticketed and edition-specific.
+[ARTS/EVENT]
+
+J3. GLOBAL TECHNOLOGY, BUSINESS AND TRADE-FAIR CALENDAR
+----------------------------------------------------------------------------------------
+
+CES — CONSUMER ELECTRONICS SHOW
+Location: Las Vegas, Nevada, USA.
+Date rule: Annual, normally January; press days, exhibition days and partner events differ.
+[TRADE/TECHNOLOGY]
+
+MOBILE WORLD CONGRESS (MWC)
+Location: Barcelona, Catalonia, Spain.
+Date rule: Annual, normally February or March; GSMA publishes the dates. [TRADE/TECHNOLOGY]
+
+HANNOVER MESSE
+Location: Hannover, Lower Saxony, Germany.
+Date rule: Annual industrial technology fair, normally in spring; exact dates vary. [TRADE/INDUSTRY]
+
+BAUMA
+Location: Munich, Bavaria, Germany.
+Date rule: Major construction machinery trade fair on a three-year cycle; do not list as an
+annual event. [TRADE/PERIODIC]
+
+IFA BERLIN
+Location: Berlin, Germany.
+Date rule: Annual consumer electronics and home-appliance exhibition, generally September.
+[TRADE/TECHNOLOGY]
+
+AUTOMECHANIKA FRANKFURT
+Location: Frankfurt, Germany.
+Date rule: Major automotive service trade fair with edition cycle and date set by Messe Frankfurt;
+check whether a specific year is a Frankfurt edition or another city edition. [TRADE/PERIODIC]
+
+FRANKFURT MOTOR SHOW / IAA MOBILITY
+Location: Host city and exhibition format vary by edition; IAA Mobility has used Munich.
+Date rule: Periodic; verify the organizer's current event name, host city and cycle. [TRADE]
+
+ART BASEL
+Locations: Basel, Switzerland; Miami Beach, USA; Hong Kong; Paris.
+Date rule: Several separate annual art fairs under the same brand, each with its own city and date.
+[ARTS/TRADE]
+Calendar treatment: Do not create one global Art Basel event; create a separate instance for each
+city/edition.
+
+WORLD ECONOMIC FORUM ANNUAL MEETING
+Location: Davos-Klosters, Switzerland, subject to venue and organizer decisions.
+Date rule: Annual winter meeting, generally January; programme and attendance calendar change.
+[TRADE/POLICY]
+
+PARIS AIR SHOW / INTERNATIONAL PARIS AIR SHOW
+Location: Le Bourget, Île-de-France, France.
+Date rule: Major biennial aerospace exhibition; public days and trade days are different.
+[TRADE/PERIODIC]
+
+FARNBOROUGH INTERNATIONAL AIRSHOW
+Location: Farnborough, Hampshire, England, United Kingdom.
+Date rule: Biennial schedule; edition date and public/trade days must be confirmed. [TRADE/PERIODIC]
+
+GITEX GLOBAL
+Location: Dubai, United Arab Emirates.
+Date rule: Annual technology exhibition, usually in autumn; related events may use different venues
+and dates. [TRADE/TECHNOLOGY]
+
+BOOK EXPO / MAJOR INTERNATIONAL BOOK FAIRS
+Scope: Various cities including London, Bologna, Guadalajara, Sharjah, Frankfurt and Taipei.
+Date rule: Every organizer has its own annual or periodic schedule. Do not create a generic
+"World Book Fair" event for all fairs. [TRADE/ARTS]
+
+J4. NATURAL AND SEASONAL EVENT SERIES THAT NEED YEAR-SPECIFIC INSTANCES
+----------------------------------------------------------------------------------------
+
+CHERRY BLOSSOM / SAKURA BLOOM SEASON
+Locations: Japan, South Korea, China, Washington DC (USA), and other temperate regions.
+Date rule: Weather-dependent flowering window, commonly March–May in northern hemisphere
+locations; southern hemisphere timing differs. [SEASONAL]
+Calendar treatment: Store separate location events and annual forecasts; do not set one universal
+"Cherry Blossom Day".
+
+AUTUMN FOLIAGE SEASON
+Locations: Japan, South Korea, Canada, New England (USA), Europe and other temperate regions.
+Date rule: Weather- and latitude-dependent autumn window. [SEASONAL]
+
+MIGRATORY BIRD ARRIVAL / DEPARTURE WINDOWS
+Locations: Wetlands, flyways, protected areas and coastal habitats worldwide.
+Date rule: Species- and geography-specific; usually seasonal and affected by weather and climate.
+[SEASONAL/CONSERVATION]
+Calendar treatment: Record only documented annual festivals, counts, or official park events, not
+an invented date for the migration itself.
+
+TURTLE NESTING AND HATCHLING SEASONS
+Locations: Sea turtle nesting beaches in tropical and subtropical countries.
+Date rule: Species- and beach-specific seasons. [SEASONAL/CONSERVATION]
+Calendar treatment: Use wildlife department or protected-area information; access can be restricted.
+
+WHALE MIGRATION / WATCHING SEASONS
+Locations: Species-specific routes in the Pacific, Atlantic, Indian and Southern oceans.
+Date rule: Seasonal window varying by species, coast and year. [SEASONAL]
+Calendar treatment: Treat whale festivals and guided-watching programmes as separate organizer
+records; migration itself is a natural cycle, not a festival.
+
+GRAPE HARVEST / VINTAGE SEASON
+Locations: Wine-producing regions in both hemispheres.
+Date rule: Varies by region, cultivar, weather and vintage conditions. [SEASONAL]
+Calendar treatment: Store each wine festival separately from agricultural harvest dates.
+
+========================================================================================
+SECTION K — ADDITIONAL REGIONAL AND LOCAL CALENDARS: NORTH AMERICA
+========================================================================================
+
+K1. UNITED STATES — ALASKA AND HAWAII ADDITIONS
+----------------------------------------------------------------------------------------
+
+ALASKA
+Scope: State; Anchorage, Fairbanks, Nome, Palmer, and other communities.
+
+• February–March — Fur Rendezvous (Fur Rondy), Anchorage. A winter festival with snow and ice
+  activities, competitions, community events and cultural programming. Event dates vary by year.
+  [EVENT/ANNUAL EDITION]
+• March — Iditarod Trail Sled Dog Race ceremonial start in Anchorage, followed by the race start
+  in a separate location and date. The ceremonial start and official race start must be stored as
+  different event records. [SPORT/ANNUAL EDITION]
+• August–September — Alaska State Fair, Palmer, Matanuska-Susitna Borough. Annual agricultural,
+  livestock, craft, food and entertainment fair. [AGRICULTURAL/EVENT]
+• Winter — World Ice Art Championships and related winter art events in Fairbanks, when scheduled.
+  [ARTS/SEASONAL]
+• June–July — Midnight Sun celebrations and community festivals in Fairbanks and other Interior
+  communities; individual town schedules vary. [LOCAL-VERIFY]
+
+HAWAII
+Scope: State; Oahu, Hawai'i Island, Maui, Kauai and local communities.
+
+• Annual spring edition, usually around Easter — Merrie Monarch Festival, Hilo, Hawai'i Island.
+  A major hula competition and cultural programme. The festival week, arts fair, hula competition
+  nights and royal parade are separate event records. The official 2027 edition is 28 March–3 April.
+  [ARTS/TRADITIONAL]
+• 11 June — King Kamehameha Day ceremonies, parades and lei-draping events across the islands.
+  The date is fixed; parade dates and local events may be scheduled on nearby weekends. [OFFICIAL]
+• September — Aloha Festivals, a statewide cultural programme with island-specific events, music,
+  hula and community celebrations. Each island publishes its own schedule. [CULTURAL/EVENT]
+• March — Honolulu Festival, Oahu, a multi-cultural arts and community event; dates are organizer-set.
+  [EVENT/ANNUAL EDITION]
+• July–August — Obon season, with temple and community bon dances on different weekends across
+  Oahu, Maui, Kauai and Hawai'i Island. Each temple is a separate locality-level event. [TRADITIONAL]
+
+K2. CANADA — ADDITIONAL PROVINCE AND LOCALITY RECORDS
+----------------------------------------------------------------------------------------
+
+ALBERTA
+• July — Calgary Stampede is already named in Version 1; new event instances should distinguish
+  the Stampede parade, rodeo days, agricultural events, Indigenous programming, and city-wide
+  community events as child records rather than duplicate the parent event. [EVENT]
+• August — Edmonton Folk Music Festival, an annual outdoor music festival; exact dates vary.
+  [ARTS/ANNUAL EDITION]
+• January–February — Ice on Whyte Festival, Edmonton, with ice carving and winter programming;
+  edition dates are organizer-set. [ARTS/SEASONAL]
+• February–March — Silver Skate Festival, Edmonton, when scheduled; event programming varies.
+  [EVENT/LOCAL-VERIFY]
+
+NEWFOUNDLAND AND LABRADOR
+• First Wednesday in August — Royal St. John's Regatta, St. John's. A longstanding rowing
+  regatta and civic-holiday tradition; the first-Wednesday rule is subject to weather and organizer
+  decisions, so verify the annual notice before treating the date as confirmed. [SPORT/LOCAL-VERIFY]
+• July–August — George Street Festival, St. John's, a multi-day music and entertainment event;
+  dates set annually. [ARTS]
+• December — Mummers Festival, St. John's and surrounding communities, focusing on traditional
+  Christmas mummering, workshops and community events; dates vary. [TRADITIONAL/EVENT]
+• June–July — Labrador community and Indigenous cultural events; the Labrador Straits, Nunatsiavut
+  and Innu communities maintain distinct calendars. Record only named events after confirmation
+  from the relevant community or government source. [LOCAL-VERIFY]
+
+K3. MEXICO — ADDITIONAL STATE, CITY AND MUNICIPALITY CALENDARS
+----------------------------------------------------------------------------------------
+
+OAXACA
+• 23 December — Noche de Rábanos (Night of the Radishes), Oaxaca de Juárez. Gardeners and
+  artisans create public displays and sculptures from radishes, dried flowers and corn-husk materials.
+  It is a distinct Christmas-season civic and cultural event. [TRADITIONAL/EVENT]
+
+JALISCO
+• October — Fiestas de Octubre in Guadalajara, a major state fair and cultural programme; dates
+  vary by edition. [STATE/EVENT]
+• August–September — Mariachi and Charrería festivals in Guadalajara; organizer calendars differ.
+  [ARTS/SPORT/LOCAL-VERIFY]
+
+CHIAPAS
+• 4–23 January — Fiesta Grande de Chiapa de Corzo, including the Parachicos tradition, processions,
+  religious ceremonies and civic performances. Individual saint days, Parachicos routes and the
+  river fireworks programme are separate event records. [TRADITIONAL]
+
+PUEBLA
+• 5 May — Puebla battle anniversary civic and historical commemorations; parades and reenactments
+  are organized locally. [HISTORICAL/OFFICIAL]
+
+VERACRUZ
+• February — Veracruz Carnival, with parade dates and official schedule set annually. This is a
+  separate event from the Tlacotalpan Candelaria festivities already mentioned in Version 2.
+  [CULTURAL/EVENT]
+• Late October–early November — Xantolo is not a Veracruz-only statewide event; Huasteca
+  communities in Veracruz, Hidalgo and San Luis Potosí observe their own Day of the Dead traditions.
+  Store separate locality records by municipality. [TRADITIONAL/LOCAL]
+
+========================================================================================
+SECTION L — ADDITIONAL REGIONAL AND LOCAL CALENDARS: LATIN AMERICA
+========================================================================================
+
+L1. BRAZIL — ADDITIONAL STATE AND CITY RECORDS
+----------------------------------------------------------------------------------------
+
+AMAZONAS — PARINTINS AND MANAUS
+• June — Festival Folclórico do Amazonas and related folk events in Manaus, when scheduled; dates
+  and venue depend on the state cultural calendar. [ARTS/LOCAL-VERIFY]
+
+PARÁ — BELÉM AND ISLAND MUNICIPALITIES
+• Saturday before the main October procession — Trasladação, a distinct night-time devotional
+  procession in Belém. Store its route, departure point and year-specific schedule as a child event
+  linked to, but not duplicated as, the main annual pilgrimage. [RELIGIOUS/LOCAL]
+• October — River procession and post-procession neighborhood programmes in Belém; publish these
+  as separate records only when the annual organizer confirms the route and date. [LOCAL-VERIFY]
+
+PARAÍBA
+• June — São João / Festa de São João in Campina Grande, a large multi-day June festival with
+  forró, quadrilhas, food and regional cultural programmes. The event period and programme change
+  by edition. [CULTURAL/EVENT]
+• June — João Pessoa and smaller Paraíba municipalities hold their own São João programmes;
+  create a separate event for each municipal authority's published calendar. [LOCAL-VERIFY]
+
+PERNAMBUCO
+• June — São João celebrations in Caruaru and surrounding Agreste towns; the Caruaru programme is
+  distinct from Campina Grande's festival across the state border. [CULTURAL/EVENT]
+
+MARANHÃO
+• June — Bumba-meu-boi season in São Luís and throughout Maranhão, with groups and sotaques that
+  have separate performance calendars. Local festivities often continue around the June saints'
+  days; exact programmes vary. [TRADITIONAL]
+• June — São João do Maranhão, a state-level cultural season featuring Bumba-meu-boi, tambor de
+  crioula, quadrilhas and other folk expressions. Use the state cultural secretariat's annual
+  programme for dates and venues. [STATE/CULTURAL]
+
+SANTA CATARINA
+• October — Oktoberfest Blumenau, Blumenau, with German-Brazilian cultural traditions, music,
+  food and parades; dates vary annually. [CULTURAL/EVENT]
+• July–August — Festa do Pinhão, Lages, celebrating regional food and highland culture; annual
+  programme varies. [AGRICULTURAL/EVENT]
+
+BAHIA
+• January — Lavagem do Bonfim, Salvador, a religious-cultural procession traditionally held on the
+  second Thursday after Epiphany; exact date follows the local church calendar and published route.
+  [RELIGIOUS/TRADITIONAL]
+
+RIO DE JANEIRO
+• June — Festa de São João and neighborhood festas juninas in Rio de Janeiro state; municipal
+  calendars differ. [TRADITIONAL/LOCAL]
+• December — Reveillon celebrations in Copacabana and other coastal municipalities; municipal
+  programmes, public-access rules and fireworks schedules are updated each year. [EVENT/ANNUAL]
+
+RIO GRANDE DO NORTE
+• June — Mossoró Cidade Junina, Mossoró, a large annual São João cultural programme with music,
+  performances and regional foods. [CULTURAL/EVENT]
+• December — Festa de Santa Luzia, Mossoró, a religious and cultural programme with processions
+  and city activities; church and municipal calendars determine dates. [RELIGIOUS/LOCAL]
+
+GOIÁS
+• June — Cavalhadas de Pirenópolis, a traditional equestrian and theatrical reenactment associated
+  with the Festa do Divino; dates follow local Pentecost/Church calendar. [TRADITIONAL]
+• May–June — Festa do Divino Espírito Santo in Pirenópolis, with novenas, processions and
+  traditional performances. [RELIGIOUS/TRADITIONAL]
+
+L2. ARGENTINA — PROVINCE AND CITY ADDITIONS
+----------------------------------------------------------------------------------------
+
+CÓRDOBA PROVINCE
+• January — Festival Nacional de Folklore de Cosquín, Cosquín, a multi-night folk music festival;
+  exact dates and performance sequence are announced by organizers. [ARTS/ANNUAL EDITION]
+• February — Cosquín Rock, a separate rock music event with its own venue and schedule; do not
+  merge with the folklore festival. [MUSIC/LOCAL-VERIFY]
+
+MENDOZA PROVINCE
+• February–March — Fiesta Nacional de la Vendimia, Mendoza, celebrating the grape harvest and
+  wine industry. It includes a series of regional harvest celebrations before the main city
+  programme; exact dates change annually. [AGRICULTURAL/CULTURAL]
+• February–March — Departmental vendimia events across Mendoza province (e.g., Maipú, Luján de
+  Cuyo, San Rafael and Valle de Uco). Each municipality's event is a distinct record, not a copy of
+  the provincial finale. [LOCAL-VERIFY]
+
+BUENOS AIRES CITY
+• August — Buenos Aires Tango Festival and World Cup, an annual music and dance programme; dates,
+  venues and competition stages vary. [ARTS/SPORT]
+• November — Buenos Aires International Jazz Festival, when scheduled; the city's culture calendar
+  publishes venues and edition dates. [ARTS/LOCAL-VERIFY]
+
+CATAMARCA PROVINCE
+• July — Fiesta Nacional e Internacional del Poncho, Catamarca city, a craft and folk-art event
+  showcasing regional textile traditions and music. [CULTURAL/EVENT]
+
+L3. PERU — DEEPER DEPARTMENT AND CITY CALENDAR
+----------------------------------------------------------------------------------------
+
+PUNO DEPARTMENT — ADDITIONAL LOCAL RECORDS
+• May–June, according to the Andean Catholic calendar — Qoyllur Rit'i pilgrimage in the Sinakara
+  Valley, Quispicanchi Province. The pilgrimage's date follows the movable feast of the Holy Trinity;
+  access, route and community rules must be confirmed with organizers. [RELIGIOUS/LUNAR]
+
+CUSCO DEPARTMENT — ADDITIONAL LOCAL RECORDS
+• Holy Monday, date follows Easter — Señor de los Temblores procession in Cusco city. The image is
+  carried through the historic centre; the annual route and church programme are published locally.
+  [RELIGIOUS/EASTER-RELATED]
+
+ICA DEPARTMENT
+• February–March — Fiesta de la Vendimia de Ica, a grape-harvest celebration with regional fairs,
+  music, dance and wine-related activities; dates are organizer-set. [AGRICULTURAL/CULTURAL]
+
+LA LIBERTAD DEPARTMENT — OTUZCO
+• December — Virgen de la Puerta pilgrimage and feast in Otuzco; the principal procession and
+  surrounding novena follow the church calendar and annual local programme. [RELIGIOUS/LOCAL]
+
+AREQUIPA DEPARTMENT
+• 15 August — Arequipa city anniversary and associated civic, cultural and commercial programme.
+  The anniversary is a fixed local civic date; the festival programme may span several days.
+  [CITY/OFFICIAL]
+• August — Corso de la Amistad and regional cultural events around the city anniversary; exact
+  parade date is municipality-set. [CITY/EVENT]
+
+CAJAMARCA DEPARTMENT
+• February–March — Cajamarca Carnival, with neighborhood yunzas, water celebrations, music and
+  parades. The city and district programmes vary by year and should be stored separately.
+  [TRADITIONAL/EVENT]
+
+AYACUCHO DEPARTMENT
+• Holy Week — Semana Santa de Ayacucho, with a sequence of religious processions and public
+  ceremonies; the date follows Easter and each procession is a separate event instance.
+  [RELIGIOUS/ANNUAL EDITION]
+
+L4. BOLIVIA — LA PAZ AND POTOSÍ LOCAL EVENTS
+----------------------------------------------------------------------------------------
+
+POTOSÍ DEPARTMENT — SAN PEDRO DE MACHA, PROVINCE OF CHAYANTA
+• 3–4 May in the 2026 government programme; the traditional celebration is centred on 3 May —
+  Fiesta de la Cruz / Santa Vera Cruz and the Tinku ritual at San Pedro de Macha. This is a distinct
+  community ritual, recognized as intangible cultural heritage by Bolivian law. Its date is tied to
+  the Feast of the Cross and the agricultural ritual calendar. Do not present Tinku as a generic
+  province-wide street dance: the ritual's specific cultural location is Macha and surrounding
+  northern Potosí communities. [TRADITIONAL/LOCAL]
+
+POTOSÍ DEPARTMENT — POTOSÍ CITY
+• August — Ch'utillos, the Festival of San Bartolomé and San Ignacio de Loyola, with processions,
+  dance, gastronomy and community participation. It is a distinct Potosí city celebration and is
+  inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity.
+  The annual programme and procession days must be taken from the city/organizer notice. [ARTS/TRADITIONAL]
+
+LA PAZ DEPARTMENT — LA PAZ CITY
+• 16 July — Fiestas Julias / La Paz civic anniversary commemorating the 1809 independence uprising.
+  The date is fixed; civic ceremonies, parades, cultural programmes and municipal activities are
+  scheduled around the anniversary. [OFFICIAL/CITY]
+
+DATE AND LOCATION NOTE
+The 3 May Fiesta de la Cruz/Tinku record belongs to Macha in Potosí Department, not La Paz
+Department. The heading above groups the regional research, but each imported database record must
+use the precise department, province and municipality.
+
+========================================================================================
+SECTION M — ADDITIONAL REGIONAL AND LOCAL CALENDARS: EUROPE
+========================================================================================
+
+M1. SPAIN — AUTONOMOUS COMMUNITY AND MUNICIPAL ADDITIONS
+----------------------------------------------------------------------------------------
+
+GALICIA — VARIOUS MUNICIPALITIES
+• 23 June — Noite de San Xoán / St John's Eve, with bonfires and local coastal celebrations.
+  Bonfire permissions, beach access and municipal schedules vary. [TRADITIONAL/LOCAL]
+• July–August — Rapa das Bestas in selected rural communities, especially Sabucedo in Pontevedra;
+  exact dates are community-specific and should not be inferred from one village to another.
+  [TRADITIONAL/LOCAL]
+
+M2. ITALY — ADDITIONAL CITY AND REGION EVENTS
+----------------------------------------------------------------------------------------
+
+TUSCANY — SIENA
+• 2 July and 16 August — Palio di Siena, subject to the historic horse-race calendar and any
+  extraordinary changes. The event includes trial races (prove), the horse assignment lottery,
+  procession and race. Each contrada has related observances; these are locality records, not
+  independent public holidays. [TRADITIONAL/EVENT]
+
+VENETO — VENICE
+• July, usually the third Sunday — Festa del Redentore, with a temporary boat bridge, religious
+  procession and fireworks over the lagoon; date follows the city's traditional calendar.
+  [RELIGIOUS/CITY]
+• September — Regata Storica, a historic rowing procession and races along the Grand Canal; date
+  usually follows the first Sunday in September, subject to the municipality's calendar. [SPORT/CITY]
+
+SICILY — NOTO
+• May — Infiorata di Noto, flower-petal street art along Via Nicolaci; exact weekend is announced
+  by the municipality and may be linked to a chosen annual theme. [ARTS/CITY]
+
+CAMPANIA — NAPLES
+• 19 September — Feast of San Gennaro, with the cathedral rite and city celebrations; church
+  liturgical events and public cultural programmes should be stored separately. [RELIGIOUS/CITY]
+
+LOMBARDY — CREMONA
+• October–November — Festa del Torrone, a confectionery and food festival; annual dates vary.
+  [FOOD/EVENT]
+
+M3. FRANCE — ADDITIONAL REGION AND CITY EVENTS
+----------------------------------------------------------------------------------------
+
+AUVERGNE-RHÔNE-ALPES — LYON
+• 8 December period — Fête des Lumières, Lyon. Light installations and public artwork are normally
+  programmed around the Immaculate Conception period; exact event dates and access arrangements
+  are municipality-set. [ARTS/CITY]
+
+PROVENCE — AVIGNON
+• July — Festival d'Avignon and Festival OFF. Keep the official Festival and the independently
+  organized OFF programme as distinct event series, each with its own venues and dates. [ARTS]
+
+ALSACE — STRASBOURG
+• Late November–December — Strasbourg Christmas Market and associated municipal events. Market
+  opening date, security perimeter, stall dates and closing date vary by edition. [EVENT/SEASONAL]
+
+M4. FINLAND AND LUXEMBOURG ADDITIONS
+----------------------------------------------------------------------------------------
+
+FINLAND — SAVONLINNA, SOUTH SAVO
+• July–August — Savonlinna Opera Festival at Olavinlinna Castle. A month-long summer opera event;
+  individual performances and visiting-company nights are separate event instances. [ARTS]
+
+LUXEMBOURG — ECHTERNACH
+• Whit Tuesday — Echternach Hopping Procession (Sprangpressessioun), a pilgrimage and cultural
+  tradition honoring St Willibrord. It follows the Christian Pentecost calendar, so the Gregorian
+  date changes annually. [RELIGIOUS/TRADITIONAL]
+
+========================================================================================
+SECTION N — ADDITIONAL REGIONAL AND LOCAL CALENDARS: AFRICA
+========================================================================================
+
+N1. NIGERIA — MORE STATE, TOWN AND DISTRICT RECORDS
+----------------------------------------------------------------------------------------
+
+The Nigerian Federal Ministry of Information and the cultural agencies list festivals across
+multiple states. The following items add locality records beyond the brief examples in the earlier
+volumes. Traditional dates are often set by monarchs, councils, lunar religious calendars or local
+festival committees.
+
+KEBBI STATE — ARGUNGU
+• Usually February or another date announced by the state — Argungu International Fishing and
+  Cultural Festival, Argungu. The programme can include fishing competitions, cultural displays,
+  water sports and traditional contests. A scheduled edition may be irregular; do not hard-code
+  February as a permanent fixed date. [TRADITIONAL/SPORT/CYCLE]
+
+OGUN STATE — IJEBU-ODE
+• Two or three days after Eid al-Adha, according to the current organizer/traditional authority
+  programme — Ojude Oba Festival, Ijebu Ode, honoring the Awujale and celebrating Ijebu identity.
+  Sources differ in describing the offset, so store the official annual date rather than hard-coding
+  a fixed number of days after Eid. [TRADITIONAL/LUNAR]
+
+CROSS RIVER STATE — CALABAR
+• December — Calabar Carnival, a state-led cultural and tourism event with bands, parades and
+  cultural performances. The official 2026 programme lists Night of Kings and Queens (26 Dec),
+  Junior Carnival (27 Dec), Parade of the Bands (28 Dec), Bikers Carnival (29 Dec) and Nyoro Ekpe
+  (30 Dec); future years require a new official schedule. [CULTURAL/EVENT]
+
+ANAMBRA STATE — ONITSHA
+• October–December window, locally determined — Ofala Festival, especially the Onitsha Ofala,
+  celebrating the Obi and community traditions. Other towns may have distinct Ofala observances;
+  never map one Onitsha date to all Ofala events. [TRADITIONAL/LOCAL]
+
+ENUGU STATE — ENUGU AND IGBO COMMUNITIES
+• November — Mmanwu masquerade festival programmes in Enugu and neighbouring Igbo communities;
+  local cultural bodies and communities set dates. [TRADITIONAL/LOCAL]
+
+ABIA AND IMO STATES — IGBO COMMUNITIES
+• Post-harvest period, usually August–October — Ikeji and New Yam-related celebrations in selected
+  communities; exact dates are community and traditional-calendar dependent. [TRADITIONAL/SEASONAL]
+
+BENUE STATE — OJU / OBI
+• First week of September, as described by federal cultural sources — Ige-Agba Festival of the
+  Igede people, a New Yam celebration. Verify the year programme with local authorities and
+  community representatives. [TRADITIONAL]
+
+ILE-IFE, OSUN STATE
+• October — Olojo Festival, a multi-day traditional celebration associated with Ooni of Ife and
+  the sacred crown; annual dates are published by the palace and festival organizers. [TRADITIONAL]
+
+ONDO STATE — OWO
+• September, when scheduled — Igbogo Festival, a new-yam and community celebration in Owo.
+  [TRADITIONAL/LOCAL-VERIFY]
+
+BAYELSA STATE — NIGER DELTA COMMUNITIES
+• Annual, but community and organizer dates vary — Izon boat regatta and riverine cultural events.
+  Store each community's regatta separately and confirm navigational, weather and safety notices.
+  [TRADITIONAL/SPORT/LOCAL]
+
+EDO STATE — BENIN AND COMMUNITY CENTRES
+• Local traditional-calendar dates — Ukpe and other community festival observances. The event
+  name may be shared by more than one settlement; require town/community field before importing.
+  [TRADITIONAL/LOCAL-VERIFY]
+
+N2. GHANA — ADDITIONAL TRADITIONAL AREA AND TOWN CALENDAR
+----------------------------------------------------------------------------------------
+
+The Ministry of Tourism, Culture and Creative Arts describes a broad spread of traditional
+festivals across Ghana's regions. The entries below add named locations and date rules not to be
+collapsed into one generic national festival.
+
+CENTRAL REGION — AGONA SWEDRU / AGONA NYAKROM
+• August — Akwambo Festival, commemorating the movement and settlement history of local
+  communities. Exact programme and dates are locally determined. [TRADITIONAL]
+
+CENTRAL REGION — EWUTU
+• September — Awubia Festival, a thanksgiving and harvest observance; local authority gives the
+  current date. [TRADITIONAL/SEASONAL]
+
+UPPER WEST REGION — LAWRA
+• September–October — Kobine Festival, a harvest-end celebration featuring traditional dance and
+  community gatherings. [TRADITIONAL/SEASONAL]
+
+EASTERN REGION — AKROPONG-AKWAPIM
+• September — Odwira Festival, linked to community history and traditional purification/renewal
+  rites. Dates are announced by the traditional area. [TRADITIONAL]
+
+WESTERN REGION — NZEMA COMMUNITIES
+• September 7–9 is a commonly cited window for Kundum at some locations; however, Kundum is a
+  regional harvest festival and date/location combinations differ. Confirm the relevant traditional
+  council's annual notice. [TRADITIONAL/LOCAL-VERIFY]
+
+GREATER ACCRA REGION — ODUMASE KROBO
+• October — Ngmayem Festival, a traditional celebration associated with harvest, community
+  identity and remembrance. [TRADITIONAL]
+
+BONO / AHAFO AREA — WENCHI / TEKYIMAN
+• October — Apoo Festival, a traditional purification and social reflection festival; dates set by
+  traditional authorities. [TRADITIONAL]
+
+BONO AREA — NCHIRAA
+• October — Fofie Yam Festival, a harvest thanksgiving observance. [TRADITIONAL/SEASONAL]
+
+UPPER EAST REGION — SANDEMA
+• December — Fiok Festival, a harvest thanksgiving and traditional war-dance event among the
+  Builsa communities. [TRADITIONAL/SEASONAL]
+
+VOLTA REGION — VE TRADITIONAL AREA
+• November — Dodoleglime, a remembrance of the migration from Notsie; local date and programme
+  are community-set. [TRADITIONAL/HISTORICAL]
+
+VOLTA REGION — LOLOBI-KUMASI
+• First Saturday in September — Epor Festival, a traditional festival of the Lolobi-Kumasi area.
+  Confirm annual rites and programme with the traditional authorities. [TRADITIONAL/LOCAL]
+
+N3. ZAMBIA — EASTERN AND SOUTHERN PROVINCE ADDITIONS
+----------------------------------------------------------------------------------------
+
+EASTERN PROVINCE — CHIPATA / NGONI COMMUNITIES
+• February, subject to traditional authority announcement — Nc'wala Ceremony, a major Ngoni
+  cultural event celebrating first fruits and community history. Exact day is determined by the
+  Ngoni traditional leadership; do not assign a universal fixed Gregorian date. [TRADITIONAL]
+
+SOUTHERN PROVINCE — TONGA COMMUNITIES
+• Seasonal / annual date set locally — Lwiindi / Lwiindi Gonde, a rain and harvest thanksgiving
+  ceremony among Tonga communities, with locality-specific arrangements. [TRADITIONAL/SEASONAL]
+
+N4. TANZANIA — ZANZIBAR AND COASTAL COMMUNITY ADDITIONS
+----------------------------------------------------------------------------------------
+
+ZANZIBAR — STONE TOWN
+• Annual edition, usually February or March — Sauti za Busara music festival, held in Stone Town.
+  Exact dates move with organizer planning and the Ramadan calendar. The confirmed 2027 edition is
+  19–21 March 2027; save the concert programme as individual child events. [ARTS/ANNUAL EDITION]
+
+N5. SOUTH AFRICA — ADDITIONAL PROVINCE AND CITY EVENTS
+----------------------------------------------------------------------------------------
+
+FREE STATE — BLOEMFONTEIN
+• March–April, when scheduled — Mangaung African Cultural Festival (Macufe), a cultural and
+  music event; confirm current organizer status and annual dates. [ARTS/LOCAL-VERIFY]
+
+========================================================================================
+SECTION O — ADDITIONAL REGIONAL AND LOCAL CALENDARS: ASIA AND THE PACIFIC
+========================================================================================
+
+O1. PAKISTAN — PROVINCE, DISTRICT AND CITY EVENT RECORDS
+----------------------------------------------------------------------------------------
+
+PUNJAB PROVINCE — BAHAWALPUR / RAHIM YAR KHAN / BAHAWALNAGAR
+• Winter, often February–March — Cholistan Desert Jeep Rally. The route traverses several
+  southern Punjab districts and includes a motorsport programme, desert tourism and cultural
+  events. Confirm the year route and safety controls from the official organizer. [SPORT/EVENT]
+
+SINDH PROVINCE — MIRPURKHAS
+• June–July or organizer-set summer window — National Mango Festival / Mango Festival Mirpurkhas,
+  an agricultural exhibition displaying regional mango varieties and orchard produce. Confirm
+  the current dates with the district and provincial agriculture authorities. [AGRICULTURAL/EVENT]
+
+BALOCHISTAN PROVINCE — SIBI
+• Usually February–March, depending on the administration and security arrangements — Sibi Mela,
+  a historic livestock and cultural fair with animal markets, tent pegging, camel races, crafts,
+  traditional clothing and folk performances. Confirm whether the fair is scheduled in the year
+  being entered. [AGRICULTURAL/TRADITIONAL/EVENT]
+
+GILGIT-BALTISTAN / KHYBER PAKHTUNKHWA — SHANDUR PASS
+• Traditionally 7–9 July, but organizer and security decisions may alter dates — Shandur Polo
+  Festival at the high-altitude polo ground between Chitral and Gilgit teams. It includes polo,
+  folk music and regional cultural displays. Store the match dates and festival period separately.
+  [SPORT/TRADITIONAL]
+
+SINDH — SEHWAN SHARIF
+• 18th day of the Islamic month of Safar, Gregorian date changes — Urs of Lal Shahbaz Qalandar.
+  Pilgrimage and devotional activities are organized by shrine and authorities; security and
+  access arrangements need year-specific verification. [RELIGIOUS/LUNAR]
+
+PUNJAB — UCH SHARIF AND MULTAN
+• Islamic-calendar dates — Urs celebrations at Sufi shrines such as Bahauddin Zakariya and other
+  saints. Every shrine is a separate event with its own calendar and local authority. Do not create
+  one generic "Sufi Urs" date for all of Punjab. [RELIGIOUS/LUNAR]
+
+PUNJAB — LAHORE
+• March–April, subject to official and security arrangements — Lahore Literary Festival and city
+  book/arts events; exact annual dates are organizer-set. [ARTS/LOCAL-VERIFY]
+
+SINDH — KARACHI
+• December–January, organizer schedule — Karachi Literature Festival and city arts/book events.
+  These are edition-based, not public holidays. [ARTS/LOCAL-VERIFY]
+
+O2. INDIA — NEW STATE, DISTRICT AND COMMUNITY-LEVEL EVENTS
+----------------------------------------------------------------------------------------
+
+SIKKIM — LEPCHA, BHUTIA AND GURUNG COMMUNITY CALENDARS
+• Late tenth Tibetan lunar month, generally December — Losoong / Namsoong, Sikkimese New Year and
+  harvest-end celebrations among Bhutia and Lepcha communities. Monastery Cham dances, archery,
+  family gatherings and local programmes vary by centre. [TRADITIONAL/LUNAR]
+• 30 December — Tamu Lochar, the Gurung community New Year observance in Sikkim, using the
+  community's calendar and local celebration schedule. [TRADITIONAL/COMMUNITY]
+
+KERALA — PATHANAMTHITTA DISTRICT / ARANMULA
+• Malayalam month Karkidakam, usually July–August — Aranmula Vallasadya, a large temple feast for
+  snake-boat oarsmen, traditionally connected with the Palliyodams and Vanchipattu. It can run over
+  an extended multi-week period; store the temple's announced season and individual feast days.
+  [RELIGIOUS/FOOD]
+
+KERALA — ERNAKULAM DISTRICT / KOCHI
+• Biennial, dates announced by organizers — Kochi-Muziris Biennale, a contemporary art exhibition
+  spread across venues in Fort Kochi and Mattancherry. It is not an annual event; create a record
+  only for confirmed editions. [ARTS/PERIODIC]
+
+SRI LANKA — COLOMBO DISTRICT
+• July, on organizer and religious calendar dates — Vel Festival, with a chariot procession and
+  Hindu devotional observances in Colombo. [RELIGIOUS]
+
+O3. INDONESIA — ADDITIONAL PROVINCE AND ISLAND CALENDARS
+----------------------------------------------------------------------------------------
+
+BALI PROVINCE
+• Day before Nyepi — Ogoh-ogoh parades in many Balinese villages, with large effigies and community
+  processions. The parade must be stored as a separate event from Nyepi's day of silence. [TRADITIONAL]
+• Prior to Nyepi — Melasti purification ceremonies by temple communities at beaches, lakes, springs
+  and other sacred water sites. Each village temple's route and date can differ. [RELIGIOUS/LOCAL]
+
+WEST JAVA — BANDUNG AND SURROUNDING COMMUNITIES
+• Date set by each Sundanese customary community's own traditional calendar — Seren Taun harvest
+  thanksgiving ceremonies in places such as Cigugur (Kuningan), Ciptagelar and other Sundanese
+  communities. Do not infer a single province-wide Gregorian month or attach it to the Islamic
+  calendar; record the named village/customary authority and its annual notice. [TRADITIONAL/LOCAL]
+
+NORTH SUMATRA — LAKE TOBA REGION
+• June–July, when organized — Lake Toba Festival and Batak cultural events. The festival name,
+  format and schedule have changed across editions; only create a current-year event when the
+  provincial organizer announces it. [TOURISM/LOCAL-VERIFY]
+
+O4. PHILIPPINES — ADDITIONAL PROVINCE AND CITY CALENDARS
+----------------------------------------------------------------------------------------
+
+ANGONO, RIZAL PROVINCE
+• Around 23 November — Higantes Festival, held for the feast of San Clemente, featuring giant
+  papier-mâché figures and community celebrations. The giant parade is usually held on the Sunday
+  before the town feast; the municipality publishes route and programme details. A Philippine
+  presidential proclamation may separately declare a one-time non-working day, as occurred in 2026.
+  [TRADITIONAL/CITY]
+
+LEGAZPI CITY, ALBAY
+• August — Ibalong Festival, inspired by the Bicol epic and featuring street presentations, dance,
+  sports and cultural events; the city publishes current dates. [CULTURAL/EVENT]
+
+TACLOBAN CITY, LEYTE
+• June — Pintados-Kasadyaan Festival period, with religious devotion, cultural performances and
+  city events around the local fiesta season. Verify whether the current edition is organized and
+  how its component programmes are scheduled. [CULTURAL/LOCAL-VERIFY]
+
+O5. CHINA — ADDITIONAL LOCAL COMMUNITY AND PROVINCE RECORDS
+----------------------------------------------------------------------------------------
+
+YUNNAN — DALI AND OTHER BAI COMMUNITIES
+• Third lunar month, often around April–May — March Street Fair / Sanyue Jie in Dali, a traditional
+  market and cultural gathering associated with Bai communities. The lunar date and local programme
+  vary. [TRADITIONAL/TRADE]
+
+YUNNAN — DEHONG AND XISHUANGBANNA DAI COMMUNITIES
+• April 13–15 is a common Gregorian window — Water-Splashing Festival / Dai New Year. Some
+  locations use different official holiday arrangements and local programme lengths. [TRADITIONAL]
+
+GUIZHOU — KAILI AND MIAO COMMUNITIES
+• Lunar-calendar dates, often spring or early summer — Sisters' Meal Festival and related Miao
+  cultural gatherings. Different villages and communities use different schedules; never record
+  one date as the province-wide date without a local authority source. [TRADITIONAL/LOCAL]
+
+GUANGXI — ZHUANG COMMUNITIES
+• Third day of the third lunar month — Sanyuesan / Zhuang Song Festival, with folk-song gatherings,
+  markets and local celebrations. The event may be observed across multiple localities with
+  different programme dates. [TRADITIONAL/LUNAR]
+
+O6. JAPAN — ADDITIONAL PREFECTURE AND MUNICIPALITY EVENTS
+----------------------------------------------------------------------------------------
+
+This section adds local records not individually itemized in the earlier lists. All Japanese
+festival dates should be reconfirmed with the shrine, city or prefecture because some follow old
+lunar dates, weekends, or local custom.
+
+HOKKAIDO — SAPPORO
+• June — YOSAKOI Soran Festival, with dance teams performing across central Sapporo; event dates
+  are set by the organizer. [CULTURAL/EVENT]
+
+TOKYO METROPOLITAN AREA — TOKYO
+• November — Tori-no-Ichi fairs at shrines such as Ootori Shrine and Hanazono Shrine; dates follow
+  the days of the rooster in the traditional calendar and can occur more than once in November.
+  [TRADITIONAL/LUNAR-ALMANAC]
+
+NARA PREFECTURE — NARA CITY
+• January, fourth Saturday in many years — Wakakusa Yamayaki, a controlled grassland burning
+  ceremony on Mount Wakakusa; weather can postpone the event, so use official city notice.
+  [TRADITIONAL/SEASONAL]
+
+SAGA PREFECTURE — SAGA CITY
+• Late October–early November — Saga International Balloon Fiesta, an annual hot-air balloon
+  event whose exact programme depends on weather and organizer schedule. [SPORT/EVENT]
+
+KAGOSHIMA PREFECTURE — KAGOSHIMA CITY
+• November — Ohara Festival, a large dance parade and community event; dates and route are
+  announced annually. [CULTURAL/EVENT]
+
+TOTTORI PREFECTURE — TOTTORI CITY
+• 13–15 August — Tottori Shan-shan Festival and umbrella dance parade, a regional summer tradition.
+  The 14 August umbrella-dance parade is the central public event; the 13 and 15 August programmes
+  include pre-event and closing activities. [TRADITIONAL/EVENT]
+
+YAMAGUCHI PREFECTURE — YAMAGUCHI CITY
+• August — Yamaguchi Tanabata Lantern Festival, with thousands of red paper lanterns; city and
+  tourism authorities publish the current dates. [TRADITIONAL/EVENT]
+
+O7. OCEANIA — ADDITIONAL PROVINCIAL AND COMMUNITY CALENDAR RULES
+----------------------------------------------------------------------------------------
+
+PAPUA NEW GUINEA — PROVINCE AND COMMUNITY LEVEL
+• Province-level cultural festivals may be affected by weather, transport, election periods,
+  community decisions and organizer funding. Exact dates must be verified with provincial
+  administrations and local cultural organizers. [LOCAL-VERIFY]
+
+FIJI — VITI LEVU AND VANUA LEVU COMMUNITIES
+• Provincial and district-level church, meke dance, agricultural and maritime festivals are
+  organized by local authorities and communities. Do not copy the Suva Hibiscus or Nadi Bula
+  Festival dates across the whole country. Use separate records for each province and island.
+  [LOCAL-VERIFY]
+
+NEW ZEALAND — MĀORI IWI / MARAE COMMUNITY EVENTS
+• Matariki-related community events can include dawn ceremonies, public festivals, kapa haka,
+  astronomy programmes and iwi-specific gatherings. National public-holiday date is separate from
+  each local iwi or marae event. [TRADITIONAL/LOCAL]
+• Regional kapa haka festivals and Te Matatini national kapa haka festival follow their own
+  organizing cycle; Te Matatini is not an annual event and must be recorded by edition. [ARTS/CYCLE]
+
+O8. BHUTAN, NEPAL, THAILAND AND LAOS — ADDITIONAL DISTRICT / CITY RECORDS
+----------------------------------------------------------------------------------------
+
+BHUTAN — PUNAKHA DZONGKHAG / PUNAKHA DZONG
+• February–March, exact dates follow the Bhutanese religious calendar and the Dzong's annual
+  programme — Punakha Drubchen (Puna Drubchen). The multi-day festival includes the dramatic
+  reenactment of historic defence of Bhutan by local pazaps (militia performers), religious rites
+  and public participation. Keep it separate from the Punakha Tshechu, which is a distinct festival
+  held at the same Dzong and may follow immediately after the Drubchen. [TRADITIONAL/LUNAR]
+
+NEPAL — KATHMANDU VALLEY / KATHMANDU, LALITPUR AND BHAKTAPUR
+• Bhadra Krishna Pratipada in the Nepali lunar calendar, usually July or August — Gai Jatra
+  (Sa Paru), a procession and public remembrance for people who died during the preceding year.
+  Kathmandu, Lalitpur and Bhaktapur have distinct routes and local forms; Bhaktapur's observance
+  can extend over several days. Create separate municipal instances and do not copy one city's
+  procession schedule to the entire valley. [TRADITIONAL/LUNAR]
+
+THAILAND — LOEI PROVINCE / DAN SAI DISTRICT
+• Usually June or early July, with exact dates announced by the local organizers according to the
+  Bun Luang merit-making cycle — Bun Luang Festival and Phi Ta Khon (Ghost Festival). The main
+  masked procession is one component of a wider multi-day religious and community programme.
+  Store the Phra Upakut invitation, Phi Ta Khon parade, merit-making and concluding ceremonies as
+  separate child records when the yearly programme publishes them. In 2026 the programme ran
+  20–22 June, with the main parade on 21 June. [TRADITIONAL/LOCAL]
+
+LAOS — VIENTIANE CAPITAL / PHA THAT LUANG
+• Full moon of the 25th lunar month, normally in November but sometimes late October — Boun Pha
+  That Luang (That Luang Festival and Trade Fair). The multi-day celebration includes a candlelit
+  wax-castle procession from Wat Si Muang, almsgiving, homage to the stupa, traditional games,
+  trade fairs and a closing candlelight procession. Treat the procession route, trade-fair dates and
+  closing events as separate annual programme records. [TRADITIONAL/TRADE/LUNAR]
+
+O9. ETHIOPIA — OROMIA / ADDIS ABABA AND BISHOFTU
+----------------------------------------------------------------------------------------
+
+OROMIA REGION — BISHOFTU (HORA HARSADI) AND ADDIS ABABA (HORA FINFINNE)
+• Start of Birraa, generally late September or early October after the rainy season — Irreecha,
+  the Oromo thanksgiving festival. Ceremonies take place at lakes and public gathering areas and
+  involve fresh grass, flowers, singing and expressions of gratitude. The principal Bishoftu and
+  Finfinne/ Addis Ababa celebrations should be separate locality records. The official Ethiopia
+  tourism listing gave 3–4 October for the 2026 edition; future dates require the annual notice.
+  [TRADITIONAL/SEASONAL]
+
+========================================================================================
+SECTION P — EVENT-DATABASE QUALITY RULES FOR NEW MATERIAL
+========================================================================================
+
+P1. DO NOT COLLAPSE A FESTIVAL AND ITS PROGRAMME INTO ONE DATE
+Example: a city festival may include an opening procession, competition, religious rite, market,
+parade, finale and cleanup day. Store the parent festival plus separate dated child events.
+
+P2. DISTINGUISH A FESTIVAL FROM A PUBLIC HOLIDAY
+A municipality may close offices for a civic event, a state may declare a one-time holiday, or a
+religious observance may be widely celebrated without being a statutory holiday. Keep these fields
+separate:
+  event_type
+  public_holiday_status
+  affected_jurisdiction
+  legal_notice_url
+  holiday_substitution_rule
+
+P3. A TRADITIONAL CALENDAR IS NOT THE SAME AS A GREGORIAN RECURRENCE RULE
+Examples:
+  - Echternach Hopping Procession: Whit Tuesday; preserve the liturgical rule and yearly date.
+  - Losoong/Namsoong and Tamu Lochar: preserve the Sikkim community calendar and the relevant
+    local date notice rather than inferring dates from a generic Gregorian month.
+  - For any lunar, lunisolar, liturgical, traditional or indigenous calendar, store the source
+    calendar, calculation rule, local authority and the converted Gregorian date for each edition.
+  - Pentecost/Whit Tuesday observances: Easter computus.
+
+P4. USE LOCATION GRANULARITY THAT MATCHES THE ACTUAL EVENT
+A festival held in a village should not be given an entire-state location if the event is specific to
+that village. Use country > admin1 > admin2 > locality > venue. If the location moves between
+communities, store a recurring-series parent and edition-specific location for each year.
+
+P5. USE ANNUAL EVENT INSTANCES
+For every recurring parent event, create an event instance for each year:
+  INSTANCE_ID:
+  EVENT_ID:
+  YEAR:
+  START_DATE_LOCAL:
+  END_DATE_LOCAL:
+  START_TIME_LOCAL:
+  END_TIME_LOCAL:
+  TIME_ZONE:
+  VENUE:
+  ROUTE:
+  DATE_STATUS: confirmed / provisional / traditional-window / unknown
+  SOURCE_URL:
+  SOURCE_PUBLISHED_AT:
+  LAST_VERIFIED_AT:
+  VERIFIER:
+  NOTES:
+
+P6. DO NOT ASSUME A FESTIVAL IS HELD EVERY YEAR
+Some events are irregular, biennial, triennial, once every several years, or suspended. Examples
+include a cultural festival that depends on funding, a religious ceremony that follows a traditional
+cycle, and an exhibition that alternates host cities.
+
+P7. KEEP COMMUNITY SENSITIVITY AND ACCESS LIMITATIONS
+Some indigenous, tribal, religious, or family ceremonies are not tourist events. Do not publish
+private ritual details, sacred access rules, exact secluded sites, or community information without
+consent and reliable public sources. Calendar entries should respect community authority.
+
+P8. SOURCE PRIORITY
+1. Government gazette, municipal/district office, official ministry, statutory notice.
+2. Official festival organizer, temple/shrine/church/mosque/museum, tribal/community authority.
+3. National tourism board or recognized cultural agency.
+4. UNESCO / UN agency / international federation for heritage or event identity.
+5. Established local press for independently confirmed date/location context.
+6. Commercial event listings only as discovery leads, never as sole proof of legal holiday status.
+
+P9. DATE-CONFLICT PROCEDURE
+If two reliable sources conflict:
+- Prefer the most recent dated official organizer or government notice for the current edition.
+- Preserve the traditional date rule in a separate field.
+- Record the conflict in notes.
+- Do not overwrite previous year's actual date.
+- Flag the next year's date as provisional until confirmed.
+
+P10. RECURRENCE RULES SHOULD BE MACHINE-READABLE
+Examples:
+  FIXED:         DTSTART month/day repeats annually.
+  NTH_WEEKDAY:   third Monday in April.
+  LAST_WEEKEND:  final Friday–Sunday in October.
+  LUNAR_RULE:    e.g. tenth day of month X in a named lunar calendar.
+  PAWUKON:       named 210-day Balinese calendar day.
+  EASTER_OFFSET: number of days before or after Easter.
+  SEASON_WINDOW: month start/end range with exact date pending.
+  ORGANIZER:     exact dates supplied annually by organizer.
+  CYCLE:         event-year modulo N, with cycle anchor and exceptions documented.
+
+========================================================================================
+SECTION Q — COVERAGE AUDIT AFTER VOLUME 3
+========================================================================================
+
+WHAT THIS VOLUME ADDS
+- International sporting cycles and tournament families.
+- International film, music, arts, literature, technology and trade-fair series.
+- Additional Alaska and Hawaii locality calendars.
+- Additional Newfoundland and Labrador and Alberta locality calendars.
+- More Mexican state, city and municipality events.
+- More Brazilian state and city events.
+- Argentina, Peru, Bolivia and Costa Rica locality additions.
+- Additional Spain, Italy, France, Finland, Sweden and Luxembourg local records, excluding
+  festivals already named in V1/V2.
+- Additional Nigeria state/town festivals and a much deeper Ghana town festival list.
+- Zambia, Tanzania and South Africa regional examples.
+- Pakistan province, district and city festivals.
+- Additional India records not already listed in V1/V2, including Aranmula Vallasadya,
+  Kochi-Muziris Biennale and Sikkim's Losoong/Namsoong community calendar.
+- More Sri Lankan, Indonesian, Philippine, Chinese, Japanese and Pacific locality rules.
+
+WHAT IS STILL NOT EXHAUSTIVE
+1. The country inventory in Versions 1 and 2 is broad but does not give a complete official
+   national holiday and cultural-event calendar for every one of the world's sovereign states and
+   dependent territories.
+2. State/province examples in this volume and earlier volumes are representative, not every
+   first-level administrative region's full year calendar.
+3. District and municipality coverage is still incomplete outside selected countries and regions.
+4. Village, neighbourhood, temple, church, mosque, monastery, tribal, school, university, club and
+   privately organized event calendars are not comprehensively enumerable from public sources.
+5. Some events in conflict-affected or restricted-access regions require current local confirmation
+   before a date or venue can safely be published.
+6. Seasonal wildlife, bloom, harvest and pilgrimage windows are not exact event dates.
+7. Major sports and arts events can change host, name, cycle, or annual schedule; each new edition
+   must be checked from its organizer.
+
+RECOMMENDED NEXT DATA ACQUISITION PRIORITIES
+A. Build a verified inventory of every country and dependent territory, then map each to its
+   current first-level and second-level administrative subdivisions.
+B. Acquire official annual holiday schedules for every country and subnational government.
+C. Add local tourism and cultural-agency event calendars by administrative region.
+D. Add official religious institution calendars only where publicly available and community-approved.
+E. Add city and district events from municipal websites, local authorities and event organizers.
+F. Maintain annual actual dates and preserve past event instances for archival comparison.
+G. Add a correction workflow for administrative boundary changes and event relocation.
+H. Build an event-source audit so every imported record has a URL and verification timestamp.
+
+========================================================================================
+SECTION R — SOURCE REGISTER FOR VOLUME 3
+========================================================================================
+
+The following are official, primary, or recognized institutional sources used to identify event
+names, recurring rules, locations, and selected edition dates. A source may establish the event's
+identity or traditional rule without proving every future year's exact date. Current-year dates
+must still be rechecked from the event organizer.
+
+R1. GLOBAL SPORTS AND PERIODIC EVENTS
+- International Olympic Committee — Future Olympic Games / host dates:
+  https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+- International Olympic Committee — Olympic Games overview and cycle:
+  https://www.olympics.com/ioc/celebrate-olympic-games
+- International Cricket Council — Cricket formats and tournament cycle:
+  https://www.cricketworldcup.com/about/cricket/game-formats/the-three-formats
+- International Cricket Council — World Cup overview:
+  https://www.icc-cricket.com/news/icc-cricket-world-cup-about
+- Olympic Council of Asia — Games cycle / constitution:
+  https://oca.asia/media/oca_files/OCA_CONSTITUTION_AND_RULE.pdf
+
+R2. FILM, MUSIC, ARTS AND TRADE EVENTS
+- Berlinale — Official festival dates:
+  https://www.berlinale.de/en/dates.html
+
+R3. NORTH AMERICA AND LATIN AMERICA
+- Merrie Monarch Festival — official event and annual programme, including its 2027 edition:
+  https://www.merriemonarch.com/
+- Visit Mexico — Noche de Rábanos, Oaxaca, 23 December:
+  https://visitmexico.com/en/actividad/832
+- Mexican Ministry of Culture, Sistema de Información Cultural — Noche de Rábanos:
+  https://sic.cultura.gob.mx/ficha.php?disciplina=&table=festividad&table_id=118
+- Chiapas tourism — Fiesta Grande de Chiapa de Corzo, 4–23 January:
+  https://en.visitchiapas.com/v1/Fiesta-grande-de-chiapa-de-corzo
+- UNESCO — Parachicos in the traditional January feast of Chiapa de Corzo:
+  https://ich.unesco.org/en/RL/parachicos-in-the-traditional-january-feast-of-chiapa-de-corzo-00399
+- Guadalajara municipal tourism — Fiestas de Octubre:
+  https://tequiero.guadalajara.gob.mx/eventos/fiestas-de-octubre
+- Argentina Travel — Cosquín Festival:
+  https://www.argentina.travel/en/activities/cosquin-festival
+- UNESCO — Pilgrimage to the sanctuary of the Lord of Qoyllurit'i:
+  https://ich.unesco.org/en/RL/pilgrimage-to-the-sanctuary-of-the-lord-of-qoyllurriti-00567
+- Peru Ministry of Tourism inventory — Señor de los Temblores procession:
+  https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=11
+- UNESCO — Cultural Complex of Bumba-meu-boi from Maranhão:
+  https://ich.unesco.org/en/RL/cultural-complex-of-bumba-meu-boi-from-maranhao-01510
+
+R4. AFRICA
+- Cross River State Government — official Carnival Calabar programme and annual schedule:
+  https://www.carnival.crossriverstate.gov.ng/
+- Ojude Oba Festival — organizer's annual-date rule:
+  https://ojudeoba.com/festival/
+- Sauti za Busara — official festival dates and programme:
+  https://busaramusic.org/the-festival/
+- Ghana Ministry of Tourism, Culture and Creative Arts — Festivals list:
+  https://www.motac.gov.gh/festivals/
+- Nigeria Federal Ministry of Information and National Orientation — Festivals:
+  https://fmino.gov.ng/culture/festivals/
+- Federal Ministry / cultural agency page on Nigeria festivals and carnivals:
+  https://www.fmacce.gov.ng/festivals-carnivals
+
+
+R5. SOUTH ASIA AND SOUTHEAST ASIA
+- Kochi Biennale Foundation — Kochi-Muziris Biennale and biennial frequency:
+  https://www.kochimuzirisbiennale.org/about
+- Government of Sikkim — festivals, including Losoong/Namsoong and Tamu Lochar:
+  https://www.sikkim.gov.in/KnowSikkim/about-sikkim/festivals-in-sikkim
+- Pakistan National Tourism portal — Festivals including Sibi Mela, Mango Festival, Cholistan Jeep
+  Rally and Shandur Polo Festival:
+  https://tourism.gov.pk/pakistan.html
+- Kerala Tourism — Aranmula Vallasadya:
+  https://www.keralatourism.org/event/aranmula-valla-sadya/124/
+- Sri Lanka Tourism — Festivals year around:
+  https://www.srilanka.travel/festivals_year_around
+- Indonesia Travel — Melasti and Ogoh-ogoh customs:
+  https://www.indonesia.travel/gb/en/travel-ideas/culture/the-serenity-of-nyepi-day-in-bali-activities-to-enjoy
+- Philippine Tourism Promotions Board — Calendar of festivals (discovery and verification source
+  for separately named province and city festival records):
+  https://tpb.gov.ph/tpb-calendar-of-promotions-and-marketing-activities/calendar-of-philippine-festivals-and-monthly-observances-theme/
+- Municipality of Angono — official Higantes Festival identity:
+  https://angono.gov.ph/
+- Rizal Provincial Government — Higantes Festival local date rule:
+  https://rizalprovince.ph/pages/tourism-festival.html
+- Philippines Proclamation 1504 (2026) — special non-working day for Angono's Higantes Festival:
+  https://lawphil.net/executive/proc/proc2026/proc_1504_2026.html
+- Laos Tourism — Festivals and events:
+  https://www.tourismlaos.org/welcome/buddhism-and-belief/festivals/
+
+R6. EUROPE AND JAPAN
+- Savonlinna Opera Festival — Official festival description:
+  https://operafestival.fi/en/oopperajuhlat/about/
+- Luxembourg public information — Echternach Hopping Procession:
+  https://luxembourg.public.lu/en/society-and-culture/festivals-and-traditions/echternach-hopping-procession.html
+- UNESCO — Dancing procession of Echternach:
+  https://ich.unesco.org/en/RL/dancing-procession-of-echternach-00392
+- Visit Tottori City — Shan-shan Festival, including annual 13–15 August dates:
+  https://www.torican.jp/en/festival/detail_1090.html
+
+R7. NEW REGIONAL / LOCAL SOURCE REFERENCES
+- Bolivia Ministry of Tourism, Cultures, Folklore and Gastronomy — 2026 Fiesta de la Cruz and Tinku
+  at Macha (official annual programme and locality):
+  https://www.turismoyculturas.gob.bo/nota_prensa/invitan-a-la-fiesta-de-la-cruz-y-al-ritual-del-tinku-en-macha-emblema-del-patrimonio-del-norte-de-potosi/
+- Bolivia Official Gazette — Law No. 237 declaring the Tinku ritual intangible cultural heritage:
+  https://www.gacetaoficialdebolivia.gob.bo/normas/verGratis_gob/139849
+- UNESCO — Ch'utillos, Festival of San Bartolomé and San Ignacio de Loyola, Potosí:
+  https://ich.unesco.org/en/RL/ch-utillos-the-festival-of-san-bartolome-and-san-ignacio-de-loyola-the-meeting-of-cultures-in-potosi-01958
+- La Paz Municipal Council — 2026 Fiestas Julias civic anniversary programme:
+  https://www.concejomunicipal.bo/2026/07/07/inician-los-actos-protocolares-por-las-fiestas-julias-con-la-iza-de-la-bandera-y-el-concejo-confirma-la-sesion-de-honor/
+- Nepal Tourism Board — Gai Jatra in Kathmandu Valley:
+  https://ntb.gov.np/en/gai-jatra
+- Visit Bhutan — Punakha Drubchen, location and seasonal date rule:
+  https://www.visitbhutan.com/festival-detail.php?id=4
+- Thailand government — Bun Luang and Phi Ta Khon, Dan Sai District, 2026 schedule:
+  https://thailand.go.th/public/event-detail/bun-luang-festival-and-phi-ta-khon-festival-2026
+- Laos Tourism — That Luang Festival and Trade Fair in Vientiane:
+  https://www.tourismlaos.org/welcome/buddhism-and-belief/festivals/
+- Laos Tourism — 2026 That Luang Festival edition dates:
+  https://www.tourismlaos.org/event/that-luang-festival-and-trade-fair-in-vientiane-capital-2/
+- Visit Ethiopia — Irreecha, Oromo thanksgiving, locations and 2026 dates:
+  https://www.visitethiopia.et/event/irreecha
+
+R8. VERIFIED ANNUAL EDITION DATES / CURRENT INSTANCE SOURCES
+- IOC — future Olympic Games dates (Los Angeles 2028, French Alps 2030, Brisbane 2032,
+  Salt Lake City–Utah 2034):
+  https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+- LA28 — official Olympic and Paralympic Games dates:
+  https://la28.org/en/newsroom/LA28_Announces_Games_Dates.html
+- Merrie Monarch — official 2027 Festival dates and competition / parade programme:
+  https://www.merriemonarch.com/2027-merrie_monarch_festival/
+- Sauti za Busara — official 2027 edition dates, 19–21 March, Stone Town:
+  https://busaramusic.org/the-festival/
+- Argentina Travel — 2027 Fiesta Nacional de la Vendimia dates and central ceremony:
+  https://www.argentina.travel/en/news/what-to-do-in-mendoza-during-the-2027-grape-harvest-festival
+- Cross River State Government — 2026 Carnival Calabar dates and programme:
+  https://www.carnival.crossriverstate.gov.ng/
+- Philippine Proclamation No. 1504 (4 November 2026) — Angono special non-working day for
+  the 2026 Higantes Festival, 23 November:
+  https://lawphil.net/executive/proc/proc2026/proc_1504_2026.html
+- Sri Dalada Maligawa — 2026 Kandy Esala Perahera procession-by-procession schedule:
+  https://sridaladamaligawa.lk/kandy-esala-perahera/
+- Bacolod City Government — later 2026 MassKara programme confirmation (1–25 October):
+  https://bacolodcity.gov.ph/bacolod-sp-ratifies-masskara-2026-agreement-with-gugma-foundation/
+- Incredible India — 2026 Sonepur Cattle Fair edition dates (24 November–5 December):
+  https://www.incredibleindia.gov.in/en/festivals-and-events/sonepur-cattle-fair
+- Chile Travel — 2026 La Tirana festival date range (10–17 July):
+  https://chile.travel/en/events/la-tirana-2026/
+
+R9. INTERNATIONAL IDENTIFICATION AND REFERENCE INDEXES
+- UNESCO Intangible Cultural Heritage — individual event records and periodic reporting:
+  https://ich.unesco.org/
+- United Nations observances — global day/week reference:
+  https://www.un.org/en/observances/list-days-weeks
+- Time and Date Holidays API country coverage documentation — useful as a discovery/indexing aid,
+  not as a replacement for official legal notices:
+  https://dev.timeanddate.com/docs/available-countries
+- Australian Department of Foreign Affairs and Trade — National Days index:
+  https://protocol.dfat.gov.au/Public/NationalDays
+- Republic of Türkiye Ministry of Foreign Affairs — National Days:
+  https://www.mfa.gov.tr/national-days.en.mfa
+
+SOURCE USE WARNING
+Some source pages describe a traditional time window or historical identity rather than the current
+edition's exact date. Where an official dated programme was available on 22 December 2026, that
+edition is recorded separately (including the 2027 Merrie Monarch and Sauti za Busara editions and
+the 2026 Calabar Carnival programme). The evergreen recurrence rule remains separate from that
+edition-specific instance. Before displaying a date as confirmed in a live calendar, re-open the
+event's current-year organizer or government page.
+
+========================================================================================
+SECTION S — VERIFIED YEAR-SPECIFIC EVENT INSTANCES (2026–2034)
+========================================================================================
+
+This section records exact edition dates newly checked for this supplement. It includes some
+separate annual instances of events whose evergreen parent may already appear in Version 1 or
+Version 2. These records are not duplicate recurring-event definitions: they add dated start/end
+fields and programme details for a named year. Past dates are retained as historical event records;
+they must not be presented as upcoming dates.
+
+S1. 2026 EVENT INSTANCES — HISTORICAL CALENDAR RECORDS
+----------------------------------------------------------------------------------------
+
+NIGERIA — CROSS RIVER STATE — CALABAR CARNIVAL 2026
+• Night of Kings and Queens: 26 December 2026.
+• Junior Carnival: 27 December 2026.
+• Parade of the Bands: 28 December 2026.
+• Bikers Carnival: 29 December 2026.
+• Nyoro Ekpe: 30 December 2026.
+Date status: Official state festival programme. [CONFIRMED 2026]
+Source: https://www.carnival.crossriverstate.gov.ng/
+
+PHILIPPINES — RIZAL PROVINCE — ANGONO HIGANTES FESTIVAL 2026
+• Festival date recorded in the presidential proclamation: Monday, 23 November 2026.
+• The proclamation declared 23 November 2026 a special non-working day in the Municipality of
+  Angono. This is a one-time jurisdiction-specific holiday notice, not a permanent annual holiday.
+Date status: Official one-time proclamation. [CONFIRMED 2026]
+Source: https://lawphil.net/executive/proc/proc2026/proc_1504_2026.html
+
+SRI LANKA — KANDY DISTRICT — ESALA PERAHERA 2026
+• Kumbal Perahera: 18–22 August 2026 (five nightly processions).
+• Randoli Perahera: 23–27 August 2026 (five nightly processions; the final Randoli is 27 August).
+• Diya Kapeema / water-cutting ceremony: 28 August 2026, early morning.
+• Day procession: 28 August 2026, afternoon.
+Date status: Published schedule from Sri Dalada Maligawa. [CONFIRMED 2026]
+Source: https://sridaladamaligawa.lk/kandy-esala-perahera/
+
+THAILAND — LOEI PROVINCE — BUN LUANG / PHI TA KHON 2026
+• Overall event: 20–22 June 2026, Dan Sai District Office and Wat Phon Chai.
+• Main Phi Ta Khon parade: 21 June 2026.
+• Opening and Phra Upakut-related ceremonies: 20 June 2026.
+• Merit-making and Buddhist concluding programme: 22 June 2026.
+Date status: Thai government event listing. [CONFIRMED 2026]
+Source: https://thailand.go.th/public/event-detail/bun-luang-festival-and-phi-ta-khon-festival-2026
+
+ETHIOPIA — OROMIA / ADDIS ABABA AND BISHOFTU — IRREECHA 2026
+• Official tourism listing: 3–4 October 2026.
+• Main celebrations listed for Addis Ababa (Hora Finfinne) and Bishoftu (Hora Harsadi), with
+  additional community observances elsewhere in Oromia.
+Date status: Official tourism listing. [CONFIRMED 2026]
+Source: https://www.visitethiopia.et/event/irreecha
+
+LAOS — VIENTIANE CAPITAL — THAT LUANG FESTIVAL 2026
+• Published event instance: 21–24 November 2026.
+• Treat the annual religious full-moon observance and the published tourism-event window as related
+  but separately described records; official local programmes can include a longer ritual sequence.
+Date status: Tourism-board event listing. [CONFIRMED 2026]
+Source: https://www.tourismlaos.org/event/that-luang-festival-and-trade-fair-in-vientiane-capital-2/
+
+INDIA — BIHAR — SONEPUR CATTLE FAIR 2026 (EDITION DETAIL)
+• Incredible India listed the 2026 fair period as 24 November–5 December 2026.
+• The recurring religious anchor remains Kartik Purnima; other official descriptions use a broader
+  multi-week or month-long fair window. Keep the dated tourism listing as the 2026 instance and the
+  Kartik Purnima rule as the evergreen anchor; do not overwrite one with the other.
+Date status: Year-specific tourism listing. [CONFIRMED 2026 LISTING]
+Source: https://www.incredibleindia.gov.in/en/festivals-and-events/sonepur-cattle-fair
+
+PHILIPPINES — BACOLOD CITY — MASSKARA FESTIVAL 2026 (EDITION DETAIL)
+• Later City Government confirmation (26 August 2026) recorded the festival programme as
+  1–25 October 2026.
+• An earlier City Government announcement (20 May 2026) described 1–18 October for the main
+  festivities and 25 October for closing/awarding ceremonies. Preserve both source notices in the
+  audit trail; use the later 26 August confirmation for the overall 2026 agreement period.
+Date status: Official municipal confirmation with a prior schedule revision. [CONFIRMED 2026]
+Sources:
+  https://bacolodcity.gov.ph/masskara-festival-2026-set-on-october-1-18/
+  https://bacolodcity.gov.ph/bacolod-sp-ratifies-masskara-2026-agreement-with-gugma-foundation/
+
+CHILE — TARAPACÁ REGION — LA TIRANA FESTIVAL 2026 (EDITION DETAIL)
+• Published edition dates: 10–17 July 2026, La Tirana, Pozo Almonte.
+• The festival's recurring devotion is associated with 16 July, Feast of Our Lady of Mount Carmel;
+  the official edition window extends across multiple days.
+Date status: Chile Travel annual-event listing. [CONFIRMED 2026]
+Source: https://chile.travel/en/events/la-tirana-2026/
+
+S2. 2027 EVENT INSTANCES — PUBLISHED DATES AS OF 22 DECEMBER 2026
+----------------------------------------------------------------------------------------
+
+ARGENTINA — MENDOZA — FIESTA NACIONAL DE LA VENDIMIA 2027
+• Festival window: 27 February–7 March 2027.
+• Blessing of the Fruits: 27 February 2027.
+• Main Acto Central: 6 March 2027 at Frank Romero Day Greek Theater.
+Date status: Published by Argentina's national tourism portal on 18 November 2026. [CONFIRMED 2027]
+Source: https://www.argentina.travel/en/news/what-to-do-in-mendoza-during-the-2027-grape-harvest-festival
+
+TANZANIA — ZANZIBAR — SAUTI ZA BUSARA 2027
+• Festival dates: 19–21 March 2027, Stone Town, Zanzibar.
+• The organizer states that the 2027 edition moves from the festival's traditional February timing
+  to March to accommodate Ramadan. This is a one-edition schedule change, not a new permanent rule.
+Date status: Official organizer announcement. [CONFIRMED 2027]
+Source: https://busaramusic.org/the-festival/
+
+UNITED STATES — HAWAII — MERRIE MONARCH FESTIVAL 2027
+• Festival week: 28 March–3 April 2027, Hilo, Hawai'i Island.
+• Hōʻike performance: 31 March 2027.
+• Miss Aloha Hula competition: 1 April 2027.
+• Group Hula Kahiko: 2 April 2027.
+• Group Hula ʻAuana, awards and Royal Parade: 3 April 2027.
+Date status: Official festival programme. [CONFIRMED 2027]
+Source: https://www.merriemonarch.com/2027-merrie_monarch_festival/
+
+S3. FUTURE MULTI-SPORT EDITIONS — OFFICIALLY ANNOUNCED DATES
+----------------------------------------------------------------------------------------
+
+SUMMER OLYMPIC GAMES — LOS ANGELES 2028
+• Competition period: 14–30 July 2028.
+• Opening ceremony: 14 July 2028.
+Date status: IOC and LA28 official announcement. [CONFIRMED FUTURE]
+Sources:
+  https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+  https://la28.org/en/newsroom/LA28_Announces_Games_Dates.html
+
+WINTER OLYMPIC GAMES — FRENCH ALPS 2030
+• Competition period: 1–17 February 2030.
+Date status: IOC official listing. [CONFIRMED FUTURE]
+Source: https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+
+SUMMER OLYMPIC GAMES — BRISBANE 2032
+• Competition period: 23 July–8 August 2032.
+Date status: IOC official listing. [CONFIRMED FUTURE]
+Source: https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+
+WINTER OLYMPIC GAMES — SALT LAKE CITY–UTAH 2034
+• Competition period: 10–26 February 2034.
+Date status: IOC official listing. [CONFIRMED FUTURE]
+Source: https://www.olympics.com/ioc/faq/sports-programme-and-results/where-will-the-next-olympic-games-be-held/
+
+========================================================================================
+END OF VOLUME 3 — ADDITIONS ONLY
+========================================================================================

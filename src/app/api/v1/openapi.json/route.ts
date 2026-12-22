@@ -30,7 +30,9 @@ export async function GET(request: Request): Promise<Response> {
           parameters: [
             { name: "status", in: "query", schema: { type: "string" } },
             { name: "urgency", in: "query", schema: { type: "string" } },
+            { name: "smart_list", in: "query", schema: { type: "string", enum: ["overdue", "today", "this_week", "no_deadline", "completed"] } },
             { name: "today_only", in: "query", schema: { type: "boolean" } },
+            { name: "category_id", in: "query", schema: { type: "string", format: "uuid" } },
             { name: "search", in: "query", schema: { type: "string" } },
           ],
           responses: { "200": { description: "Task list" }, "401": { description: "Unauthorized" }, "403": { description: "Forbidden or unlinked agent" } },
@@ -53,8 +55,11 @@ export async function GET(request: Request): Promise<Response> {
           summary: "List expanded events in [start, end]",
           description: "Requires read scope.",
           parameters: [
+            { name: "range_start", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "range_end", in: "query", schema: { type: "string", format: "date-time" } },
             { name: "start", in: "query", schema: { type: "string", format: "date-time" } },
             { name: "end", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "category_id", in: "query", schema: { type: "string", format: "uuid" } },
           ],
           responses: { "200": { description: "Expanded event occurrences" } },
         },
@@ -76,16 +81,61 @@ export async function GET(request: Request): Promise<Response> {
         get: {
           summary: "Combined calendar feed of expanded events & dated tasks",
           description: "Requires read scope.",
+          parameters: [
+            { name: "range_start", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "range_end", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "start", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "end", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "category_id", in: "query", schema: { type: "string", format: "uuid" } },
+          ],
           responses: { "200": { description: "Calendar payload" } },
         },
       },
       "/api/v1/search": {
         get: {
-          summary: "Global workspace search",
+          summary: "Global workspace search across tasks and events",
           description: "Requires read scope.",
-          parameters: [{ name: "q", in: "query", required: true, schema: { type: "string" } }],
-          responses: { "200": { description: "Matching tasks, events, categories, reminders" } },
+          parameters: [
+            { name: "q", in: "query", required: true, schema: { type: "string" } },
+            { name: "type", in: "query", schema: { type: "string", enum: ["all", "tasks", "events"] } },
+            { name: "status", in: "query", schema: { type: "string" } },
+            { name: "urgency", in: "query", schema: { type: "string" } },
+            { name: "category_id", in: "query", schema: { type: "string", format: "uuid" } },
+            { name: "date_from", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "date_to", in: "query", schema: { type: "string", format: "date-time" } },
+          ],
+          responses: { "200": { description: "Matching tasks and events" } },
         },
+      },
+      "/api/v1/global-events": {
+        get: {
+          summary: "List global observances, holidays & regional festivals personalized by location",
+          description: "Requires read scope.",
+          parameters: [
+            { name: "start", in: "query", schema: { type: "string", format: "date" } },
+            { name: "end", in: "query", schema: { type: "string", format: "date" } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "state", in: "query", schema: { type: "string" } },
+            { name: "district", in: "query", schema: { type: "string" } },
+            { name: "q", in: "query", schema: { type: "string" } },
+          ],
+          responses: { "200": { description: "Global & regional occurrences" } },
+        },
+      },
+      "/api/v1/countries": {
+        get: { summary: "List supported countries & timezones", description: "Requires read scope.", responses: { "200": { description: "Countries" } } },
+      },
+      "/api/v1/regions": {
+        get: { summary: "List administrative regions and districts", description: "Requires read scope.", responses: { "200": { description: "Regions and districts" } } },
+      },
+      "/api/v1/recommendations": {
+        get: { summary: "Personalized upcoming regional event recommendations", description: "Requires read scope.", responses: { "200": { description: "Recommended events" } } },
+      },
+      "/api/v1/free-busy": {
+        get: { summary: "Authorized free/busy availability slots", description: "Requires read scope.", responses: { "200": { description: "Available time slots" } } },
+      },
+      "/api/v1/calendars": {
+        get: { summary: "List user calendars and shared calendars", description: "Requires read scope.", responses: { "200": { description: "Calendars list" } } },
       },
       "/api/mcp": {
         post: {

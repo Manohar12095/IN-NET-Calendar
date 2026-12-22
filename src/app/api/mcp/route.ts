@@ -7,6 +7,7 @@ import {
   hasPermissionScope,
   recordApiRequest,
 } from "@/lib/api-auth";
+import { queryPersonalizedGlobalOccurrences } from "@/lib/global-calendar/personalization";
 import {
   completeTask,
   createEvent,
@@ -309,6 +310,56 @@ async function handleMcpHttp(request: Request): Promise<Response> {
         return forbiddenScopeResult("read");
       }
       return jsonResult(await search(adminDb, ctx, args));
+    }
+  );
+
+  server.registerTool(
+    "get_global_events",
+    {
+      description:
+        "Retrieve global holidays, international observances, and personalized regional festivals.",
+      inputSchema: z.object({
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        country: z.string().optional(),
+        state: z.string().optional(),
+        district: z.string().optional(),
+        q: z.string().optional(),
+      }),
+    },
+    async (args) => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      const events = await queryPersonalizedGlobalOccurrences({
+        userId,
+        startDate: args.start_date,
+        endDate: args.end_date,
+        countryOverride: args.country ?? null,
+        stateOverride: args.state ?? null,
+        districtOverride: args.district ?? null,
+        search: args.q ?? null,
+      });
+      return jsonResult({ events });
+    }
+  );
+
+  server.registerTool(
+    "list_user_calendars",
+    {
+      description: "List the user's calendars and shared calendars.",
+      inputSchema: z.object({}),
+    },
+    async () => {
+      if (!hasPermissionScope(permissions, "read")) {
+        return forbiddenScopeResult("read");
+      }
+      const { data } = await adminDb
+        .from("user_calendars")
+        .select("*")
+        .eq("user_id", userId)
+        .is("deleted_at", null);
+      return jsonResult({ calendars: data ?? [] });
     }
   );
 

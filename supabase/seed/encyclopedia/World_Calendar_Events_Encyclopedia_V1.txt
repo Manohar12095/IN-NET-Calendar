@@ -1,0 +1,1621 @@
+WORLD CALENDAR & EVENTS ENCYCLOPEDIA
+GLOBAL MASTER REFERENCE • EVERGREEN EDITION • RESEARCH REVIEW: 22 DECEMBER 2026
+
+PURPOSE
+This file is a large, structured reference of recurring calendar observances, national days,
+major cultural and religious festivals, regional/state celebrations, and selected district- and
+city-level events. It is designed for a calendar application or event database.
+
+IMPORTANT HONESTY / COVERAGE NOTE
+“Literally every event in the world” cannot be truthfully guaranteed in one static file. There is
+no single global register of every local temple festival, church feast, mosque observance, village
+fair, civic anniversary, school day, indigenous ceremony, trade fair, sporting event, or privately
+organized event. Many are announced locally, use lunar/astrological calendars, change annually,
+or are not published online. Administrative boundaries also differ between countries.
+
+This edition therefore provides:
+  A. A broad worldwide/common observance calendar.
+  B. A substantial country/national-day directory sourced from diplomatic/government listings.
+  C. Major country-specific annual holidays and cultural/religious festivals for many countries.
+  D. India-wide observances and a state/union-territory festival guide.
+  E. A Tamil Nadu district guide with documented signature events and locally variable examples.
+  F. A data model and research rules for extending the file to every district/locality worldwide.
+
+It does NOT claim that each country, province/state, district, municipality, or village is fully
+covered. Where the event date is not fixed, the rule or season is stated instead of inventing a date.
+Where a local event is representative rather than exhaustive, it is labelled as an example.
+
+HOW TO READ EACH RECORD
+DATE       Fixed date, weekday rule, lunar-calendar rule, Tamil-month rule, or seasonal window.
+EVENT      Commonly used event name; alternate names are included where useful.
+SCOPE      Worldwide / country / state-region / district-city / local community.
+TYPE       International day, public holiday, religious festival, cultural event, civic day, etc.
+STATUS     UN/agency-recognized, government-declared, official national day, traditional, or informal.
+DATE NOTE  Exact dates can vary by year, moon sighting, local authority, denomination, or region.
+
+DATE CONVENTIONS
+• “Fixed” means the Gregorian date is normally the same every year; weekend substitution rules vary.
+• “Nth weekday” means a recurring weekday rule, e.g. second Sunday in May.
+• “Lunar / lunisolar” means the Gregorian date changes from year to year.
+• “Season/window” means the event is held in a broad month range; organizers publish exact dates.
+• “Public holiday” is a legal/government status and is not implied by the word “day” or “festival”.
+• Religious observances can begin at sunset the previous evening; local dates can differ.
+• Islamic dates depend on the Hijri calendar and local moon-sighting/official calculation decisions.
+• Orthodox, Catholic, Protestant and other calendars may observe different dates for some feasts.
+• India uses multiple regional calendars; a festival may be celebrated differently across states.
+
+DATABASE RECOMMENDATION
+For production use, keep separate fields for event_id, canonical_name, aliases, description,
+start_date, end_date, recurrence_rule, calendar_system, country_code, admin1_code,
+admin2_code, locality, latitude/longitude (optional), event_type, official_status, source_url,
+source_published_at, verified_at, confidence, date_precision, and notes. Do not store a movable
+festival as a permanent Gregorian date. Store its calendar rule and each year's computed date.
+
+
+========================================================================================
+SECTION A — COMMON / WORLDWIDE / INTERNATIONAL EVENTS
+========================================================================================
+Definition: This section contains observances that are international, global in reach, or widely
+recognized across countries. Not every item is a statutory holiday. The status is identified in
+parentheses: UN = United Nations day/week; agency = UN specialized agency or international
+organization; campaign = widely used international/public-awareness observance; cultural = widely
+celebrated across borders but not a universal official holiday.
+
+
+----------------------------------------------------------------------------------------
+JANUARY
+----------------------------------------------------------------------------------------
+Jan 01                   | New Year’s Day — Gregorian calendar new year; public holiday in many countries. (Cultural/public holiday)
+Jan 04                   | World Braille Day — Raises awareness of Braille and accessibility for blind and partially sighted people. (UN)
+Jan 06                   | Epiphany / Three Kings’ Day — Christian feast observed especially in Catholic and Orthodox traditions; date/calendar customs vary. (Religious)
+Jan 14                   | World Logic Day — Promotes logic and its role in science, education and society. (UNESCO)
+Jan 24                   | International Day of Education — Highlights education as a human right and a driver of peace and development. (UN)
+Jan 26                   | International Day of Clean Energy — Promotes the transition to affordable, reliable and sustainable clean energy. (UN)
+Jan 27                   | International Holocaust Remembrance Day — Commemorates victims of the Holocaust and promotes education against genocide. (UN)
+Jan 28                   | International Day of Peaceful Coexistence — Promotes a culture of peace, tolerance and peaceful coexistence. (UN)
+Jan 30                   | World Neglected Tropical Diseases Day — Raises awareness of neglected tropical diseases. (WHO/agency)
+Last Sunday in Jan       | World Leprosy Day — Observed on the last Sunday of January in many countries; some countries use a different national date. (Agency/campaign)
+
+----------------------------------------------------------------------------------------
+FEBRUARY
+----------------------------------------------------------------------------------------
+Feb 01–07                | World Interfaith Harmony Week — Encourages interfaith dialogue, mutual understanding and cooperation. (UN)
+Feb 02                   | World Wetlands Day — Marks the adoption of the Ramsar Convention and highlights wetland conservation. (UN/Convention)
+Feb 04                   | International Day of Human Fraternity — Promotes dialogue, solidarity and respect among religions and cultures. (UN)
+Feb 04                   | World Cancer Day — Global cancer-awareness campaign led by the Union for International Cancer Control. (Campaign)
+Feb 06                   | International Day of Zero Tolerance for Female Genital Mutilation — Calls for the elimination of female genital mutilation. (UN)
+Feb 10                   | World Pulses Day — Highlights pulses’ role in nutrition, food security and sustainable agriculture. (FAO/UN)
+Feb 11                   | International Day of Women and Girls in Science — Promotes equal access and participation in science. (UN)
+Feb 13                   | World Radio Day — Recognizes radio as a medium for information, communication and public service. (UNESCO)
+Feb 20                   | World Day of Social Justice — Promotes efforts to tackle poverty, exclusion and inequality. (UN)
+Feb 21                   | International Mother Language Day — Promotes linguistic and cultural diversity and multilingualism. (UNESCO/UN)
+Feb 28                   | Rare Disease Day — Raises awareness of rare diseases; usually the last day of February. (Campaign)
+Variable: Jan/Feb        | Lunar New Year / Chinese New Year / Spring Festival — Begins the new year in several lunisolar calendars; celebrated across East and Southeast Asia and diaspora communities. (Cultural)
+
+----------------------------------------------------------------------------------------
+MARCH
+----------------------------------------------------------------------------------------
+Mar 01                   | Zero Discrimination Day — Promotes equality before the law and in practice. (UNAIDS/UN)
+Mar 03                   | World Wildlife Day — Celebrates wild animals and plants and promotes conservation. (UN)
+Mar 03                   | World Hearing Day — Raises awareness of hearing loss prevention and hearing care. (WHO)
+Mar 04                   | World Engineering Day for Sustainable Development — Highlights engineering’s contribution to sustainable development. (UNESCO)
+Mar 08                   | International Women’s Day — Recognizes women’s social, economic, cultural and political achievements and calls for gender equality. (UN)
+Mar 10                   | International Day of Women Judges — Recognizes women’s participation in judicial systems. (UN)
+Mar 14                   | International Day of Mathematics / Pi Day — Celebrates mathematics and mathematical literacy. (UNESCO); Pi Day is an informal date-based observance.
+Mar 15                   | World Consumer Rights Day — Promotes consumer rights and fair markets. (Campaign)
+Mar 20                   | International Day of Happiness — Recognizes happiness and well-being as important human goals. (UN)
+Mar 20                   | French Language Day — Celebrates multilingualism and the French language within the UN system. (UN)
+Mar 21                   | International Day for the Elimination of Racial Discrimination — Commemorates the struggle against racial discrimination. (UN)
+Mar 21                   | World Poetry Day — Promotes linguistic diversity and poetry. (UNESCO)
+Mar 21                   | International Day of Forests — Raises awareness of forests and trees. (UN)
+Mar 21                   | World Down Syndrome Day — Raises awareness and promotes the rights of people with Down syndrome. (UN)
+Mar 22                   | World Water Day — Highlights freshwater and sustainable water management. (UN)
+Mar 23                   | World Meteorological Day — Marks the creation of the World Meteorological Organization. (WMO)
+Mar 24                   | World Tuberculosis Day — Raises awareness of the global TB epidemic and prevention efforts. (WHO)
+Mar 25                   | International Day of Remembrance of the Victims of Slavery and the Transatlantic Slave Trade — Honors victims and promotes awareness of the legacy of slavery. (UN)
+Mar 30                   | International Day of Zero Waste — Promotes waste prevention, reuse and circular-economy practices. (UN)
+Last Saturday in Mar     | Earth Hour — Voluntary lights-off environmental-awareness event; exact local participation time is normally 8:30–9:30 p.m. local time. (Campaign)
+
+----------------------------------------------------------------------------------------
+APRIL
+----------------------------------------------------------------------------------------
+Apr 02                   | World Autism Awareness / Acceptance Day — Promotes awareness, inclusion and the rights of autistic people. (UN)
+Apr 04                   | International Day for Mine Awareness and Assistance in Mine Action — Highlights mine and explosive-remnant risks and victim assistance. (UN)
+Apr 06                   | International Day of Sport for Development and Peace — Recognizes sport’s contribution to peace and sustainable development. (UN)
+Apr 07                   | World Health Day — Marks the founding of WHO and focuses on a selected global health theme. (WHO)
+Apr 12                   | International Day of Human Space Flight — Commemorates the first human space flight. (UN)
+Apr 14                   | World Chagas Disease Day — Raises awareness of Chagas disease. (WHO)
+Apr 15                   | World Art Day — Promotes the development, diffusion and enjoyment of art. (UNESCO)
+Apr 18                   | International Day for Monuments and Sites / World Heritage Day — Raises awareness of cultural heritage and conservation. (ICOMOS/UNESCO campaign)
+Apr 21                   | World Creativity and Innovation Day — Encourages creative and multidisciplinary thinking for sustainable development. (UN)
+Apr 22                   | International Mother Earth Day / Earth Day — Promotes environmental protection and care for the planet. (UN + global campaign)
+Apr 23                   | World Book and Copyright Day — Celebrates books, reading, publishing and copyright. (UNESCO)
+Apr 23                   | English Language Day — Celebrates English language and multilingualism in the UN. (UN)
+Apr 25                   | World Malaria Day — Raises awareness and supports malaria prevention and control. (WHO)
+Apr 26                   | World Intellectual Property Day — Highlights the role of intellectual property in innovation and creativity. (WIPO)
+Apr 28                   | World Day for Safety and Health at Work — Promotes safe and healthy working environments. (ILO)
+Apr 29                   | International Dance Day — Celebrates dance as an art form and cultural expression. (International Theatre Institute)
+Apr 30                   | International Jazz Day — Highlights jazz as a force for peace, dialogue and freedom of expression. (UNESCO)
+
+----------------------------------------------------------------------------------------
+MAY
+----------------------------------------------------------------------------------------
+May 01                   | International Workers’ Day / Labour Day — Workers’ rights and labour movement commemoration; public-holiday status differs by country. (International/civic)
+May 03                   | World Press Freedom Day — Defends press freedom and remembers journalists who lost their lives. (UNESCO/UN)
+May 05                   | World Portuguese Language Day — Celebrates the Portuguese language. (UNESCO)
+May 05                   | International Day of the Midwife — Recognizes midwives and maternal/newborn health. (Professional campaign)
+May 08                   | World Red Cross and Red Crescent Day — Honors humanitarian work and the Movement’s volunteers. (International organization)
+May 12                   | International Day of Plant Health — Highlights plant health and food security. (FAO/UN)
+May 15                   | International Day of Families — Highlights family-related issues and social policies. (UN)
+May 17                   | World Telecommunication and Information Society Day — Highlights ICT and the digital divide. (ITU/UN)
+May 18                   | International Museum Day — Raises awareness of museums’ role in cultural exchange and education. (ICOM)
+May 20                   | World Bee Day — Promotes pollinator protection and sustainable agriculture. (UN)
+May 21                   | World Day for Cultural Diversity for Dialogue and Development — Promotes intercultural dialogue and cultural diversity. (UN)
+May 22                   | International Day for Biological Diversity — Highlights biodiversity and conservation. (UN)
+May 29                   | International Day of UN Peacekeepers — Pays tribute to UN peacekeepers. (UN)
+May 31                   | World No Tobacco Day — Highlights tobacco-related health risks and tobacco-control measures. (WHO)
+Second Sunday in May     | Mother’s Day — Observed on this date in many countries, including the US, India and Australia; other countries use different dates.
+
+----------------------------------------------------------------------------------------
+JUNE
+----------------------------------------------------------------------------------------
+Jun 01                   | Global Day of Parents — Recognizes parents and their role in children’s development. (UN)
+Jun 03                   | World Bicycle Day — Promotes cycling as a sustainable means of transport. (UN)
+Jun 05                   | World Environment Day — Major global environmental-awareness day led by UNEP. (UN)
+Jun 07                   | World Food Safety Day — Highlights foodborne risks and safe food practices. (FAO/WHO)
+Jun 08                   | World Oceans Day — Raises awareness of ocean conservation. (UN)
+Jun 12                   | World Day Against Child Labour — Calls for the elimination of child labour. (ILO/UN)
+Jun 14                   | World Blood Donor Day — Thanks voluntary blood donors and promotes safe blood donation. (WHO)
+Jun 15                   | World Elder Abuse Awareness Day — Highlights abuse and neglect of older people. (UN)
+Jun 16                   | International Day of Family Remittances — Recognizes remittances’ contribution to families and development. (UN/IFAD)
+Jun 17                   | World Day to Combat Desertification and Drought — Promotes sustainable land management. (UN)
+Jun 20                   | World Refugee Day — Honors refugees and displaced people. (UN)
+Jun 21                   | International Day of Yoga — Promotes yoga’s contributions to health and well-being. (UN)
+Jun 21                   | World Music Day / Fête de la Musique — Widely observed celebration of music and public performance; originated in France.
+Jun 23                   | United Nations Public Service Day — Recognizes public service and public servants. (UN)
+Jun 23                   | International Widows’ Day — Raises awareness of the rights and circumstances of widows. (UN)
+Jun 26                   | International Day Against Drug Abuse and Illicit Trafficking — Promotes action against drug abuse and illicit trafficking. (UN)
+Jun 26                   | International Day in Support of Victims of Torture — Calls for prevention of torture and support for survivors. (UN)
+Jun 27                   | Micro-, Small and Medium-sized Enterprises Day — Recognizes the contribution of MSMEs. (UN)
+Jun 30                   | International Asteroid Day — Raises awareness of asteroid impacts and planetary defence. (UN)
+Jun 30                   | International Day of Parliamentarism — Recognizes parliaments and representative democracy. (UN)
+Third Sunday in June     | Father’s Day — Observed on this date in many countries, including the US, India and UK; other countries use other dates.
+
+----------------------------------------------------------------------------------------
+JULY
+----------------------------------------------------------------------------------------
+Jul 01                   | International Joke Day — Informal popular-culture observance; not an official UN day.
+Jul 07                   | World Kiswahili Language Day — Celebrates Kiswahili and linguistic diversity. (UNESCO)
+Jul 11                   | World Population Day — Highlights population issues and reproductive health. (UN)
+Jul 15                   | World Youth Skills Day — Highlights skills for employment, decent work and entrepreneurship. (UN)
+Jul 18                   | Nelson Mandela International Day — Encourages service and action for community improvement. (UN)
+Jul 20                   | World Chess Day — Celebrates chess and its cultural and educational value. (UN)
+Jul 28                   | World Hepatitis Day — Raises awareness of viral hepatitis. (WHO)
+Jul 30                   | International Day of Friendship — Promotes friendship and solidarity. (UN)
+Jul 30                   | World Day Against Trafficking in Persons — Raises awareness of human trafficking and support for victims. (UN)
+Jul 1–31 (varies)        | Plastic Free July — Global campaign encouraging reduction of single-use plastic. (Campaign)
+
+----------------------------------------------------------------------------------------
+AUGUST
+----------------------------------------------------------------------------------------
+Aug 09                   | International Day of the World’s Indigenous Peoples — Recognizes indigenous peoples’ rights and cultures. (UN)
+Aug 12                   | International Youth Day — Highlights youth issues and participation. (UN)
+Aug 19                   | World Humanitarian Day — Honors humanitarian workers and people affected by crises. (UN)
+Aug 19                   | World Photography Day — Popular photography-community observance; not a UN public holiday.
+Aug 23                   | International Day for the Remembrance of the Slave Trade and its Abolition — Commemorates the uprising that helped end the transatlantic slave trade. (UNESCO)
+Aug 29                   | International Day Against Nuclear Tests — Promotes awareness of the effects of nuclear testing. (UN)
+Aug 30                   | International Day of the Victims of Enforced Disappearances — Highlights prevention and justice for victims. (UN)
+
+----------------------------------------------------------------------------------------
+SEPTEMBER
+----------------------------------------------------------------------------------------
+Sep 05                   | International Day of Charity — Promotes solidarity and charitable action. (UN)
+Sep 07                   | International Day of Clean Air for Blue Skies — Promotes action against air pollution. (UN)
+Sep 08                   | International Literacy Day — Highlights literacy as a human right and foundation for lifelong learning. (UNESCO)
+Sep 10                   | World Suicide Prevention Day — Promotes prevention, awareness and support. (International Association for Suicide Prevention/WHO)
+Sep 15                   | International Day of Democracy — Promotes democratic principles and participation. (UN)
+Sep 16                   | International Day for the Preservation of the Ozone Layer — Marks the Montreal Protocol and ozone protection. (UN)
+Sep 21                   | International Day of Peace — Promotes non-violence and a global ceasefire. (UN)
+Sep 21                   | World Alzheimer’s Day — Raises awareness of dementia and Alzheimer’s disease. (Campaign)
+Sep 23                   | International Day of Sign Languages — Promotes the linguistic identity and rights of deaf people. (UN)
+Sep 26                   | International Day for the Total Elimination of Nuclear Weapons — Promotes nuclear disarmament. (UN)
+Sep 27                   | World Tourism Day — Highlights tourism’s social, cultural, political and economic value. (UN Tourism)
+Sep 28                   | International Day for Universal Access to Information — Promotes access to public information. (UNESCO/UN)
+Sep 29                   | World Heart Day — Promotes cardiovascular health. (World Heart Federation)
+Sep 30                   | International Translation Day — Recognizes translators and language professionals. (UN)
+Last Sunday in Sep       | World Rivers Day — Celebrates rivers and promotes river conservation. (Campaign)
+
+----------------------------------------------------------------------------------------
+OCTOBER
+----------------------------------------------------------------------------------------
+Oct 01                   | International Day of Older Persons — Recognizes the rights and contributions of older people. (UN)
+Oct 01                   | International Coffee Day — Celebrates coffee and the coffee sector. (International Coffee Organization)
+Oct 02                   | International Day of Non-Violence — Commemorates Mahatma Gandhi’s birthday and promotes non-violence. (UN)
+Oct 04–10                | World Space Week — Celebrates space science and technology. (UN)
+Oct 05                   | World Teachers’ Day — Recognizes teachers and the teaching profession. (UNESCO/ILO)
+Oct 07                   | World Cotton Day — Highlights cotton’s economic and social importance. (UN/partner organizations)
+Oct 09                   | World Post Day — Marks the founding of the Universal Postal Union. (UPU/UN)
+Oct 10                   | World Mental Health Day — Promotes mental-health awareness and support. (WHO/World Federation for Mental Health)
+Oct 11                   | International Day of the Girl Child — Promotes girls’ rights and opportunities. (UN)
+Oct 13                   | International Day for Disaster Risk Reduction — Promotes disaster-risk reduction and resilience. (UN)
+Oct 15                   | International Day of Rural Women — Recognizes rural women’s role in development. (UN)
+Oct 16                   | World Food Day — Marks the founding of FAO and focuses on food security. (FAO/UN)
+Oct 17                   | International Day for the Eradication of Poverty — Promotes action against poverty and exclusion. (UN)
+Oct 24                   | United Nations Day — Marks the entry into force of the UN Charter. (UN)
+Oct 24                   | World Development Information Day — Promotes information and communication for development. (UN)
+Oct 31                   | World Cities Day — Promotes sustainable urbanization. (UN)
+Oct 27                   | World Day for Audiovisual Heritage — Raises awareness of preserving audiovisual archives. (UNESCO)
+
+----------------------------------------------------------------------------------------
+NOVEMBER
+----------------------------------------------------------------------------------------
+Nov 05                   | World Tsunami Awareness Day — Promotes tsunami preparedness and risk reduction. (UN)
+Nov 06                   | International Day for Preventing the Exploitation of the Environment in War and Armed Conflict — Highlights environmental impacts of conflict. (UN)
+Nov 10                   | World Science Day for Peace and Development — Promotes science for peace and sustainable development. (UNESCO)
+Nov 14                   | World Diabetes Day — Raises awareness of diabetes. (WHO/International Diabetes Federation)
+Nov 16                   | International Day for Tolerance — Promotes respect and understanding among cultures. (UNESCO/UN)
+Nov 19                   | World Toilet Day — Highlights sanitation and safe toilets. (UN)
+Nov 20                   | World Children’s Day — Promotes children’s rights and welfare. (UN)
+Nov 21                   | World Television Day — Recognizes television’s role in communication and global affairs. (UN)
+Nov 25                   | International Day for the Elimination of Violence against Women — Calls for ending gender-based violence. (UN)
+Nov 29                   | International Day of Solidarity with the Palestinian People — UN observance. (UN)
+Third Thursday in Nov    | World Philosophy Day — Promotes philosophical reflection and public debate. (UNESCO)
+
+----------------------------------------------------------------------------------------
+DECEMBER
+----------------------------------------------------------------------------------------
+Dec 01                   | World AIDS Day — Raises awareness of HIV/AIDS and remembers people who died of AIDS-related illnesses. (WHO/UNAIDS)
+Dec 02                   | International Day for the Abolition of Slavery — Highlights contemporary forms of slavery and trafficking. (UN)
+Dec 03                   | International Day of Persons with Disabilities — Promotes dignity, rights and inclusion. (UN)
+Dec 04                   | International Day of Banks — Recognizes the contribution of multilateral development banks. (UN)
+Dec 05                   | International Volunteer Day — Recognizes volunteers and volunteering. (UN)
+Dec 05                   | World Soil Day — Highlights soil health and sustainable management. (FAO/UN)
+Dec 07                   | International Civil Aviation Day — Recognizes the role of international civil aviation. (ICAO/UN)
+Dec 09                   | International Anti-Corruption Day — Promotes action against corruption. (UN)
+Dec 09                   | Genocide Prevention and Victims Remembrance Day — Commemorates victims and promotes prevention. (UN)
+Dec 10                   | Human Rights Day — Marks adoption of the Universal Declaration of Human Rights. (UN)
+Dec 11                   | International Mountain Day — Highlights mountain ecosystems and communities. (UN)
+Dec 12                   | International Universal Health Coverage Day — Promotes universal health coverage. (UN)
+Dec 18                   | International Migrants Day — Recognizes migrants’ rights and contributions. (UN)
+Dec 20                   | International Human Solidarity Day — Promotes solidarity as a universal value. (UN)
+Dec 25                   | Christmas Day — Christian celebration of the Nativity; public holiday in many countries and observed on different dates by some churches.
+Dec 26                   | Boxing Day / St Stephen’s Day — Public holiday or feast day in several countries; name and traditions differ.
+Dec 27                   | International Day of Epidemic Preparedness — Promotes epidemic prevention and preparedness. (UN)
+Dec 31                   | New Year’s Eve — Last day of Gregorian calendar year; widely marked with gatherings and countdowns.
+
+----------------------------------------------------------------------------------------
+WEEKLY, MONTHLY AND SEASONAL INTERNATIONAL OBSERVANCES
+----------------------------------------------------------------------------------------
+• World Immunization Week — usually 24–30 April (WHO); theme and campaign resources change each year.
+• World Breastfeeding Week — 1–7 August in many countries; some national campaigns use different dates.
+• International Week of Science and Peace — usually the week including 11 November (UN).
+• World Space Week — 4–10 October (UN).
+• International Week of Deaf People — generally the last full week of September; dates announced by the World Federation of the Deaf.
+• Global Media and Information Literacy Week — date varies; UNESCO announces annual dates.
+• International Open Access Week — usually the last full week of October; dates and participation vary.
+• Earth Hour — last Saturday in March in many participating places; local event time is based on local time.
+• Meteorological seasons — northern hemisphere spring begins around 20 March, summer around 21 June, autumn around 22 September, winter around 21 December; southern hemisphere seasons are reversed. Exact equinox/solstice times vary by year and time zone.
+• Seasonal harvest, monsoon, flower, migration and astronomy events are local/regional and should be geolocated rather than treated as worldwide public holidays.
+
+
+========================================================================================
+SECTION B — COUNTRY / NATIONAL EVENTS: NATIONAL DAYS AND FOUNDING ANNIVERSARIES
+========================================================================================
+The following is a substantial diplomatic-style national-day directory. It is not an exhaustive
+list of every national holiday or public holiday of every country. National day names and legal
+status can change, and some countries have more than one major national commemoration. Dates
+below are Gregorian month/day dates from a diplomatic national-days listing; some entries mark a
+national observance rather than a statutory closure. Check the relevant foreign ministry or
+national government before using as a legal-holiday calendar.
+
+
+----------------------------------------------------------------------------------------
+JANUARY
+----------------------------------------------------------------------------------------
+Jan 01     | Cuba — Triumph of the Revolution / Liberation Day
+Jan 01     | Haiti — Independence Day
+Jan 01     | Sudan — National Day
+Jan 04     | Myanmar — Independence Day
+Jan 26     | Australia — Australia Day
+Jan 31     | Nauru — National Day
+
+----------------------------------------------------------------------------------------
+FEBRUARY
+----------------------------------------------------------------------------------------
+Feb 04     | Sri Lanka — Independence Day
+Feb 06     | New Zealand — Waitangi Day
+Feb 07     | Grenada — Independence Day
+Feb 11     | Iran — Victory of the Islamic Revolution
+Feb 15     | Serbia — Statehood / National Day
+Feb 16     | Lithuania — Restoration of the State
+Feb 17     | Kosovo — Independence Day
+Feb 18     | The Gambia — Independence / National Day
+Feb 22     | Saint Lucia — Independence Day
+Feb 23     | Brunei — National Day
+Feb 23     | Guyana — Republic / National Day
+Feb 23     | Japan — Emperor’s Birthday (national holiday)
+Feb 24     | Estonia — Independence Day
+Feb 25     | Kuwait — National Day
+Feb 27     | Dominican Republic — Independence Day
+
+----------------------------------------------------------------------------------------
+MARCH
+----------------------------------------------------------------------------------------
+Mar 03     | Bulgaria — Liberation Day / National Day
+Mar 06     | Ghana — Independence Day
+Mar 12     | Mauritius — Independence Day / National Day
+Mar 17     | Ireland — St Patrick’s Day (national cultural day)
+Mar 20     | Tunisia — Independence Day
+Mar 21     | Namibia — Independence Day
+Mar 23     | Pakistan — Pakistan Day
+Mar 25     | Greece — Independence Day
+Mar 26     | Bangladesh — Independence Day
+
+----------------------------------------------------------------------------------------
+APRIL
+----------------------------------------------------------------------------------------
+Apr 04     | Senegal — Independence Day
+Apr 17     | Syria — Evacuation / National Day
+Apr 18     | Zimbabwe — Independence Day
+Apr 26     | Tanzania — Union Day
+Apr 27     | Netherlands — King’s Day
+Apr 27     | Sierra Leone — Independence Day
+Apr 27     | South Africa — Freedom Day
+Apr 27     | Togo — Independence Day / National Day
+
+----------------------------------------------------------------------------------------
+MAY
+----------------------------------------------------------------------------------------
+May 01     | Marshall Islands — Constitution / National Day
+May 03     | Poland — Constitution Day
+Variable (Iyar) | Israel — Independence Day / Yom HaAtzmaut (Hebrew-calendar date; Gregorian date varies; normally around Apr/May)
+May 09     | European Union — Europe Day
+May 14–15  | Paraguay — Independence Days / national celebrations
+May 17     | Norway — Constitution Day
+May 20     | Cameroon — National Day
+May 20     | Timor-Leste — Restoration of Independence
+May 22     | Yemen — Unity Day
+May 24     | Ecuador — Pichincha Day / national commemoration
+May 24     | Eritrea — Independence Day
+May 25     | Argentina — May Revolution Day
+May 25     | Jordan — Independence Day
+May 26     | Georgia — Independence Day
+May 28     | Azerbaijan — Republic Day
+May 28     | Ethiopia — Downfall of the Derg / National Day
+May 30     | Croatia — Statehood Day
+
+----------------------------------------------------------------------------------------
+JUNE
+----------------------------------------------------------------------------------------
+Jun 01     | Samoa — Independence Day
+Jun 02     | Italy — Republic Day
+Jun 06     | Sweden — National Day
+Jun 10     | Portugal — Portugal Day
+Jun 12     | Philippines — Independence Day
+Jun 12     | Russia — Russia Day
+Jun 17     | Iceland — National Day
+Jun 18     | Seychelles — National Day
+Jun 23     | Luxembourg — National Day
+Jun 25     | Mozambique — Independence Day
+Jun 25     | Slovenia — Statehood Day
+Jun 26     | Madagascar — Independence Day
+Jun 27     | Djibouti — Independence Day
+Jun 30     | Democratic Republic of the Congo — Independence Day
+
+----------------------------------------------------------------------------------------
+JULY
+----------------------------------------------------------------------------------------
+Jul 01     | Burundi — Independence Day
+Jul 01     | Canada — Canada Day
+Jul 01     | Somalia — Foundation / Republic Day
+Jul 03     | Belarus — Independence Day
+Jul 04     | United States — Independence Day
+Jul 05     | Cabo Verde — Independence Day
+Jul 05     | Venezuela — Independence / National Day
+Jul 06     | Comoros — Independence Day
+Jul 06     | Malawi — Independence Day
+Jul 07     | Solomon Islands — Independence Day
+Jul 09     | South Sudan — Independence Day
+Jul 10     | Bahamas — Independence Day
+Jul 11     | Mongolia — Naadam / People’s Revolution anniversary
+Jul 12     | Kiribati — National Day
+Jul 12     | São Tomé and Príncipe — Independence Day
+Jul 13     | Montenegro — Statehood Day
+Jul 14     | France — Bastille Day / National Day
+Jul 20     | Colombia — Independence Day
+Jul 21     | Belgium — National Day
+Jul 23     | Egypt — Revolution Day
+Jul 26     | Liberia — Independence Day
+Jul 26     | Maldives — Independence Day
+Jul 28     | Peru — Independence Day
+Jul 30     | Morocco — Throne Day
+Jul 30     | Vanuatu — Independence Day
+
+----------------------------------------------------------------------------------------
+AUGUST
+----------------------------------------------------------------------------------------
+Aug 01     | Benin — Independence Day
+Aug 01     | Switzerland — National Day
+Aug 04     | Cook Islands — Constitution Day
+Aug 06     | Bolivia — Independence Day
+Aug 06     | Jamaica — Independence Day
+Aug 07     | Côte d’Ivoire — Independence Day
+Aug 09     | Singapore — National Day
+Aug 11     | Chad — Independence Day
+Aug 15     | Republic of the Congo — Independence Day
+Aug 15     | India — Independence Day
+Aug 15     | Liechtenstein — National Day
+Aug 17     | Gabon — Independence Day
+Aug 17     | Indonesia — Independence Day
+Aug 19     | Afghanistan — Independence Day (historical national commemoration)
+Aug 20     | Hungary — State Foundation / St Stephen’s Day
+Aug 24     | Ukraine — Independence Day
+Aug 25     | Uruguay — Independence Day
+Aug 27     | Moldova — Independence Day
+Aug 31     | Kyrgyzstan — Independence Day
+Aug 31     | Malaysia — National Day
+Aug 31     | Trinidad and Tobago — Independence Day
+
+----------------------------------------------------------------------------------------
+SEPTEMBER
+----------------------------------------------------------------------------------------
+Sep 01     | Slovakia — Constitution Day
+Sep 01     | Uzbekistan — Independence Day
+Sep 02     | Vietnam — National Day
+Sep 03     | San Marino — Foundation Day
+Sep 06     | Eswatini — Somhlolo Day
+Sep 07     | Brazil — Independence Day
+Sep 08     | Andorra — National Day
+Sep 08     | North Macedonia — Independence Day
+Sep 09     | North Korea — Foundation Day
+Sep 09     | Tajikistan — Independence Day
+Sep 15     | Costa Rica — Independence Day
+Sep 15     | El Salvador — Independence Day
+Sep 15     | Guatemala — Independence Day
+Sep 15     | Honduras — Independence Day
+Sep 15     | Nicaragua — Independence Day
+Sep 16     | Mexico — Independence Day
+Sep 16     | Papua New Guinea — Independence Day
+Sep 18     | Chile — National Day
+Sep 19     | Saint Kitts and Nevis — Independence Day
+Sep 20     | Nepal — Constitution Day (date may follow Nepali calendar)
+Sep 21     | Armenia — Independence Day
+Sep 21     | Belize — Independence Day
+Sep 21     | Malta — Independence Day
+Sep 22     | Mali — Independence Day
+Sep 23     | Saudi Arabia — National Day
+Sep 24     | Guinea-Bissau — Independence Day
+Sep 27     | Turkmenistan — Independence Day
+Sep 30     | Botswana — Botswana Day
+
+----------------------------------------------------------------------------------------
+OCTOBER
+----------------------------------------------------------------------------------------
+Oct 01     | China — National Day
+Oct 01     | Cyprus — Independence Day
+Oct 01     | Guinea — Independence Day
+Oct 01     | Nigeria — Independence Day
+Oct 01     | Palau — Independence Day
+Oct 01     | Tuvalu — Independence Day
+Oct 03     | Germany — Day of German Unity
+Oct 03     | Iraq — Independence Day
+Oct 03     | South Korea — National Foundation Day
+Oct 04     | Lesotho — Independence Day
+Oct 09     | Uganda — Independence Day
+Oct 10     | Fiji — Fiji Day
+Oct 12     | Equatorial Guinea — Independence Day
+Oct 12     | Spain — National Day
+Oct 19     | Niue — National Day
+Oct 24     | Zambia — Independence Day
+Oct 25     | Kazakhstan — Republic Day
+Oct 26     | Austria — National Day
+Oct 27     | Saint Vincent and the Grenadines — Independence Day
+Oct 28     | Czechia — Independent Czechoslovak State Day
+Oct 29     | Türkiye — Republic Day
+
+----------------------------------------------------------------------------------------
+NOVEMBER
+----------------------------------------------------------------------------------------
+Nov 01     | Algeria — Revolution Day
+Nov 01     | Antigua and Barbuda — Independence Day
+Nov 03     | Dominica — Independence Day
+Nov 03     | Federated States of Micronesia — Independence Day
+Nov 03     | Panama — Separation / National Day
+Nov 04     | Tonga — National Day
+Nov 09     | Cambodia — Independence Day
+Nov 11     | Angola — Independence Day
+Nov 18     | Latvia — Proclamation of Independence
+Nov 20–21  | Oman — National Day (two-day statutory holiday under current royal decree; annual holiday schedule should still be checked)
+Nov 19     | Monaco — National Day
+Nov 22     | Lebanon — Independence Day
+Nov 25     | Bosnia and Herzegovina — Statehood Day (Federation observance)
+Nov 25     | Suriname — Independence Day
+Nov 28     | Albania — Independence Day
+Nov 28     | Mauritania — Independence Day
+Nov 30     | Barbados — Independence Day
+
+----------------------------------------------------------------------------------------
+DECEMBER
+----------------------------------------------------------------------------------------
+Dec 01     | Central African Republic — Republic Day
+Dec 01     | Romania — National Day
+Dec 02     | Laos — National Day
+Dec 02     | United Arab Emirates — National Day
+Dec 05     | Thailand — National Day / King Bhumibol’s Birthday commemoration
+Dec 06     | Finland — Independence Day
+Dec 11     | Burkina Faso — Republic Day / National Day
+Dec 12     | Kenya — Jamhuri Day
+Dec 16     | Bahrain — National Day
+Dec 17     | Bhutan — National Day
+Dec 18     | Niger — Republic Day
+Dec 18     | Qatar — National Day
+Dec 24     | Libya — Independence Day
+
+========================================================================================
+SECTION C — COUNTRY-SPECIFIC CALENDARS: MAJOR NATIONAL, CULTURAL AND RELIGIOUS EVENTS
+========================================================================================
+These are key recurring events, not complete legal-holiday schedules. Local governments may add
+regional holidays or move observed days. Dates based on lunar or religious calendars are variable.
+
+
+----------------------------------------------------------------------------------------
+INDIA
+----------------------------------------------------------------------------------------
+JANUARY — 01 New Year; 12 National Youth Day (Swami Vivekananda Jayanti); 13/14 Lohri and Makar Sankranti; 14–17 Pongal cycle in Tamil Nadu (Bhogi, Thai Pongal, Mattu Pongal, Kaanum Pongal; state/local observance differs); 23 Parakram Diwas (Netaji Subhas Chandra Bose Jayanti); 26 Republic Day.
+FEBRUARY — 28 National Science Day. Maha Shivaratri is lunar (Feb/Mar); Basant Panchami is lunar (Jan/Feb); Goa Carnival may fall in Feb/Mar.
+MARCH — 08 International Women’s Day; 23 Shaheed Diwas (martyrs’ remembrance); Holi (Feb/Mar, lunar); Ugadi/Gudi Padwa (Mar/Apr, lunisolar); Eid al-Fitr (lunar, moon-sighting); Mahavir Jayanti (lunar).
+APRIL — 01 Odisha Day/Utkal Divas; 07 World Health Day; 13/14 Baisakhi/Vaisakhi; 14 Dr B.R. Ambedkar Jayanti and several regional New Year observances (Tamil Puthandu, Vishu, Bengali Poila Boishakh, Bohag Bihu generally near mid-April); Good Friday (Christian computus); Easter (Christian computus); Ram Navami (lunar); Hanuman Jayanti (lunar).
+MAY — 01 Labour Day; Buddha Purnima (lunar); Eid al-Adha/Bakrid (lunar); state formation days Gujarat and Maharashtra (01 May); Goa Statehood Day (30 May).
+JUNE — Rath Yatra (June/July, Odisha and other places); Muharram/Ashura (lunar); Telangana Formation Day (02 June); International Day of Yoga (21 June).
+JULY — Guru Purnima (lunar); Bonalu (Telangana, July/August); Hemis Festival (Ladakh, June/July); Kargil Vijay Diwas (26 July); Aadi month begins around mid-July in Tamil calendar.
+AUGUST — 15 Independence Day; Raksha Bandhan (lunar); Janmashtami (lunar); Onam season can begin in August; Parsi Navroz (date varies by community calendar); Ganesh Chaturthi may fall Aug/Sep.
+SEPTEMBER — Teachers’ Day (05 Sep, Dr Sarvepalli Radhakrishnan’s birthday); Hindi Diwas (14 Sep); Vishwakarma Puja (solar/calendar); Ganesh Chaturthi (Aug/Sep); Onam/Thiruvonam (Aug/Sep); Milad-un-Nabi (lunar).
+OCTOBER — 02 Gandhi Jayanti; Navratri and Durga Puja (Sep/Oct); Dussehra/Vijayadashami (Sep/Oct); Karva Chauth (lunar); Valmiki Jayanti (lunar); Deepavali/Diwali (Oct/Nov); Sardar Vallabhbhai Patel Jayanti / National Unity Day (31 Oct).
+NOVEMBER — 01 Kannada Rajyotsava and several state-formation days; Children’s Day (14 Nov); Guru Nanak Jayanti (lunar); Chhath Puja (Oct/Nov); Constitution Day (26 Nov); Tribal Pride Day / Janjatiya Gaurav Divas (15 Nov).
+DECEMBER — 04 Indian Navy Day; 07 Armed Forces Flag Day; 10 Human Rights Day; 16 Vijay Diwas; 22 National Mathematics Day (Srinivasa Ramanujan Jayanti); 25 Christmas; Hornbill Festival in Nagaland (01–10 Dec); Goa Liberation Day (19 Dec).
+
+OTHER IMPORTANT INDIA-WIDE OBSERVANCES — National Voters’ Day (25 Jan); National Girl Child Day (24 Jan); National Safety Day (04 Mar); World Consumer Rights Day (15 Mar); Civil Services Day (21 Apr); National Technology Day (11 May); National Doctors’ Day (01 Jul); Kargil Vijay Diwas (26 Jul); National Sports Day (29 Aug); Engineers’ Day (15 Sep); Gandhi Jayanti (02 Oct); National Education Day (11 Nov); Constitution Day (26 Nov); National Farmers’ Day / Kisan Diwas (23 Dec). Some are government observances; they are not automatically public holidays.
+
+----------------------------------------------------------------------------------------
+UNITED STATES
+----------------------------------------------------------------------------------------
+JANUARY — New Year’s Day (01 Jan); Martin Luther King Jr. Day (third Monday); Inauguration Day (20 Jan every fourth year in Washington, DC and specified federal settings).
+FEBRUARY — Groundhog Day (02 Feb, cultural); Washington’s Birthday/Presidents’ Day (third Monday); Super Bowl Sunday (date varies; sporting event).
+MAY — Memorial Day (last Monday); Mother’s Day (second Sunday).
+JUNE — Juneteenth National Independence Day (19 Jun); Father’s Day (third Sunday).
+JULY — Independence Day (04 Jul).
+SEPTEMBER — Labor Day (first Monday); Constitution Day (17 Sep; educational observance).
+OCTOBER — Indigenous Peoples’ Day / Columbus Day (second Monday; name and observance differ by state/locality); Halloween (31 Oct).
+NOVEMBER — Election Day (Tuesday after first Monday in November in federal election years); Veterans Day (11 Nov); Thanksgiving (fourth Thursday); Black Friday (informal retail event).
+DECEMBER — Christmas (25 Dec); New Year’s Eve (31 Dec).
+NOTE — Federal holidays do not necessarily close every state/local office or private business. States and territories may add holidays and observances.
+
+----------------------------------------------------------------------------------------
+UNITED KINGDOM
+----------------------------------------------------------------------------------------
+NEW YEAR — 01 Jan; Burns Night in Scotland (25 Jan, cultural); St David’s Day in Wales (01 Mar); St Patrick’s Day in Northern Ireland (17 Mar); Good Friday and Easter Monday (movable); St George’s Day in England (23 Apr, cultural); May Day bank holiday (first Monday in May); Spring bank holiday (last Monday in May); Battle of the Boyne/Orangemen’s Day in Northern Ireland (12 Jul); Summer bank holiday (last Monday in Aug in England/Wales/Northern Ireland; first Monday in Aug in Scotland); Halloween (31 Oct); Bonfire Night (05 Nov); Remembrance Sunday (second Sunday in Nov); Christmas Day (25 Dec); Boxing Day (26 Dec). Bank-holiday schedules differ among the UK nations and substitute days may apply.
+
+----------------------------------------------------------------------------------------
+CANADA
+----------------------------------------------------------------------------------------
+New Year’s Day (01 Jan); Family Day / Louis Riel Day / Islander Day / Heritage Day (third Monday in Feb in several provinces/territories, names and coverage differ); Good Friday (movable); Victoria Day (Monday preceding 25 May); National Indigenous Peoples Day (21 Jun); Canada Day (01 Jul); Civic Holiday (first Monday in Aug, not universal statutory holiday); Labour Day (first Monday in Sep); National Day for Truth and Reconciliation (30 Sep, federal and some provincial observance); Thanksgiving (second Monday in Oct); Remembrance Day (11 Nov; statutory status varies by province); Christmas (25 Dec); Boxing Day (26 Dec; status varies). Provincial and territorial calendars differ substantially.
+
+----------------------------------------------------------------------------------------
+AUSTRALIA
+----------------------------------------------------------------------------------------
+Australia Day (26 Jan); Canberra Day (second Monday in March, ACT); Labour Day dates differ by state/territory; Good Friday, Easter Saturday/Sunday/Monday (movable, state-specific); Anzac Day (25 Apr); King’s Birthday holiday date differs by state/territory; NAIDOC Week (July, dates vary); National Aboriginal and Torres Strait Islander Children’s Day (04 Aug); National Sorry Day (26 May); Reconciliation Week (27 May–03 Jun); Melbourne Cup Day (first Tuesday in Nov; local Victorian holiday); Christmas (25 Dec); Boxing Day (26 Dec). Regional show days and local public holidays are common; check state and territory government calendars.
+
+----------------------------------------------------------------------------------------
+NEW ZEALAND
+----------------------------------------------------------------------------------------
+New Year’s Day (01 Jan) and 02 Jan; Waitangi Day (06 Feb); Easter holidays (movable); ANZAC Day (25 Apr); King’s Birthday (first Monday in June); Matariki (Māori lunar-calendar date, usually June/July); Labour Day (fourth Monday in Oct); Christmas (25 Dec); Boxing Day (26 Dec). Provincial anniversary days differ by region.
+
+----------------------------------------------------------------------------------------
+CHINA
+----------------------------------------------------------------------------------------
+Spring Festival / Lunar New Year (Jan/Feb; official holiday period announced annually); Lantern Festival (15th day of first lunar month); Qingming Festival / Tomb-Sweeping Day (around 04/05 Apr); Labour Day (01 May, holiday arrangements announced annually); Dragon Boat Festival (5th day of 5th lunar month); Mid-Autumn Festival (15th day of 8th lunar month); National Day (01 Oct; Golden Week holiday arrangements announced annually). Dates and make-up workdays are set by the State Council each year.
+
+----------------------------------------------------------------------------------------
+JAPAN
+----------------------------------------------------------------------------------------
+New Year holidays (01–03 Jan); Coming of Age Day (second Monday in Jan); National Foundation Day (11 Feb); Emperor’s Birthday (23 Feb in current calendar, subject to monarch); Vernal Equinox Day (around 20/21 Mar); Showa Day (29 Apr); Constitution Memorial Day (03 May); Greenery Day (04 May); Children’s Day (05 May); Marine Day (third Monday in Jul); Mountain Day (11 Aug); Respect for the Aged Day (third Monday in Sep); Autumnal Equinox Day (around 22/23 Sep); Sports Day (second Monday in Oct); Culture Day (03 Nov); Labor Thanksgiving Day (23 Nov). Regional festivals: Gion Matsuri (Kyoto, July), Awa Odori (Tokushima, Aug), Nebuta (Aomori, Aug), Sapporo Snow Festival (Feb), Takayama festivals (spring/autumn); dates vary by city/organizer.
+
+----------------------------------------------------------------------------------------
+SOUTH KOREA
+----------------------------------------------------------------------------------------
+Seollal / Lunar New Year (Jan/Feb); Independence Movement Day (01 Mar); Children’s Day (05 May); Buddha’s Birthday (lunar); Memorial Day (06 Jun); Liberation Day (15 Aug); Chuseok (15th day of 8th lunar month); National Foundation Day (03 Oct); Hangeul Day (09 Oct); Christmas (25 Dec). Substitution rules can apply to public holidays.
+
+----------------------------------------------------------------------------------------
+BANGLADESH
+----------------------------------------------------------------------------------------
+Shaheed Day / International Mother Language Day (21 Feb); Independence and National Day (26 Mar); Bengali New Year / Pohela Boishakh (14 Apr); May Day (01 May); Victory Day (16 Dec); Eid al-Fitr, Eid al-Adha, Muharram and Milad-un-Nabi (Islamic lunar calendar); Durga Puja and Buddha Purnima (lunar/seasonal). Official holiday dates are issued by the government each year.
+
+----------------------------------------------------------------------------------------
+PAKISTAN
+----------------------------------------------------------------------------------------
+Kashmir Solidarity Day (05 Feb); Pakistan Day (23 Mar); Labour Day (01 May); Independence Day (14 Aug); Defence Day (06 Sep); Iqbal Day (09 Nov, status varies); Quaid-e-Azam Day / Christmas (25 Dec); Eid al-Fitr, Eid al-Adha, Ashura and Eid Milad-un-Nabi (lunar). Public-holiday notifications may depend on moon sighting and government announcement.
+
+----------------------------------------------------------------------------------------
+SRI LANKA
+----------------------------------------------------------------------------------------
+Independence Day (04 Feb); Sinhala and Tamil New Year (13/14 Apr); Vesak (May, lunar); Poson (Jun, lunar); Esala Perahera in Kandy (Jul/Aug, lunar); Deepavali (Oct/Nov); Christmas (25 Dec); Poya full-moon days are public holidays and vary monthly; Islamic and Hindu holidays also apply.
+
+----------------------------------------------------------------------------------------
+NEPAL
+----------------------------------------------------------------------------------------
+Nepali New Year (around 13/14 Apr); Buddha Jayanti (lunar); Republic Day (28 May); Constitution Day (20 Sep); Dashain (Sep/Oct); Tihar/Deepawali (Oct/Nov); Chhath (Oct/Nov); Indra Jatra (Sep, Kathmandu); Losar celebrations vary among communities. Nepal’s Bikram Sambat calendar means Gregorian dates should be calculated each year.
+
+----------------------------------------------------------------------------------------
+INDONESIA
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Chinese New Year (lunar); Nyepi / Balinese Day of Silence (Balinese Saka calendar, Mar); Eid al-Fitr and Eid al-Adha (lunar); Waisak (Buddhist lunar calendar); Pancasila Day (01 Jun); Independence Day (17 Aug); Islamic New Year and Prophet’s Birthday (lunar); Christmas (25 Dec). Bali’s Odalan temple anniversaries follow the 210-day Pawukon calendar and are highly local.
+
+----------------------------------------------------------------------------------------
+MALAYSIA
+----------------------------------------------------------------------------------------
+New Year (date and public-holiday status vary by state); Chinese New Year (lunar); Thaipusam (Jan/Feb; public holiday in selected states); Hari Raya Aidilfitri and Aidiladha (lunar); Wesak Day (Buddhist lunar); Labour Day (01 May); Wesak; National Day (31 Aug); Malaysia Day (16 Sep); Deepavali (Oct/Nov, public-holiday exceptions may apply); Christmas (25 Dec). State rulers’ birthdays and state holidays differ across Malaysia.
+
+----------------------------------------------------------------------------------------
+SINGAPORE
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Chinese New Year (lunar); Hari Raya Puasa and Hari Raya Haji (lunar); Good Friday (movable); Labour Day (01 May); Vesak Day (lunar); National Day (09 Aug); Deepavali (lunar); Christmas (25 Dec). Official dates are published by the Ministry of Manpower.
+
+----------------------------------------------------------------------------------------
+PHILIPPINES
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Lunar New Year (special non-working day may be declared); EDSA People Power Anniversary (25 Feb, observance status varies); Araw ng Kagitingan (09 Apr); Maundy Thursday/Good Friday/Black Saturday (movable); Labor Day (01 May); Independence Day (12 Jun); National Heroes Day (last Monday in Aug); Bonifacio Day (30 Nov); Rizal Day (30 Dec); Christmas (25 Dec). Special non-working days may be declared by presidential proclamation.
+
+----------------------------------------------------------------------------------------
+THAILAND
+----------------------------------------------------------------------------------------
+New Year; Makha Bucha, Visakha Bucha and Asalha Puja (Buddhist lunar dates); Songkran Thai New Year (13–15 Apr); Labour Day (01 May); Coronation Day (04 May); Queen Suthida’s Birthday (03 Jun); King’s Birthday / National Day (28 Jul); Queen Mother’s Birthday (12 Aug); Chulalongkorn Day (23 Oct); Father’s Day (05 Dec); Constitution Day (10 Dec); National Children’s Day (second Saturday in Jan); Loy Krathong (full moon of 12th lunar month); Yi Peng in northern Thailand.
+
+----------------------------------------------------------------------------------------
+VIETNAM
+----------------------------------------------------------------------------------------
+Tết / Vietnamese Lunar New Year (Jan/Feb); Hung Kings’ Commemoration Day (10th day of third lunar month); Reunification Day (30 Apr); International Labour Day (01 May); National Day (02 Sep); Mid-Autumn Festival (15th day of eighth lunar month). Government sets annual workday substitutions and holiday length.
+
+----------------------------------------------------------------------------------------
+UNITED ARAB EMIRATES
+----------------------------------------------------------------------------------------
+Gregorian New Year (01 Jan); Eid al-Fitr (1–3 Shawwal); Arafah Day (09 Dhu al-Hijjah); Eid al-Adha (10–12 Dhu al-Hijjah); Islamic New Year (01 Muharram); Prophet Muhammad’s Birthday (12 Rabi al-Awwal); National Day / Eid Al Etihad (02–03 Dec). Islamic dates follow official calendar/moon-sighting decisions. UAE government lists public-holiday rules.
+
+----------------------------------------------------------------------------------------
+SAUDI ARABIA
+----------------------------------------------------------------------------------------
+Founding Day (22 Feb); Eid al-Fitr (Islamic lunar); Arafat Day and Eid al-Adha (Dhu al-Hijjah); Saudi National Day (23 Sep); Islamic New Year and Prophet’s Birthday observance vary by official policy. Hajj season is tied to the Islamic lunar calendar.
+
+----------------------------------------------------------------------------------------
+ISRAEL
+----------------------------------------------------------------------------------------
+Yom HaShoah (Nisan; Apr/May); Yom HaZikaron (Iyar; Apr/May); Yom HaAtzmaut / Independence Day (Iyar; Apr/May); Shavuot (Sivan; May/Jun); Rosh Hashanah (Tishrei; Sep/Oct); Yom Kippur; Sukkot; Simchat Torah; Hanukkah (Kislev/Tevet; Nov/Dec); Purim (Adar; Feb/Mar). Hebrew-calendar dates shift in Gregorian calendar; observances begin at sunset.
+
+----------------------------------------------------------------------------------------
+SOUTH AFRICA
+----------------------------------------------------------------------------------------
+Human Rights Day (21 Mar); Freedom Day (27 Apr); Workers’ Day (01 May); Youth Day (16 Jun); National Women’s Day (09 Aug); Heritage Day (24 Sep); Day of Reconciliation (16 Dec); Christmas and Day of Goodwill (25–26 Dec). Public holidays may be shifted when falling on Sunday under national law.
+
+----------------------------------------------------------------------------------------
+BRAZIL
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Carnival (Feb/Mar, dates tied to Easter); Tiradentes Day (21 Apr); Labour Day (01 May); Corpus Christi (movable; public-holiday status varies); Independence Day (07 Sep); Our Lady of Aparecida (12 Oct); All Souls’ Day (02 Nov); Republic Proclamation Day (15 Nov); Black Awareness Day (20 Nov); Christmas (25 Dec). Festa Junina season (June) is a major regional cultural cycle.
+
+----------------------------------------------------------------------------------------
+MEXICO
+----------------------------------------------------------------------------------------
+Constitution Day (first Monday in Feb); Benito Juárez’s Birthday (third Monday in Mar); Labour Day (01 May); Independence Day (15–16 Sep); Día de Muertos (01–02 Nov); Revolution Day (third Monday in Nov); Our Lady of Guadalupe (12 Dec, major religious observance); Christmas (25 Dec). Official rest days and local celebrations differ.
+
+----------------------------------------------------------------------------------------
+ARGENTINA
+----------------------------------------------------------------------------------------
+Carnival (Feb/Mar); National Day of Remembrance for Truth and Justice (24 Mar); Malvinas Veterans and Fallen Day (02 Apr); Labour Day (01 May); May Revolution Day (25 May); Flag Day (20 Jun); Independence Day (09 Jul); San Martín Day (third Monday in Aug); Day of Respect for Cultural Diversity (12 Oct); National Sovereignty Day (20 Nov); Immaculate Conception (08 Dec); Christmas (25 Dec).
+
+----------------------------------------------------------------------------------------
+FRANCE
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Easter Monday (movable); Labour Day (01 May); Victory in Europe Day (08 May); Ascension (movable); Whit Monday (movable); National Day / Bastille Day (14 Jul); Assumption (15 Aug); All Saints’ Day (01 Nov); Armistice Day (11 Nov); Christmas (25 Dec). Alsace-Moselle have additional local public holidays.
+
+----------------------------------------------------------------------------------------
+GERMANY
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Good Friday, Easter Monday, Ascension and Whit Monday (movable); Labour Day (01 May); German Unity Day (03 Oct); Reformation Day (31 Oct in selected states); All Saints’ Day (01 Nov in selected states); Christmas (25–26 Dec). Public holidays are partly federal-state dependent.
+
+----------------------------------------------------------------------------------------
+ITALY
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Epiphany (06 Jan); Easter Monday (movable); Liberation Day (25 Apr); Labour Day (01 May); Republic Day (02 Jun); Assumption / Ferragosto (15 Aug); All Saints (01 Nov); Immaculate Conception (08 Dec); Christmas (25 Dec); St Stephen’s Day (26 Dec). Patron-saint days are city-specific.
+
+----------------------------------------------------------------------------------------
+SPAIN
+----------------------------------------------------------------------------------------
+Epiphany (06 Jan); Good Friday (movable); Labour Day (01 May); National Day (12 Oct); All Saints (01 Nov); Constitution Day (06 Dec); Immaculate Conception (08 Dec); Christmas (25 Dec). Regional autonomous communities and municipalities have additional holidays; major festivals include Las Fallas (Valencia, March), Feria de Abril (Seville, Apr/May), San Fermín (Pamplona, 06–14 Jul), La Mercè (Barcelona, Sep).
+
+----------------------------------------------------------------------------------------
+GREECE
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Epiphany (06 Jan); Clean Monday (Orthodox calendar); Independence Day (25 Mar); Orthodox Good Friday/Easter; Labour Day (01 May); Assumption (15 Aug); Ohi Day (28 Oct); Christmas (25 Dec). Orthodox Easter often differs from Western Easter.
+
+----------------------------------------------------------------------------------------
+IRELAND
+----------------------------------------------------------------------------------------
+St Brigid’s Day (first Monday in Feb, or 01 Feb when applicable); St Patrick’s Day (17 Mar); Easter Monday; May, June, August and October bank holidays (first Mondays); Christmas (25 Dec); St Stephen’s Day (26 Dec). Dates and observed weekdays follow Irish public-holiday law.
+
+----------------------------------------------------------------------------------------
+RUSSIA
+----------------------------------------------------------------------------------------
+New Year holidays (01–08 Jan, annual official arrangements); Orthodox Christmas (07 Jan); Defender of the Fatherland Day (23 Feb); International Women’s Day (08 Mar); Spring and Labour Day (01 May); Victory Day (09 May); Russia Day (12 Jun); Unity Day (04 Nov). Orthodox Easter and other religious dates vary; regional republic holidays may apply.
+
+----------------------------------------------------------------------------------------
+ETHIOPIA
+----------------------------------------------------------------------------------------
+Ethiopian Christmas / Genna (07 Jan); Timkat (19 Jan, Ethiopian calendar; may be 20 Jan in leap years); Adwa Victory Day (02 Mar); Patriots’ Victory Day (05 May); Derg Downfall / National Day (28 May); Ethiopian New Year (11/12 Sep); Meskel (27 Sep); Eid and Orthodox Easter dates vary. Ethiopian calendar dates should not be converted using a simple fixed Gregorian date.
+
+----------------------------------------------------------------------------------------
+KENYA
+----------------------------------------------------------------------------------------
+Madaraka Day (01 Jun); Mashujaa Day (20 Oct); Jamhuri Day (12 Dec); Labour Day (01 May); Utamaduni Day (10 Oct, policy status can change); Eid al-Fitr and Eid al-Adha (lunar); Christmas and Boxing Day (25–26 Dec). National and county cultural festivals also occur.
+
+----------------------------------------------------------------------------------------
+NIGERIA
+----------------------------------------------------------------------------------------
+New Year (01 Jan); Good Friday/Easter Monday (movable); Workers’ Day (01 May); Democracy Day (12 Jun); Independence Day (01 Oct); Christmas and Boxing Day (25–26 Dec); Eid al-Fitr, Eid al-Adha and Islamic New Year (lunar). States may declare additional work-free days.
+
+----------------------------------------------------------------------------------------
+EGYPT
+----------------------------------------------------------------------------------------
+Coptic Christmas (07 Jan); Sinai Liberation Day (25 Apr); Labour Day (01 May); Revolution Day (23 Jul); Armed Forces Day (06 Oct); Sham El-Nessim (Monday after Coptic Easter); Eid al-Fitr, Eid al-Adha, Islamic New Year and Prophet’s Birthday (lunar). Dates can be announced annually.
+
+----------------------------------------------------------------------------------------
+MOROCCO
+----------------------------------------------------------------------------------------
+Independence Manifesto Day (11 Jan); Throne Day (30 Jul); Oued Ed-Dahab Recovery Day (14 Aug); Revolution of the King and the People (20 Aug); Youth Day (21 Aug); Green March (06 Nov); Independence Day (18 Nov); Eid holidays and Islamic observances (lunar). Amazigh New Year (Yennayer, 14 Jan) is recognized as a public holiday under current policy.
+
+========================================================================================
+SECTION D — INDIA: NATIONAL EVENTS, REGIONAL CALENDAR AND STATE / UNION TERRITORY GUIDE
+========================================================================================
+India has a very diverse calendar. The three national holidays observed across India are Republic
+Day (26 Jan), Independence Day (15 Aug) and Gandhi Jayanti (02 Oct). Other central-government,
+state-government, bank, school and local holidays differ. The Central Government’s holiday list,
+state Gazette notifications and district collector announcements should be treated as separate
+sources. Many festivals are not holidays in every state.
+
+
+----------------------------------------------------------------------------------------
+D1. INDIA — IMPORTANT FIXED-DATE NATIONAL / CIVIC OBSERVANCES
+----------------------------------------------------------------------------------------
+• Jan 09 — Pravasi Bharatiya Divas (national diaspora observance; conference schedule may vary).
+• Jan 12 — National Youth Day.
+• Jan 15 — Indian Army Day.
+• Jan 23 — Parakram Diwas (Netaji Subhas Chandra Bose Jayanti).
+• Jan 25 — National Voters’ Day; National Tourism Day.
+• Jan 26 — Republic Day.
+• Feb 28 — National Science Day.
+• Mar 04 — National Safety Day (campaign period may extend beyond the date).
+• Mar 23 — Shaheed Diwas / Martyrs’ Day (Bhagat Singh, Rajguru and Sukhdev remembrance).
+• Apr 07 — World Health Day (also observed in India).
+• Apr 14 — Dr B.R. Ambedkar Jayanti (many states observe a public holiday).
+• Apr 21 — Civil Services Day.
+• May 01 — International Workers’ Day / Labour Day (state-specific holiday status).
+• May 11 — National Technology Day.
+• Jun 21 — International Day of Yoga; widely marked in India.
+• Jul 01 — National Doctors’ Day in India.
+• Jul 26 — Kargil Vijay Diwas.
+• Aug 07 — National Handloom Day.
+• Aug 15 — Independence Day.
+• Aug 29 — National Sports Day.
+• Sep 05 — Teachers’ Day.
+• Sep 14 — Hindi Diwas.
+• Oct 02 — Gandhi Jayanti; International Day of Non-Violence.
+• Oct 31 — National Unity Day / Rashtriya Ekta Diwas.
+• Nov 07 — National Cancer Awareness Day (India).
+• Nov 11 — National Education Day.
+• Nov 14 — Children’s Day.
+• Nov 15 — Janjatiya Gaurav Divas / Tribal Pride Day.
+• Nov 26 — Constitution Day / Samvidhan Divas.
+• Dec 04 — Indian Navy Day.
+• Dec 07 — Armed Forces Flag Day.
+• Dec 16 — Vijay Diwas.
+• Dec 22 — National Mathematics Day.
+• Dec 23 — National Farmers’ Day / Kisan Diwas.
+• Dec 25 — Good Governance Day; Christmas Day.
+
+----------------------------------------------------------------------------------------
+D2. INDIA — MAJOR PAN-INDIAN / MULTI-STATE FESTIVALS (MOVABLE UNLESS NOTED)
+----------------------------------------------------------------------------------------
+• Pongal / Makar Sankranti — around 14 January; harvest celebrations across Tamil Nadu, Andhra Pradesh, Telangana, Karnataka, Maharashtra, Gujarat, Punjab and other regions under different names and customs.
+• Lohri — 13 January; especially Punjab and northern India.
+• Basant Panchami / Vasant Panchami — Magha Shukla Panchami (Jan/Feb); Saraswati worship and spring festival.
+• Thai Poosam / Thaipusam — Tamil month Thai full moon with Poosam star (Jan/Feb); especially Tamil Nadu and Tamil diaspora.
+• Maha Shivaratri — Krishna Chaturdashi of Phalguna (Feb/Mar); pan-Indian Hindu observance.
+• Holi — Phalguna Purnima (Feb/Mar); dates and customs differ regionally.
+• Ugadi / Yugadi — Chaitra new year (Mar/Apr); Andhra Pradesh, Telangana and Karnataka.
+• Gudi Padwa — Chaitra new year (Mar/Apr); Maharashtra and Goa.
+• Navreh — Kashmiri New Year (Mar/Apr).
+• Cheti Chand — Sindhi New Year (Mar/Apr).
+• Chaitra Navratri and Ram Navami — Mar/Apr; lunar dates.
+• Vaisakhi / Baisakhi — around 13/14 April; harvest festival and Sikh Khalsa foundation commemoration.
+• Puthandu — Tamil New Year around 14 April.
+• Vishu — Kerala new year/solar festival around 14/15 April.
+• Pohela Boishakh — Bengali New Year around 14/15 April.
+• Bohag/Rongali Bihu — Assam, mid-April.
+• Buddha Purnima / Vesak — Vaishakha full moon (Apr/May); Buddhist communities.
+• Rath Yatra — Ashadha Shukla Dwitiya (Jun/Jul); major at Puri, Odisha, with many local versions.
+• Guru Purnima — Ashadha full moon (Jun/Jul).
+• Raksha Bandhan — Shravan full moon (Aug).
+• Janmashtami — Bhadrapada Krishna Ashtami (Aug/Sep).
+• Onam — Malayalam month Chingam; Aug/Sep, with celebrations across Kerala.
+• Ganesh Chaturthi — Bhadrapada Shukla Chaturthi (Aug/Sep); especially Maharashtra, Goa, Karnataka, Telangana and Andhra Pradesh.
+• Nuakhai — day after Ganesh Chaturthi by regional lunar calculation; western Odisha harvest festival.
+• Pitru Paksha — Krishna Paksha of Bhadrapada (Sep/Oct).
+• Navratri / Durga Puja — Ashwin lunar fortnight (Sep/Oct); major celebrations in Gujarat, West Bengal, Assam, Karnataka and elsewhere.
+• Dussehra / Vijayadashami — end of Navratri (Sep/Oct).
+• Karva Chauth — Kartik Krishna Chaturthi (Oct/Nov), especially northern India.
+• Dhanteras, Naraka Chaturdashi, Deepavali / Diwali, Govardhan Puja, Bhai Dooj — clustered around Amavasya in Ashwin/Kartik (Oct/Nov), with regional date and ritual differences.
+• Chhath Puja — Kartik Shukla Shashthi (Oct/Nov); major in Bihar, Jharkhand, eastern Uttar Pradesh and diaspora communities.
+• Guru Nanak Gurpurab — Kartik full moon (Oct/Nov).
+• Karthigai Deepam — Tamil month Karthigai, usually Nov/Dec; major in Tamil Nadu, especially Tiruvannamalai.
+• Christmas — 25 December; Christian communities across India.
+• Losar — Tibetan/Buddhist New Year; date varies by regional calendar and community.
+• Eid al-Fitr, Eid al-Adha, Muharram/Ashura and Milad-un-Nabi — Islamic lunar dates; local official holiday date may depend on moon sighting.
+
+----------------------------------------------------------------------------------------
+D3. INDIA — STATE / UNION TERRITORY FESTIVAL GUIDE
+----------------------------------------------------------------------------------------
+The following is a practical guide to major recurring regional festivals. It is not a list of every
+state holiday. A cultural festival does not automatically mean a statewide public holiday. State
+formation/creation days are included where widely commemorated; local government status varies.
+
+
+----------------------------------------------------------------------------------------
+ANDHRA PRADESH
+----------------------------------------------------------------------------------------
+Ugadi (Mar/Apr); Sankranti harvest cycle (Jan); Tirumala Brahmotsavam (usually Sep/Oct; dates announced by TTD); Sri Rama Navami; Vinayaka Chavithi; Deccan Festival / local tourism events. State Formation Day: 01 November is observed in some state calendars; 02 June is associated with bifurcation-era observance in some contexts. Verify current official state day protocol.
+
+----------------------------------------------------------------------------------------
+ARUNACHAL PRADESH
+----------------------------------------------------------------------------------------
+Statehood Day: 20 February. Losar (Tibetan Buddhist New Year; winter/early spring); Si-Donyi (Tagin community, January); Nyokum (Nying) (February); Solung (Adi community, September); Dree (Apatani community, July); Mopin (Galo community, April). Dates depend on community calendars.
+
+----------------------------------------------------------------------------------------
+ASSAM
+----------------------------------------------------------------------------------------
+Bohag/Rongali Bihu (April); Magh/Bhogali Bihu (January); Kati/Kongali Bihu (October); Ambubachi Mela at Kamakhya (June); Jonbeel Mela (January); Majuli Raas Mahotsav (Nov); Assam Day / Asom Divas (02 December). Bihu dates follow Assamese calendar.
+
+----------------------------------------------------------------------------------------
+BIHAR
+----------------------------------------------------------------------------------------
+Bihar Diwas (22 March); Chhath Puja (Oct/Nov); Sonepur Mela (Oct/Nov); Pitrapaksha Mela at Gaya (Sep/Oct); Sama-Chakeva (Nov); Madhushravani (Jul/Aug). Dates for fairs depend on local calendars and organizers.
+
+----------------------------------------------------------------------------------------
+CHHATTISGARH
+----------------------------------------------------------------------------------------
+State Formation Day (01 November); Bastar Dussehra (long regional festival, generally Sep/Oct and extending many weeks); Hareli (Jul/Aug); Teeja (Aug/Sep); Madai festivals (seasonal, district-specific); Rajim Kumbh Kalp (Feb/Mar).
+
+----------------------------------------------------------------------------------------
+GOA
+----------------------------------------------------------------------------------------
+Statehood Day (30 May); Goa Carnival (Feb/Mar); Shigmo / Shigmotsav (Feb/Mar); Sao Joao (24 June); Bonderam (Aug, Divar Island); Feast of St Francis Xavier (03 December); Christmas and New Year celebrations. Exact parade and fair dates are published annually.
+
+----------------------------------------------------------------------------------------
+GUJARAT
+----------------------------------------------------------------------------------------
+Gujarat Sthapana Divas (01 May); Uttarayan / International Kite Festival (14 January); Navratri and Garba (Sep/Oct); Rann Utsav (winter season, Kutch); Tarnetar Fair (Aug/Sep); Modhera Dance Festival (Jan); Janmashtami / Dwarka festivities (Aug/Sep).
+
+----------------------------------------------------------------------------------------
+HARYANA
+----------------------------------------------------------------------------------------
+Haryana Day (01 November); Surajkund International Crafts Mela (Jan/Feb); Teej (Jul/Aug); Gita Mahotsav (Nov/Dec, Kurukshetra); Baisakhi and Lohri; Pinjore Heritage Festival (dates vary).
+
+----------------------------------------------------------------------------------------
+HIMACHAL PRADESH
+----------------------------------------------------------------------------------------
+Statehood Day (25 January); Kullu Dussehra (Oct); Minjar Fair (Jul/Aug, Chamba); Mandi Shivratri (Feb/Mar); Lavi Fair (Nov, Rampur); Losar and local village fairs. Dates follow local calendars.
+
+----------------------------------------------------------------------------------------
+JHARKHAND
+----------------------------------------------------------------------------------------
+State Formation Day / Birsa Munda Jayanti (15 November); Sarhul (Mar/Apr); Karma (Aug/Sep); Sohrai (Oct/Nov); Tusu Parab (Jan); Mage Parab (Jan/Feb); Shravani Mela at Deoghar (Jul/Aug).
+
+----------------------------------------------------------------------------------------
+KARNATAKA
+----------------------------------------------------------------------------------------
+Karnataka Rajyotsava (01 November); Mysuru Dasara (Sep/Oct); Bengaluru Karaga (Mar/Apr); Hampi Utsav (usually Nov); Kambala season (Nov–Mar, coastal districts); Ugadi (Mar/Apr); Varamahalakshmi (Jul/Aug); Makara Sankranti (Jan).
+
+----------------------------------------------------------------------------------------
+KERALA
+----------------------------------------------------------------------------------------
+Kerala Piravi (01 November); Onam / Thiruvonam (Aug/Sep); Vishu (around 14 April); Thrissur Pooram (Apr/May); Nehru Trophy Boat Race (Aug, date announced annually); Aranmula Uthrittathi Vallamkali (Aug/Sep); Attukal Pongala (Feb/Mar); Theyyam season (roughly Oct–May, north Kerala).
+
+----------------------------------------------------------------------------------------
+MADHYA PRADESH
+----------------------------------------------------------------------------------------
+Madhya Pradesh Foundation Day (01 November); Khajuraho Dance Festival (Feb); Tansen Samaroh (Dec, Gwalior); Bhagoria Haat/Festival (Feb/Mar, tribal areas); Lokrang Festival (Jan, Bhopal); Ujjain Simhastha Kumbh (once in 12 years, exact cycle/venue calendar must be verified).
+
+----------------------------------------------------------------------------------------
+MAHARASHTRA
+----------------------------------------------------------------------------------------
+Maharashtra Day (01 May); Gudi Padwa (Mar/Apr); Ganeshotsav (Aug/Sep); Pandharpur Ashadhi Wari (Jun/Jul); Makar Sankranti (Jan); Ellora-Ajanta Festival (dates vary); Kala Ghoda Arts Festival (Feb, Mumbai); Pune Festival (Ganesh festival period).
+
+----------------------------------------------------------------------------------------
+MANIPUR
+----------------------------------------------------------------------------------------
+Statehood Day (21 January); Yaoshang (Feb/Mar); Lai Haraoba (May/Jun, local calendar); Ningol Chakouba (Oct/Nov); Cheiraoba (Manipuri New Year, Mar/Apr); Kut (Nov, tribal harvest festival); Sangai Festival (Nov, dates announced annually).
+
+----------------------------------------------------------------------------------------
+MEGHALAYA
+----------------------------------------------------------------------------------------
+Statehood Day (21 January); Wangala (Nov, Garo harvest festival); Shad Suk Mynsiem (Apr, Khasi); Behdienkhlam (Jul, Jaintia); Nongkrem Dance Festival (Oct/Nov); Cherry Blossom Festival (Nov, dates vary).
+
+----------------------------------------------------------------------------------------
+MIZORAM
+----------------------------------------------------------------------------------------
+Statehood Day (20 February); Chapchar Kut (Mar); Mim Kut (Aug); Pawl Kut (Dec); Thalfavang Kut (Nov); Christmas and New Year; dates follow Mizo cultural calendar.
+
+----------------------------------------------------------------------------------------
+NAGALAND
+----------------------------------------------------------------------------------------
+Statehood Day (01 December); Hornbill Festival (01–10 December); Moatsu (May, Ao); Sekrenyi (Feb, Angami); Aoling (Apr, Konyak); Tokhu Emong (Nov, Lotha); Tuluni (Jul, Sümi); tribal feasts are community-specific.
+
+----------------------------------------------------------------------------------------
+ODISHA
+----------------------------------------------------------------------------------------
+Utkal Divas (01 April); Rath Yatra (Jun/Jul, Puri); Raja Parba (Jun); Durga Puja (Sep/Oct); Bali Jatra (Nov, Cuttack); Dhanu Jatra (Dec/Jan, Bargarh); Konark Dance Festival (Dec); Nuakhai (Aug/Sep, western Odisha).
+
+----------------------------------------------------------------------------------------
+PUNJAB
+----------------------------------------------------------------------------------------
+Lohri (13 January); Maghi (14 January); Baisakhi (13/14 April); Hola Mohalla (Mar, Anandpur Sahib); Gurpurabs (Sikh lunar calendar); Teeyan/Teej (Jul/Aug); Punjab Day (01 November, cultural/administrative observance); Kila Raipur Rural Olympics (Jan/Feb).
+
+----------------------------------------------------------------------------------------
+RAJASTHAN
+----------------------------------------------------------------------------------------
+Rajasthan Day (30 March); Gangaur (Mar/Apr); Teej (Jul/Aug); Pushkar Fair (Oct/Nov); Desert Festival, Jaisalmer (Jan/Feb); Marwar Festival (Oct); Mewar Festival (Mar/Apr); Urs at Ajmer Sharif (Islamic lunar calendar).
+
+----------------------------------------------------------------------------------------
+SIKKIM
+----------------------------------------------------------------------------------------
+Statehood Day (16 May); Losar (Jan/Feb); Saga Dawa (May/Jun); Pang Lhabsol (Aug/Sep); Bumchu (Jan/Feb); Dasain/Tihar (Sep–Nov); Red Panda Winter Festival and tourism events (organizer dates vary).
+
+----------------------------------------------------------------------------------------
+TAMIL NADU
+----------------------------------------------------------------------------------------
+Pongal cycle (14–17 January, dates and names by year); Tamil Nadu Day (18 July, marking the state name change); Tamil New Year / Puthandu (14 April); Thaipusam (Jan/Feb); Panguni Uthiram (Mar/Apr); Chithirai Festival (Apr/May, Madurai); Aadi month observances (mid-July–mid-Aug); Navaratri / Golu (Sep/Oct); Ayudha Pooja and Vijayadashami (Sep/Oct); Deepavali (Oct/Nov); Karthigai Deepam (Nov/Dec, especially Tiruvannamalai); Margazhi Music and Dance Season (Dec–Jan, Chennai); Arubathimoovar (Mar/Apr, Chennai).
+
+----------------------------------------------------------------------------------------
+TELANGANA
+----------------------------------------------------------------------------------------
+Telangana Formation Day (02 June); Bonalu (Jul/Aug); Bathukamma (Sep/Oct); Sammakka-Saralamma Jatara (biennial, Jan/Feb, Medaram); Ugadi (Mar/Apr); Dasara and Bathukamma season; Ramzan/Eid celebrations. Jatara exact dates are notified by authorities.
+
+----------------------------------------------------------------------------------------
+TRIPURA
+----------------------------------------------------------------------------------------
+Statehood Day (21 January); Garia Puja (Apr); Kharchi Puja (Jul); Ker Puja (Jul/Aug); Durga Puja (Sep/Oct); Orange and Tourism Festival (seasonal, Jampui Hills); tribal community festivals vary.
+
+----------------------------------------------------------------------------------------
+UTTAR PRADESH
+----------------------------------------------------------------------------------------
+Uttar Pradesh Day (24 January); Kumbh / Maha Kumbh (Allahabad/Prayagraj, on an approximately 12-year cycle; verify exact cycle); Magh Mela (Jan/Feb, Prayagraj); Dev Deepawali (Kartik Purnima, Varanasi); Ram Navami and Ayodhya Deepotsav (Mar/Apr or Oct/Nov); Taj Mahotsav (Feb, Agra); Braj Holi (Feb/Mar).
+
+----------------------------------------------------------------------------------------
+UTTARAKHAND
+----------------------------------------------------------------------------------------
+Uttarakhand Foundation Day (09 November); Harela (Jul); Phool Dei (Mar); Nanda Devi Raj Jat (approximately every 12 years; exact year and route announced officially); Kumbh Mela at Haridwar (on a 12-year cycle; Ardh Kumbh about every six years); Char Dham Yatra season (spring–autumn, dates set annually).
+
+----------------------------------------------------------------------------------------
+WEST BENGAL
+----------------------------------------------------------------------------------------
+Poila Boishakh (mid-April); Durga Puja (Sep/Oct); Kali Puja and Diwali (Oct/Nov); Saraswati Puja (Jan/Feb); Rath Yatra (Jun/Jul); Gangasagar Mela (Jan); Poush Mela (Dec, Santiniketan); Kolkata International Film Festival (Nov, organizer dates vary).
+
+----------------------------------------------------------------------------------------
+ANDAMAN AND NICOBAR ISLANDS (UT)
+----------------------------------------------------------------------------------------
+Island Tourism Festival (often Dec/Jan; dates announced by tourism department); Subhash Mela (Jan, Havelock/Swaraj Dweep); Beach and local island festivals vary by island/community; Netaji Subhas Chandra Bose anniversary (23 Jan).
+
+----------------------------------------------------------------------------------------
+CHANDIGARH (UT)
+----------------------------------------------------------------------------------------
+Rose Festival (Feb); Chandigarh Carnival (Nov); Chandigarh Foundation Day / UT formation anniversary (01 November); Teej, Baisakhi and regional Punjab/Haryana festivals are widely observed.
+
+----------------------------------------------------------------------------------------
+DADRA AND NAGAR HAVELI AND DAMAN AND DIU (UT)
+----------------------------------------------------------------------------------------
+Tarpa Festival (seasonal, especially Dadra and Nagar Haveli); Nariyal Poornima (Aug, coastal communities); Feast of St Jerome (Daman, Sep); local tribal and coastal harvest festivals; liberation/merger anniversaries are administrative observances and should be checked against UT calendars.
+
+----------------------------------------------------------------------------------------
+DELHI (NCT)
+----------------------------------------------------------------------------------------
+Republic Day Parade (26 Jan); Phool Walon Ki Sair (Sep/Oct); Qutub Festival (Nov/Dec, dates vary); Delhi International Arts Festival (Nov/Dec); Diwali, Eid, Holi, Gurpurab and Christmas celebrations across communities; government holidays follow Delhi administration notifications.
+
+----------------------------------------------------------------------------------------
+JAMMU AND KASHMIR (UT)
+----------------------------------------------------------------------------------------
+Tulip Festival (Mar/Apr, Srinagar); Amarnath Yatra (Jun/Aug, dates announced annually); Eid festivals (lunar); Navreh (Kashmiri New Year, Mar/Apr); Lohri (Jan); Kheer Bhawani Mela (May/Jun); Jammu Bahu Mela and local shrine festivals.
+
+----------------------------------------------------------------------------------------
+LADAKH (UT)
+----------------------------------------------------------------------------------------
+Losar (Dec/Jan); Hemis Festival (Jun/Jul); Dosmoche (Feb); Ladakh Festival (Sep, dates vary); Sindhu Darshan (Jun); Ladakh UT Foundation Day (31 Oct). Buddhist monastery festivals are monastery-specific.
+
+----------------------------------------------------------------------------------------
+LAKSHADWEEP (UT)
+----------------------------------------------------------------------------------------
+Eid al-Fitr and Eid al-Adha (lunar); Milad-un-Nabi (lunar); island-specific mosque and community observances; local boat races and cultural programmes; consult Lakshadweep administration for notified events.
+
+----------------------------------------------------------------------------------------
+PUDUCHERRY (UT)
+----------------------------------------------------------------------------------------
+Masimagam (Feb/Mar); Villianur Temple Car Festival (Apr/May); Bastille Day celebrations (14 Jul); De Jure Transfer Day (16 Aug); Fête de Pondichéry / French heritage events; Masi Mahotsavam and church feasts; dates vary by temple and administration.
+
+========================================================================================
+SECTION E — TAMIL NADU: STATEWIDE HOLIDAY LIST AND DISTRICT / LOCAL EVENT DIRECTORY
+========================================================================================
+Tamil Nadu’s official 2026 public-holiday notification (G.O. Ms. No. 708, Public (Miscellaneous)
+Department, 11 November 2025) lists 24 notified public holidays for 2026, plus all Saturdays and
+Sundays for state government offices. The annual bank-account closing day is separately marked
+as applicable only to commercial and cooperative banks. This is a 2026 list, not a reusable date
+list for future years. Some festival dates are tentative in advance and may be revised by later
+notifications or local moon-sighting decisions.
+
+
+----------------------------------------------------------------------------------------
+E1. TAMIL NADU — 2026 NOTIFIED PUBLIC HOLIDAYS
+----------------------------------------------------------------------------------------
+• 01 Jan 2026 (Thu) — New Year’s Day.
+• 15 Jan 2026 (Thu) — Pongal.
+• 16 Jan 2026 (Fri) — Thiruvalluvar Day.
+• 17 Jan 2026 (Sat) — Uzhavar Thirunal.
+• 26 Jan 2026 (Mon) — Republic Day.
+• 01 Feb 2026 (Sun) — Thai Poosam.
+• 19 Mar 2026 (Thu) — Telugu New Year’s Day.
+• 21 Mar 2026 (Sat) — Ramzan / Idu’l Fitr (moon-sighting dependent).
+• 31 Mar 2026 (Tue) — Mahaveer Jayanthi.
+• 01 Apr 2026 (Wed) — Annual closing of accounts for commercial banks and cooperative banks only; not a general state-government public holiday under the notification.
+• 03 Apr 2026 (Fri) — Good Friday.
+• 14 Apr 2026 (Tue) — Tamil New Year’s Day / Dr B.R. Ambedkar’s Birthday.
+• 01 May 2026 (Fri) — May Day.
+• 28 May 2026 (Thu) — Bakrid / Idul Azha (lunar; verify final government date).
+• 26 Jun 2026 (Fri) — Muharram / Yaom-E-Shahadath (lunar; verify final government date).
+• 15 Aug 2026 (Sat) — Independence Day.
+• 26 Aug 2026 (Wed) — Milad-un-Nabi / Prophet’s Birthday (lunar; verify final government date).
+• 04 Sep 2026 (Fri) — Krishna Jayanthi.
+• 14 Sep 2026 (Mon) — Vinayakar Chathurthi.
+• 02 Oct 2026 (Fri) — Gandhi Jayanti.
+• 19 Oct 2026 (Mon) — Ayutha Pooja.
+• 20 Oct 2026 (Tue) — Vijaya Dasami.
+• 08 Nov 2026 (Sun) — Deepavali.
+• 25 Dec 2026 (Fri) — Christmas.
+NOTE: The above reproduces the 2026 annexure as published in the Tamil Nadu government order. It must not be treated as the 2027 or 2028 holiday list. The order also directs closure of state government offices on all Saturdays and Sundays in 2026.
+
+----------------------------------------------------------------------------------------
+E2. TAMIL NADU — MAJOR STATEWIDE CULTURAL CALENDAR
+----------------------------------------------------------------------------------------
+• JANUARY — Bhogi (usually 13/14 Jan); Thai Pongal (14/15 Jan); Mattu Pongal (15/16 Jan); Kaanum Pongal (16/17 Jan); Jallikattu season (notably Alanganallur, Avaniyapuram and Palamedu in Madurai district; individual event days vary); Thiruvaiyaru Thyagaraja Aradhana (Jan, Thanjavur district); Thai Poosam (Jan/Feb).
+• FEBRUARY — Thaipusam at Palani and major Murugan temples; Mahamaham only once in 12 years at Kumbakonam (Masi month, Feb/Mar; check cycle year); Masimagam at coastal/temple towns; Natyanjali Dance Festival at Chidambaram (around Shivaratri/Feb-Mar).
+• MARCH — Panguni Uthiram (Mar/Apr); Arubathimoovar procession in Mylapore, Chennai (Mar/Apr); Panguni temple car festivals; Tamil month Panguni festivals; summer-season temple events.
+• APRIL — Puthandu / Tamil New Year (around 14 Apr); Chithirai Festival at Madurai (Apr/May); Chidambaram and Kanchipuram temple festivals; Koovagam Koothandavar festival often in Apr/May (Kallakurichi district, Ulundurpet taluk, after the 2019 district reorganization; date follows lunar calendar).
+• MAY — Chithirai events may continue into May; Vaikasi Visakam (May/Jun); Ooty Summer Festival and flower show (Nilgiris); Kodaikanal summer festival (Dindigul); Our Lady of Snows feast at Thoothukudi is in August, not May.
+• JUNE — Aani Thirumanjanam / Nataraja observances (Jun/Jul); Courtallam falls season (Tenkasi); Aadi month approaches in mid-July; local Mariamman and Amman festivals may be held according to village temple calendars.
+• JULY — Aadi month (mid-July to mid-Aug); Aadi Perukku (18th day of Aadi, usually 02/03 August); Aadi Pooram; Aadi Amavasai; Bonalu is primarily Telangana, not a Tamil Nadu state festival; local river, Amman and village festivals vary.
+• AUGUST — Avani month festivals; Vinayaka Chaturthi (Aug/Sep); Krishna Jayanthi (Aug/Sep); Velankanni annual feast preparations begin late August and culminate 08 September; Kumbakonam and Cauvery-belt temple festivals.
+• SEPTEMBER — Milad-un-Nabi may occur; Navaratri / Golu begins in Sep/Oct; Vinayaka Chaturthi; Purattasi Saturdays (Sep/Oct); Velankanni Basilica annual feast from 29 Aug to 08 Sep (Nagapattinam district).
+• OCTOBER — Ayudha Pooja; Vijayadashami; Deepavali may fall in Oct/Nov; Kanda Sashti often Oct/Nov; Skanda Sashti is especially important at Tiruchendur (Thoothukudi district).
+• NOVEMBER — Karthigai Deepam (Nov/Dec; grand Mahadeepam at Tiruvannamalai); Deepavali may fall in Nov; Sabarimala pilgrimage season starts (Kerala destination but Tamil Nadu devotees participate); Kanduri at Nagore may be in Nov/Dec by Hijri date.
+• DECEMBER — Margazhi season (mid-Dec to mid-Jan); Chennai Music Season (Carnatic music and dance, Dec–Jan); Vaikunta Ekadasi (Dec/Jan); Arudra Darisanam (Dec/Jan); Christmas; Thiruvaiyaru music season events may be scheduled around Jan.
+
+----------------------------------------------------------------------------------------
+E3. TAMIL NADU — DISTRICT / CITY EVENT GUIDE (SIGNATURE EXAMPLES, NOT A COMPLETE REGISTER)
+----------------------------------------------------------------------------------------
+The districts are listed as the current 38-district framework. Each item gives a recognized
+signature event or a useful local-calendar lead. Local temple festivals can vary by Tamil month,
+star, lunar phase, temple custom or local committee; exact dates must be checked with the district
+administration, temple/church/mosque organizer or tourism department each year. The inclusion of
+a location does not mean the event is a government public holiday.
+
+
+----------------------------------------------------------------------------------------
+ARIYALUR
+----------------------------------------------------------------------------------------
+Gangaikonda Cholapuram Brihadisvara Temple annual festivals and heritage events; local village Amman temple festivals during Chithirai/Aadi. Exact temple schedules are locally announced.
+
+----------------------------------------------------------------------------------------
+CHENGALPATTU
+----------------------------------------------------------------------------------------
+Mamallapuram Indian Dance Festival (typically Dec–Jan, dates announced by tourism authorities); Mahabalipuram heritage and coastal festivals; local temple festivals in Tirukazhukundram and surrounding towns.
+
+----------------------------------------------------------------------------------------
+CHENNAI
+----------------------------------------------------------------------------------------
+Chennai Margazhi Music and Dance Season (Dec–Jan); Arubathimoovar Festival at Kapaleeswarar Temple, Mylapore (Mar/Apr); Chennai Sangamam / Namma Ooru Thiruvizha (organizer schedule varies); Madras Day (22 Aug, city-history observance); book fairs and film festivals at announced dates.
+
+----------------------------------------------------------------------------------------
+COIMBATORE
+----------------------------------------------------------------------------------------
+Koniamman Temple Car Festival (around 1 March according to district festival listing); Panguni Uthiram at Perur Patteswarar Temple (March); Aranganathar Temple Car Festival at Karamadai (March); Maruthamalai Thaipoosam and Thirukarthigai (Jan/Feb and Nov/Dec); Anthoniar Church festival at Pulikulam (May/June); Pongal and Jallikattu-related regional celebrations.
+
+----------------------------------------------------------------------------------------
+CUDDALORE
+----------------------------------------------------------------------------------------
+Natyanjali Dance Festival at Chidambaram (around Feb/Mar); Vadalur Thai Poosam / Thaipoosam at Sathya Gnana Sabhai (Jan/Feb); annual temple festivals at Cuddalore, Vriddhachalam and Panruti; exact dates depend on temple calendars.
+
+----------------------------------------------------------------------------------------
+DHARMAPURI
+----------------------------------------------------------------------------------------
+Hogenakkal and local eco-tourism/seasonal events; Theerthamalai temple festivals; village Mariamman and harvest festivals. No single district-wide fixed-date annual festival is assumed here.
+
+----------------------------------------------------------------------------------------
+DINDIGUL
+----------------------------------------------------------------------------------------
+Palani Dhandayuthapani Swamy Temple Thaipoosam (Jan/Feb); Panguni Uthiram (Mar/Apr); Kodaikanal Summer Festival / flower show (May); local hill and agricultural fairs.
+
+----------------------------------------------------------------------------------------
+ERODE
+----------------------------------------------------------------------------------------
+Bannari Amman Temple Kundam festival (usually Mar/Apr; exact date notified by temple); Bhavani Sangameswarar and Kodumudi temple festivals; Kongu harvest and cattle-related observances.
+
+----------------------------------------------------------------------------------------
+KALLAKURICHI
+----------------------------------------------------------------------------------------
+Kalvarayan Hills tribal and seasonal cultural fairs; Koovagam is in Kallakurichi district (Ulundurpet taluk) after the 2019 district bifurcation; local temple festivals and agricultural fairs vary by taluk.
+
+----------------------------------------------------------------------------------------
+KANCHEEPURAM
+----------------------------------------------------------------------------------------
+Kamakshi Amman Temple annual Brahmotsavam and local temple processions (dates vary); Varadaraja Perumal Temple festivals; Garuda Sevai / Vaikasi Brahmotsavam (May/Jun); Athi Varadar is a rare event held on a multi-decade cycle, not annual.
+
+----------------------------------------------------------------------------------------
+KARUR
+----------------------------------------------------------------------------------------
+Pasupatheeswarar Temple festivals; Thanthonimalai Kalyana Venkataramanaswamy Temple festivals; Mayanur and Cauvery-basin local observances; Aadi Perukku (Aug) along river communities.
+
+----------------------------------------------------------------------------------------
+KRISHNAGIRI
+----------------------------------------------------------------------------------------
+Krishnagiri Mango Festival / mango-season promotion (summer; organizer dates vary); Rayakottai and local temple festivals; Hogenakkal falls is in Dharmapuri, not Krishnagiri.
+
+----------------------------------------------------------------------------------------
+MADURAI
+----------------------------------------------------------------------------------------
+Chithirai Festival (Apr/May; Meenakshi-Sundareswarar celestial wedding and Kallazhagar procession); Festival of the Cradle (Jun/Jul); Avanimoolam Festival (Aug/Sep); Navaratri at Meenakshi Temple (Sep/Oct); Float Festival (usually Jan/Feb, exact date follows lunar calendar); Jallikattu at Avaniyapuram, Palamedu and Alanganallur during Pongal season; Madurai dance/tourism festivals by annual schedule.
+
+----------------------------------------------------------------------------------------
+MAYILADUTHURAI
+----------------------------------------------------------------------------------------
+Mayuranathaswami Temple annual Brahmotsavam and Aippasi-related festivals; Thula Utsavam at the Cauvery bathing ghats (Oct/Nov); Vaitheeswaran Koil festivals; local temple calendars determine exact dates.
+
+----------------------------------------------------------------------------------------
+NAGAPATTINAM
+----------------------------------------------------------------------------------------
+Our Lady of Health Basilica, Velankanni annual feast (29 Aug–08 Sep, with major pilgrimage on 08 Sep); Nagore Dargah Kanduri (Islamic lunar-calendar date, often Nov/Dec); Sikkal Singaravelavar temple Kanda Sashti (Oct/Nov); coastal fishing community festivals.
+
+----------------------------------------------------------------------------------------
+KANNIYAKUMARI
+----------------------------------------------------------------------------------------
+Suchindram Thanumalayan Temple car festival (Dec/Jan); Cape Comorin and coastal church feasts; St Xavier’s Church at Kottar annual feast (Nov/Dec); Navaratri procession from Padmanabhapuram toward Thiruvananthapuram (Sep/Oct; route crosses present-day districts/states); Vivekananda Rock / tourism and cultural events.
+
+----------------------------------------------------------------------------------------
+NAMAKKAL
+----------------------------------------------------------------------------------------
+Namakkal Anjaneyar Temple festivals and car procession (annual calendar); Kolli Hills Valvil Ori Festival (usually Aug); Rasipuram and Tiruchengode temple festivals; poultry/agriculture fairs as scheduled.
+
+----------------------------------------------------------------------------------------
+THE NILGIRIS
+----------------------------------------------------------------------------------------
+Ooty Summer Festival and Government Botanical Garden flower show (May); fruit and vegetable shows; Tea and Tourism Festival (dates vary); Coonoor, Kotagiri and tribal community festivals; Toda cultural events are community-led.
+
+----------------------------------------------------------------------------------------
+PERAMBALUR
+----------------------------------------------------------------------------------------
+Siruvachur Madura Kaliamman Temple annual festival (often Apr/May); Chettikulam Ekambareswarar and local temple festivals; exact festival days are determined by temple tradition.
+
+----------------------------------------------------------------------------------------
+PUDUKKOTTAI
+----------------------------------------------------------------------------------------
+Thirumayam heritage and temple festivals; Avudaiyarkoil and Kodumbalur area annual festivals; Sittannavasal heritage/cultural events; local Jallikattu and village festivals during Pongal season.
+
+----------------------------------------------------------------------------------------
+RAMANATHAPURAM
+----------------------------------------------------------------------------------------
+Rameswaram Ramanathaswamy Temple annual festivals including Aadi Thirukalyanam (Jul/Aug); Thai Amavasai pilgrimage (Jan/Feb); Ramalinga Vilasam and coastal shrine feasts; Mandapam fishing community festivals.
+
+----------------------------------------------------------------------------------------
+RANIPET
+----------------------------------------------------------------------------------------
+Sholinghur Yoga Narasimha Swamy Temple annual Brahmotsavam / car festival (dates vary); Arcot and Walajah local temple and church feasts; local agricultural and craft fairs.
+
+----------------------------------------------------------------------------------------
+SALEM
+----------------------------------------------------------------------------------------
+Yercaud Summer Festival / flower show (May); Salem Kottai Mariamman and other Aadi temple festivals (Jul/Aug); Mettur Dam tourism events; local textile and agricultural fairs.
+
+----------------------------------------------------------------------------------------
+SIVAGANGA
+----------------------------------------------------------------------------------------
+Pillayarpatti Karpaga Vinayagar Temple Vinayagar Chaturthi and annual festivals (Aug/Sep); Chettinad heritage and food festivals when scheduled; Kalaiyar Kovil and Kundrakudi temple festivals; Kandadevi car festival schedule must be checked locally.
+
+----------------------------------------------------------------------------------------
+TENKASI
+----------------------------------------------------------------------------------------
+Courtallam season and tourism events (Jun–Sep, dependent on monsoon); Kasi Viswanathar Temple festivals; Papanasam and surrounding hill/river pilgrimage observances; Aadi Amavasai and local Amman festivals.
+
+----------------------------------------------------------------------------------------
+THANJAVUR
+----------------------------------------------------------------------------------------
+Thyagaraja Aradhana at Thiruvaiyaru (Jan, Carnatic music commemoration); Brihadisvara / Big Temple annual Chithirai festival (Apr/May); Saraswathi Mahal cultural events; Thanjavur art, music and dance festivals.
+
+----------------------------------------------------------------------------------------
+THENI
+----------------------------------------------------------------------------------------
+Suruli Falls and local Aadi Amavasai pilgrimage events; Kumbakarai and Vaigai Dam seasonal tourism; Cumbum Valley harvest and grape/agriculture festivals; temple festivals follow local calendars.
+
+----------------------------------------------------------------------------------------
+THIRUVARUR
+----------------------------------------------------------------------------------------
+Thyagaraja Aradhana is held at Thiruvaiyaru in neighbouring Thanjavur district, not Tiruvarur; Tiruvarur’s own signature observances include Thyagarajaswamy Temple annual festivals, Aazhi Ther (giant temple chariot) festival and local temple processions. Exact dates follow the temple calendar.
+
+----------------------------------------------------------------------------------------
+THOOTHUKUDI
+----------------------------------------------------------------------------------------
+Our Lady of Snows Basilica annual feast at Thoothukudi (late Jul/early Aug, culminating around 05 Aug); Tiruchendur Murugan Kanda Sashti (Oct/Nov); Vaikasi Visakam (May/Jun); coastal church and fishing community feasts.
+
+----------------------------------------------------------------------------------------
+TIRUCHIRAPPALLI
+----------------------------------------------------------------------------------------
+Srirangam Ranganathaswamy Temple Vaikunta Ekadasi (Dec/Jan); Samayapuram Mariamman festivals (seasonal, including Thai Poosam/Panguni periods); Rockfort Uchi Pillayar festivals; Jambukeswarar Temple annual events; local car festivals.
+
+----------------------------------------------------------------------------------------
+TIRUNELVELI
+----------------------------------------------------------------------------------------
+Nellaiappar–Kanthimathi Temple Aani car festival (Jun/Jul); Thaipoosam and Panguni festivals; Krishnapuram temple heritage events; Tamiraparani Pushkaram only once in 12 years (cycle to be verified).
+
+----------------------------------------------------------------------------------------
+TIRUPATHUR
+----------------------------------------------------------------------------------------
+Yelagiri Summer Festival (May/Jun, district tourism schedule); local temple and hill community festivals; Vellore Golden Temple is in Vellore district, not Tirupathur.
+
+----------------------------------------------------------------------------------------
+TIRUPPUR
+----------------------------------------------------------------------------------------
+Avinashi Lingeshwarar Temple car festival (Apr/May); Tiruppur Kumaran remembrance around 11 January (local commemorations; verify district event schedule); textile industry exhibitions and Kongu cultural festivals.
+
+----------------------------------------------------------------------------------------
+TIRUVALLUR
+----------------------------------------------------------------------------------------
+Thiruthani Murugan Temple Aadi Krittigai (Jul/Aug) and annual Brahmotsavam; Tiruvottiyur Thyagaraja Swamy Temple festivals; Poondi Madha Basilica events; local temple/church festivals.
+
+----------------------------------------------------------------------------------------
+TIRUVANNAMALAI
+----------------------------------------------------------------------------------------
+Karthigai Deepam at Arunachaleswarar Temple (Nov/Dec, one of Tamil Nadu’s largest festivals); monthly Girivalam on full-moon days; Chithirai and Panguni temple festivals; Deepam Brahmotsavam generally spans about 10 days.
+
+----------------------------------------------------------------------------------------
+VELLORE
+----------------------------------------------------------------------------------------
+Sripuram Golden Temple / Sri Narayani Temple festivals; Vellore Fort and heritage events; Ratnagiri Balamurugan Temple festivals; local church and mosque anniversaries.
+
+----------------------------------------------------------------------------------------
+VILUPPURAM
+----------------------------------------------------------------------------------------
+Koovagam Koothandavar Festival (Apr/May; Kallakurichi district, Ulundurpet taluk; major annual gathering for transgender communities); Melmalayanur Angala Parameswari Amman festivals (year-round, major Amavasai gatherings); Gingee Fort heritage/tourism events.
+
+----------------------------------------------------------------------------------------
+VIRUDHUNAGAR
+----------------------------------------------------------------------------------------
+Srivilliputhur Andal Temple Aadi Pooram (Jul/Aug); Sivakasi and Virudhunagar temple festivals; Kamarajar birthday observances (15 Jul); local firecracker-industry and craft events.
+
+========================================================================================
+SECTION F — OTHER WORLD REGIONAL / PROVINCIAL / CITY-LEVEL EVENT EXAMPLES
+========================================================================================
+These examples show how lower-level event data should be recorded in other parts of the world.
+They are deliberately examples, not a false claim that every local authority is listed.
+
+
+----------------------------------------------------------------------------------------
+UNITED STATES — STATE AND LOCAL EXAMPLES
+----------------------------------------------------------------------------------------
+• Texas Independence Day — 02 March; Texas-specific historical commemoration, not a federal holiday.
+• Maine Statehood Day — 15 March; state statute designates it as an educational/civic observance.
+• Kentucky and Tennessee Statehood Day — 01 June; civic commemoration, not a general public holiday.
+• Hawaii Statehood Day — third Friday in August; state observance.
+• Alaska Day — 18 October; Alaska-specific commemoration.
+• Patriot’s Day — third Monday in April in Massachusetts and Maine; local legal-holiday status differs.
+• Juneteenth — 19 June; federal holiday and additionally recognized by states/local governments.
+• Mardi Gras — date follows the day before Ash Wednesday; major in New Orleans and regional Gulf Coast communities.
+• New York City: Times Square New Year’s Eve; NYC Pride (June); Thanksgiving Parade (fourth Thursday in Nov); borough fairs and neighborhood street festivals vary annually.
+• New Orleans: Mardi Gras season; Jazz & Heritage Festival (spring; exact dates announced yearly); French Quarter Festival (spring).
+• Boston: Boston Marathon (Patriots’ Day Monday in April); Harborfest (early July).
+• Chicago: St Patrick’s Day Parade (March); Taste of Chicago (date varies); Chicago Blues Festival (June).
+• Wisconsin: EAA AirVenture in Oshkosh (July; organizer dates).
+• Nevada: Burning Man (late Aug/early Sep; private event, not public holiday).
+
+----------------------------------------------------------------------------------------
+CANADA — PROVINCE / TERRITORY AND CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• Quebec National Day / Saint-Jean-Baptiste Day — 24 June; provincial holiday in Quebec.
+• Newfoundland and Labrador — St Patrick’s Day (17 Mar) and St George’s Day (23 Apr) have province-specific observance rules.
+• Nunavut Day — 09 July; territory-specific civic observance.
+• Yukon Discovery Day — third Monday in August; territory public holiday.
+• National Indigenous Peoples Day — 21 June; national observance and local celebrations across provinces/territories.
+• Calgary Stampede — July; city/region event with local civic effects.
+• Quebec Winter Carnival — Jan/Feb; Quebec City.
+• Montreal International Jazz Festival — June/July; organizer schedule.
+• Ottawa Tulip Festival — May; city/region event.
+
+----------------------------------------------------------------------------------------
+AUSTRALIA — STATE / TERRITORY AND CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• ACT — Canberra Day, second Monday in March; Floriade in spring (Sep/Oct).
+• NSW — King’s Birthday holiday usually in June; local show holidays vary by council; Sydney Mardi Gras generally Feb/Mar.
+• Victoria — Melbourne Cup Day, first Tuesday in November, is a public holiday in many parts of Victoria; Moomba Festival in Melbourne around Labour Day weekend.
+• Queensland — Labour Day in May in many years; Ekka / Royal Queensland Show in August (Brisbane public holiday, regional show holidays vary).
+• South Australia — Adelaide Cup Day in March (date/holiday arrangements can change); Royal Adelaide Show in late summer/early autumn.
+• Western Australia — WA Day, first Monday in June; Kings Park Festival in spring.
+• Tasmania — Eight Hours Day in March; Royal Hobart Show in October; local agricultural show holidays.
+• Northern Territory — May Day first Monday in May; Picnic Day first Monday in August; Darwin Festival in August.
+• Across Australia — Anzac Day (25 Apr) is national; state laws determine trading and observed-day rules.
+
+----------------------------------------------------------------------------------------
+JAPAN — PREFECTURE / CITY FESTIVAL EXAMPLES
+----------------------------------------------------------------------------------------
+• Hokkaido — Sapporo Snow Festival (Feb).
+• Aomori — Nebuta Festival (early Aug); Hirosaki Cherry Blossom Festival (Apr/May).
+• Ibaraki — Hitachi Seaside Park nemophila flower season (Apr/May).
+• Tokyo — Sanja Matsuri (May); Sumida River Fireworks (July); Kanda Matsuri on its major cycle (May, every other year in common schedule).
+• Toyama / Gifu — Owara Kaze no Bon (Sep); Takayama Spring and Autumn Festivals (Apr/Oct).
+• Kyoto — Gion Matsuri (July); Jidai Matsuri (22 Oct); Aoi Matsuri (15 May).
+• Tokushima — Awa Odori (Aug).
+• Fukuoka — Hakata Dontaku (May); Hakata Gion Yamakasa (July).
+• Nagasaki — Nagasaki Kunchi (Oct); Nagasaki Lantern Festival (Jan/Feb).
+
+----------------------------------------------------------------------------------------
+EUROPE — REGIONAL / CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• Scotland — Burns Night (25 Jan); Edinburgh Festival Fringe (Aug); Hogmanay (31 Dec).
+• Wales — St David’s Day (01 Mar); Eisteddfodau dates and venue rotate.
+• Northern Ireland — Belfast Festival; Twelfth of July parades (12 Jul) under local arrangements.
+• Spain — Las Fallas, Valencia (15–19 Mar); San Fermín, Pamplona (06–14 Jul); La Tomatina, Buñol (Aug; ticketed and capacity-controlled); Feria de Abril, Seville (Apr/May).
+• Germany — Oktoberfest, Munich (Sep/Oct); Cologne Carnival (Feb/Mar); Christmas markets (Nov/Dec).
+• Italy — Venice Carnival (Feb/Mar); Siena Palio (02 Jul and 16 Aug); Festa della Repubblica (02 Jun).
+• France — Cannes Film Festival (May); Fête de la Musique (21 Jun); Lyon Festival of Lights (Dec).
+• Netherlands — King’s Day (27 Apr); Amsterdam Pride (Jul/Aug); Sinterklaas arrival events (Nov).
+• Portugal — Festa de São João, Porto (23–24 Jun); Santo António, Lisbon (12–13 Jun).
+• Greece — Patras Carnival (Jan–Mar, tied to Orthodox Lent); local name-day and saint feasts vary by island and municipality.
+
+----------------------------------------------------------------------------------------
+AFRICA — REGIONAL / CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• Ethiopia — Timkat in Gondar and other cities (Jan); Meskel (Sep); Ethiopian New Year (Sep).
+• Ghana — Homowo (Ga communities, often Aug/Sep); Aboakyer (Winneba, May); Chale Wote Street Art Festival (Accra, dates vary).
+• Nigeria — Eyo Festival (Lagos, irregular/organizer-led); Osun-Osogbo Sacred Grove festival (Aug); Durbar festivals in northern cities during Eid periods.
+• Morocco — Fes Festival of World Sacred Music (dates vary); Marrakech Popular Arts Festival (seasonal); Imilchil marriage festival (Sep, local calendar).
+• South Africa — Cape Town Minstrel Carnival / Kaapse Klopse (Jan); National Arts Festival, Makhanda (Jun/Jul); Knysna Oyster Festival (Jun/Jul).
+• Kenya — Lamu Cultural Festival (Nov); Mombasa Carnival (Nov/Dec); Maralal Camel Derby (seasonal).
+
+----------------------------------------------------------------------------------------
+LATIN AMERICA — REGIONAL / CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• Brazil — Rio Carnival (Feb/Mar); Festa Junina cycle (June); Círio de Nazaré, Belém (Oct); Parintins Folklore Festival (Jun).
+• Mexico — Día de Muertos (01–02 Nov); Guelaguetza, Oaxaca (July); Cervantino Festival, Guanajuato (Oct); Independence celebrations (15–16 Sep).
+• Peru — Inti Raymi, Cusco (24 Jun); Virgen de la Candelaria, Puno (Feb); Señor de los Milagros, Lima (Oct).
+• Colombia — Barranquilla Carnival (Feb/Mar); Feria de las Flores, Medellín (Aug); Cali Fair (Dec).
+• Argentina — Buenos Aires Tango Festival (Aug); National Grape Harvest Festival, Mendoza (Feb/Mar); Cosquín Folk Festival (Jan).
+• Bolivia — Oruro Carnival (Feb/Mar); Alasitas (24 Jan, La Paz); Gran Poder Festival (May/Jun).
+
+----------------------------------------------------------------------------------------
+EAST AND SOUTHEAST ASIA — REGIONAL / CITY EXAMPLES
+----------------------------------------------------------------------------------------
+• Taiwan — Lantern Festival (15th day of lunar new year); Dragon Boat Festival (5th day of 5th lunar month); Mazu pilgrimage events (spring).
+• South Korea — Boryeong Mud Festival (Jul/Aug); Jinju Lantern Festival (Oct); Busan International Film Festival (Oct).
+• Thailand — Songkran (13–15 Apr); Yi Peng and Loy Krathong (Nov, lunar); Phuket Vegetarian Festival (Sep/Oct).
+• Indonesia — Bali Nyepi (Mar, Saka calendar); Bali Galungan and Kuningan (210-day Pawukon cycle); Yogyakarta Sekaten (Islamic lunar calendar); Toraja funeral ceremonies are family/community-specific and not fixed public festivals.
+• Philippines — Sinulog (Jan, Cebu); Ati-Atihan (Jan, Kalibo); Dinagyang (Jan, Iloilo); Pahiyas (15 May, Lucban); MassKara (Oct, Bacolod).
+• Vietnam — Hoi An Lantern Festival (monthly full moon); Hue Festival (biennial/organizer dates); Hung Kings’ Festival (10th day of 3rd lunar month).
+• China — Harbin Ice and Snow Festival (Jan/Feb); Qingming; Dragon Boat; Mid-Autumn; local temple fairs and minority festivals vary by province.
+
+========================================================================================
+SECTION G — MOVABLE EVENTS: DATE RULES AND CALENDAR SYSTEMS
+========================================================================================
+Do not hard-code these as the same Gregorian date every year. Store the calendar system,
+recurrence rule, local authority and yearly computed date separately.
+
+• WESTERN EASTER — Easter Sunday is the first Sunday after the ecclesiastical full moon that falls on or after 21 March; date range is 22 March–25 April. Good Friday is two days before; Easter Monday is one day after.
+• ORTHODOX EASTER — Computed using Orthodox ecclesiastical rules and Julian-calendar reference; often differs from Western Easter.
+• ASH WEDNESDAY — 46 days before Easter Sunday; begins Lent in many Western Christian traditions.
+• PENTECOST / WHIT SUNDAY — 49 days after Easter Sunday.
+• CORPUS CHRISTI — Commonly the Thursday after Trinity Sunday (60 days after Easter) in Catholic calendars; local transfer to Sunday may occur.
+• RAMADAN — Ninth month of Hijri calendar; begins and ends according to official calendar calculation or moon sighting. Each Gregorian year shifts approximately 10–11 days earlier.
+• EID AL-FITR — 1 Shawwal, after Ramadan; actual public holiday span differs by country.
+• EID AL-ADHA — 10 Dhu al-Hijjah; Arafah Day is 9 Dhu al-Hijjah; follows Hajj calendar.
+• ISLAMIC NEW YEAR — 1 Muharram; Gregorian date changes annually.
+• ASHURA — 10 Muharram; observance customs differ among Muslim communities.
+• MAWLID / MILAD-UN-NABI — commonly 12 Rabi al-Awwal in many communities, but date and observance differ.
+• CHINESE / LUNAR NEW YEAR — Usually falls between 21 January and 20 February; first day of first lunar month.
+• LANTERN FESTIVAL — 15th day of first lunar month; closes the traditional Lunar New Year celebration in many Chinese communities.
+• QINGMING — Solar-term date around 4 or 5 April; tomb-sweeping/ancestor remembrance in Chinese communities.
+• DRAGON BOAT FESTIVAL — 5th day of 5th lunar month.
+• MID-AUTUMN FESTIVAL — 15th day of 8th lunar month.
+• HINDU LUNISOLAR FESTIVALS — Holi, Diwali, Navratri, Dussehra, Janmashtami, Ganesh Chaturthi, Raksha Bandhan, Ram Navami and many temple festivals follow tithi/nakshatra rules and can differ by region.
+• DIWALI — Usually Oct/Nov; Amavasya of Kartik month in many North Indian calendars; dates vary by regional calendar and local panchang.
+• HOLI — Phalguna Purnima; Feb/Mar.
+• NAVRATRI — Usually Sep/Oct for Sharad Navratri; Chaitra Navratri occurs Mar/Apr; regional traditions differ.
+• PONGAL / MAKAR SANKRANTI — Solar transition around 14 January; dates can shift by year and time zone. Tamil Nadu state holiday dates are notified annually.
+• TAMIL NEW YEAR — Usually 14 April when the Sun enters sidereal Aries (Chithirai 1); check Tamil panchang for the year.
+• ONAM — Thiruvonam nakshatra in Malayalam month Chingam (Aug/Sep); the date is computed annually.
+• BUDDHA PURNIMA / VESAK — Full moon in the relevant Buddhist lunar calendar; date can differ among traditions and countries.
+• SIKH GURPURABS — Many are based on Nanakshahi or lunar/panchang rules; consult SGPC and local gurdwara announcements.
+• BAHA’I HOLY DAYS — Follow the Badí‘ calendar; date conversion and sunset boundaries should be calculated using official Baha’i calendar guidance.
+• JEWISH HOLIDAYS — Follow Hebrew calendar; many begin at sunset; dates include Rosh Hashanah, Yom Kippur, Sukkot, Passover, Shavuot, Purim and Hanukkah.
+• ETHIOPIAN ORTHODOX HOLIDAYS — Follow Ethiopian calendar; Genna, Timkat, Meskel and Fasika (Easter) should be calculated from Ethiopian calendar rules.
+• NEPALI EVENTS — Follow Bikram Sambat and regional lunar calendars; Gregorian dates vary and may need official Nepal calendar conversion.
+• TIBETAN / HIMALAYAN LOSAR — Different communities may observe Losar on different dates; do not assume one global date.
+• PUSHKAR / KUMBH / MAHAKUMBH — Based on astrological and pilgrimage cycles; event venue and exact year must be verified with official authorities.
+• KUMBHA MELA — Major Kumbh is associated with a roughly 12-year cycle at each sacred location; exact bathing dates and cycle depend on specific astrological calculations.
+• LOCAL TEMPLE BRAHMOTSAVAMS — Generally annual but dates are deity/temple-specific and depend on lunar month, nakshatra and temple tradition.
+• LOCAL CHURCH FEASTS — Often tied to patron-saint days, liturgical calendars, novenas and diocesan decisions; dates may be annual or shifted to a weekend.
+• LOCAL MOSQUE / DARGAH URS — Often follows Hijri calendar anniversaries of the saint; exact public event days are announced locally.
+• AGRICULTURAL FAIRS — Follow crop cycles, monsoon, harvest and regional customs; use a date window, not a hard-coded annual date.
+
+========================================================================================
+SECTION H — SOURCE REGISTER AND VERIFICATION POLICY
+========================================================================================
+The sources below were used to establish the core layers. For a production calendar, the source
+register should be expanded with one authoritative source per event or at least per official
+calendar. Some government pages are updated annually; always preserve the version and date.
+
+United Nations — List of International Days and Weeks
+  https://www.un.org/observances/list-days-weeks
+  Use: Primary reference for UN-designated international days and weeks.
+
+UNESCO — International Days
+  https://www.unesco.org/en/days
+  Use: UNESCO observances and cultural/education/science days.
+
+Australian Department of Foreign Affairs and Trade — National Days
+  https://protocol.dfat.gov.au/Public/NationalDays
+  Use: Diplomatic national-day directory used for many country national-day dates.
+
+Finland Ministry for Foreign Affairs — National Days
+  https://um.fi/national-days
+  Use: Additional national-day cross-check.
+
+Nepal Ministry of Foreign Affairs — National Days
+  https://www.mofa.gov.np/pages/national-days-23/
+  Use: Additional national-day directory.
+
+Government of Tamil Nadu — G.O. Ms. No. 708, Public (Misc.) Department, 11 Nov 2025, 2026 public holidays (PDF copy)
+  https://simpliance.in/download/file/dXBsb2Fkcy9nb3Z0bm90aWZpY2F0aW9uL0xpc3Qgb2YgSG9saWRheXMgRlkgMjAyNiBpbiBUYW1pbCBOYWR1LnBkZg==
+  Use: Source for the 2026 Tamil Nadu public-holiday annexure; check later Gazette notifications for corrections.
+
+Madurai District Administration — Festivals and Events
+  https://madurai.nic.in/festivals-and-events/
+  Use: Official district description of Chithirai, Cradle, Avanimoolam, Navaratri and dance festivals.
+
+Coimbatore District Administration — Events and Festivals
+  https://coimbatore.nic.in/events-festivals/
+  Use: Official district listing of Pongal, Maruthamalai, Koniamman, Perur, Karamadai and church festivals.
+
+Tamil Nadu Government Portal — About Tamil Nadu / Festivals
+  https://www.tn.gov.in/about_tn.php
+  Use: State portal describing Pongal, Jallikattu, Chithirai, Karthigai Deepam and Chennai music season.
+
+Incredible India — Tamil Nadu
+  https://www.incredibleindia.gov.in/en/tamil-nadu
+  Use: Tourism reference for Pongal, Puthandu, Natyanjali, Thaipusam, Thiruvaiyaru and Karthigai Deepam.
+
+Incredible India — Madurai
+  https://www.incredibleindia.gov.in/en/tamil-nadu/madurai
+  Use: Tourism description of Madurai seasonal festivals.
+
+Tiruvannamalai District Administration — Karthigai Festival
+  https://tiruvannamalai.nic.in/karthigai-festival/
+  Use: District source for Karthigai Deepam and Annamalai hill observance.
+
+Japan National Tourism Organization — Festivals and Events
+  https://www.japan.travel/en/see-and-do/festivals-and-events/
+  Use: Regional Japanese festival examples.
+
+UAE Government — Public Holidays
+  https://u.ae/information-and-services/public-holidays-and-religious-affairs/public-holidays
+  Use: Official UAE national and Islamic holiday rules.
+
+Princeton University — 2026–2027 Religious Holidays
+  https://religion.princeton.edu/2026-2027-religious-holidays
+  Use: Academic interfaith calendar cross-check; local religious authorities remain primary for observance dates.
+
+Government of Tamil Nadu — District List
+  https://www.tn.gov.in/district_list.php
+  Use: Official current list of Tamil Nadu districts; confirms the 38-district structure including Tiruvarur.
+
+Lok Bhavan, Tamil Nadu — Districts of Tamil Nadu
+  https://lokbhavan.tn.gov.in/districts-of-tamil-nadu/
+  Use: Official state listing and directory of district websites; confirms the 38 district names.
+
+Government of Tamil Nadu — Department of Information and Public Relations, 2025–26 demand document
+  https://dipr.tn.gov.in/ords/r/dipr/103/files/static/v404/28--PN-DIPR-2025-26-ENG-WEB.pdf
+  Use: Confirms that Tamil Nadu Day is celebrated on 18 July.
+
+Sultanate of Oman — Official Holidays
+  https://www.omaninfo.om/en/pages/178/show/939
+  Use: Official holiday page lists the current National Day holiday on 20 and 21 November.
+
+Oman Royal Decree 15/2025
+  https://decree.om/2025/rd20250015/
+  Use: Legal amendment confirming 20–21 November as Oman National Day.
+
+Maine Legislature — Statehood Day statute
+  https://web.legis.maine.gov/statutes/1/title1sec116.html
+  Use: Statehood Day example for a state-level civic observance.
+
+
+----------------------------------------------------------------------------------------
+SOURCE AND DATA QUALITY RULES
+----------------------------------------------------------------------------------------
+• Prefer official national government, state/provincial government, district administration, municipal, tourism board, parliament, gazette, religious authority or event-organizer pages.
+• Use UN/UNESCO/WHO/FAO/ILO/ITU/WIPO/UN Tourism sources for formally recognized international observances.
+• Use foreign ministry / diplomatic protocol lists for national days; cross-check with the country’s own government.
+• Use a national statistical or administrative registry for the current list of states, provinces, districts, counties and municipalities.
+• Never infer a public holiday merely because a festival is popular. Record “cultural observance” separately from “government public holiday”.
+• For lunar dates, record the calendar system and date authority. Do not infer moon-sighting results from an earlier year.
+• For local events, store the organizer and venue; a city’s tourism calendar may not include every temple, church, mosque, tribal or neighbourhood event.
+• Keep historical events as anniversaries only where a recognized commemoration exists; do not convert every historical occurrence into an official annual event.
+• Keep one canonical event and attach aliases/transliterations, so Pongal / Thai Pongal / Sankranti records can be related without incorrectly merging distinct regional traditions.
+• Use event start/end dates for multi-day festivals (e.g. a fair or festival season); do not record only the climax date if the event runs for multiple days.
+• Add verified_at and source_published_at fields. Re-check at least annually and again when an official government notification is revised.
+• For district-level completeness, inspect each district’s official website sections titled “Events”, “Festivals”, “Tourism”, “Culture”, “Press Releases” and “Announcements”, then check temple/church/mosque/community organizers.
+
+========================================================================================
+SECTION I — SUGGESTED MASTER TAXONOMY FOR A COMPLETE WORLD DATABASE
+========================================================================================
+Use multiple tags per event rather than forcing an event into one mutually exclusive category.
+Suggested event_type values:
+  INTERNATIONAL_DAY | WORLD_AWARENESS_DAY | NATIONAL_DAY | INDEPENDENCE_DAY |
+  CONSTITUTION_DAY | STATEHOOD_DAY | FOUNDATION_DAY | PUBLIC_HOLIDAY | BANK_HOLIDAY |
+  RELIGIOUS_FESTIVAL | FASTING_PERIOD | PILGRIMAGE | TEMPLE_FESTIVAL | CHURCH_FEAST |
+  MOSQUE_OR_DARGAH_EVENT | HARVEST_FESTIVAL | SEASONAL_FESTIVAL | CULTURAL_FESTIVAL |
+  MUSIC_FESTIVAL | DANCE_FESTIVAL | FILM_FESTIVAL | BOOK_FAIR | TRADE_FAIR |
+  FOOD_FESTIVAL | SPORTS_EVENT | CIVIC_ANNIVERSARY | HISTORICAL_REMEMBRANCE |
+  EDUCATION_DAY | HEALTH_DAY | ENVIRONMENT_DAY | SCIENCE_DAY | HUMAN_RIGHTS_DAY |
+  FAMILY_DAY | PROFESSIONAL_DAY | SCHOOL_EVENT | UNIVERSITY_EVENT | LOCAL_MARKET |
+  AGRICULTURAL_FAIR | TOURISM_EVENT | COMMUNITY_CELEBRATION | OTHER.
+
+Suggested scope values:
+  GLOBAL | INTERNATIONAL_REGION | COUNTRY | FEDERAL_STATE | PROVINCE | REGION |
+  TERRITORY | DISTRICT | COUNTY | DEPARTMENT | MUNICIPALITY | CITY | TOWN |
+  VILLAGE | NEIGHBOURHOOD | RELIGIOUS_INSTITUTION | ORGANIZATION.
+
+Suggested official_status values:
+  UN_DESIGNATED | UN_AGENCY_DESIGNATED | INTERGOVERNMENTAL | NATIONAL_LEGAL_HOLIDAY |
+  SUBNATIONAL_LEGAL_HOLIDAY | OFFICIAL_CIVIC_OBSERVANCE | RELIGIOUS_CALENDAR |
+  TRADITIONAL_COMMUNITY_EVENT | ORGANIZER_CONFIRMED | INFORMAL_CAMPAIGN | HISTORICAL_ONLY |
+  UNVERIFIED.
+
+Suggested confidence values:
+  VERIFIED_PRIMARY_SOURCE | VERIFIED_SECONDARY_SOURCE | MULTI_SOURCE_CORROBORATED |
+  DATE_RULE_KNOWN_YEAR_DATE_PENDING | SEASON_ONLY | LOCAL_CONFIRMATION_REQUIRED.
+
+
+========================================================================================
+SECTION J — KNOWN LIMITATIONS AND NEXT DATA-EXPANSION TARGETS
+========================================================================================
+This master file is large but intentionally does not fabricate a complete world district directory.
+A truly comprehensive version needs separate, maintained data imports and annual source checks.
+Recommended expansion order:
+
+1. Country coverage — add each sovereign state and territory, its constitutional/national day,
+   statutory holidays, election days where relevant, and official national calendar URL.
+2. First-level administrative coverage — for every country, add states/provinces/regions and local
+   statutory holidays, statehood/formation anniversaries, regional festivals and government fairs.
+3. Second-level coverage — add every district/county/department/prefecture/municipality and its
+   district-administration event pages, annual fairs, religious centres and cultural calendars.
+4. Local institution coverage — add temple/church/mosque/gurdwara/monastery feasts, local markets,
+   village festivals, community commemorations and indigenous calendars only with source evidence.
+5. Year-specific release — calculate movable dates for a selected year and attach the issuing
+   authority’s final confirmation, especially for Islamic holidays, Hindu festivals and regional
+   public holidays.
+6. Change monitoring — re-check government orders, festival committee announcements, tourism
+   calendars, weather-related postponements, and exceptional one-off commemorations.
+
+A calendar that contains an event without a location, a recurrence rule, a source and a verified
+status may be useful as a personal reminder but should not be treated as an authoritative global
+reference. This file favors traceability over fabricated completeness.
+
+END OF WORLD CALENDAR & EVENTS ENCYCLOPEDIA

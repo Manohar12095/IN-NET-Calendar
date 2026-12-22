@@ -29,6 +29,12 @@ export interface ExpandedEventOccurrence {
   task_id: string | null;
   is_recurring: boolean;
   has_conflict: boolean;
+  calendar_id?: string | null;
+  availability?: "busy" | "free" | "tentative" | "out_of_office";
+  visibility?: "default" | "public" | "private";
+  meeting_link?: string | null;
+  organizer_email?: string | null;
+  source_provider?: string;
 }
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -121,6 +127,12 @@ export async function getEvents(
         task_id: ev.task_id,
         is_recurring: occ.isRecurring,
         has_conflict: false,
+        calendar_id: ev.calendar_id ?? null,
+        availability: ev.availability ?? "busy",
+        visibility: ev.visibility ?? "default",
+        meeting_link: ev.meeting_link ?? null,
+        organizer_email: ev.organizer_email ?? null,
+        source_provider: ev.source_provider ?? "local",
       });
     }
   }
@@ -176,6 +188,10 @@ export async function createEvent(
       rrule_exceptions: input.rrule_exceptions ?? null,
       timezone,
       task_id: input.task_id ?? null,
+      ...(input.calendar_id !== undefined ? { calendar_id: input.calendar_id } : {}),
+      ...(input.availability !== undefined ? { availability: input.availability } : {}),
+      ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+      ...(input.meeting_link !== undefined ? { meeting_link: input.meeting_link } : {}),
     })
     .select("*")
     .single();
@@ -214,10 +230,31 @@ export async function updateEvent(
     throw new Error("Event not found");
   }
 
+  const isOccurrenceEdit = Boolean(
+    input.edit_scope === "occurrence" &&
+      before.rrule &&
+      input.occurrence_start_at
+  );
   const effectiveStartAt =
-    input.start_at ?? (input.edit_scope === "occurrence" ? input.occurrence_start_at : undefined) ?? before.start_at;
-  const effectiveEndAt =
-    input.end_at !== undefined ? input.end_at : before.end_at;
+    input.start_at ??
+    (isOccurrenceEdit ? input.occurrence_start_at : undefined) ??
+    before.start_at;
+
+  let effectiveEndAt: string | null = null;
+  if (input.end_at !== undefined) {
+    effectiveEndAt = input.end_at;
+  } else if (isOccurrenceEdit && before.end_at) {
+    const origDurationMs = Math.max(
+      0,
+      new Date(before.end_at).getTime() - new Date(before.start_at).getTime()
+    );
+    effectiveEndAt = new Date(
+      new Date(effectiveStartAt).getTime() + origDurationMs
+    ).toISOString();
+  } else {
+    effectiveEndAt = before.end_at;
+  }
+
   if (
     effectiveEndAt &&
     new Date(effectiveEndAt).getTime() < new Date(effectiveStartAt).getTime()
@@ -225,12 +262,65 @@ export async function updateEvent(
     throw new Error("Event end time must be at or after the start time");
   }
 
+  // Edit future occurrences: terminate old series right before occurrence_start_at & spawn new series
+  if (input.edit_scope === "future" && before.rrule && input.occurrence_start_at) {
+    const splitPoint = new Date(new Date(input.occurrence_start_at).getTime() - 1000);
+    const untilUtc =
+      splitPoint.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const cleanedOldRule = before.rrule
+      .replace(/;?UNTIL=[^;]+/i, "")
+      .replace(/;?COUNT=\d+/i, "");
+    await db
+      .from("events")
+      .update({ rrule: `${cleanedOldRule};UNTIL=${untilUtc}` })
+      .eq("id", eventId)
+      .eq("user_id", ctx.userId);
+
+    const { data: futureSeries, error: futErr } = await db
+      .from("events")
+      .insert({
+        user_id: ctx.userId,
+        title: input.title ?? before.title,
+        description:
+          input.description !== undefined ? input.description : before.description,
+        start_at: effectiveStartAt,
+        end_at: effectiveEndAt,
+        all_day: input.all_day ?? before.all_day,
+        location: input.location !== undefined ? input.location : before.location,
+        category_id:
+          input.category_id !== undefined ? input.category_id : before.category_id,
+        color: input.color !== undefined ? input.color : before.color,
+        notes: input.notes !== undefined ? input.notes : before.notes,
+        rrule: input.rrule !== undefined ? input.rrule : before.rrule,
+        timezone: input.timezone ?? before.timezone,
+        task_id: input.task_id !== undefined ? input.task_id : before.task_id,
+        calendar_id:
+          input.calendar_id !== undefined ? input.calendar_id : before.calendar_id,
+        availability: input.availability ?? before.availability,
+        visibility: input.visibility ?? before.visibility,
+        meeting_link:
+          input.meeting_link !== undefined ? input.meeting_link : before.meeting_link,
+      })
+      .select("*")
+      .single();
+
+    if (futErr || !futureSeries) {
+      throw new Error(`Failed to split future occurrences: ${futErr?.message ?? ""}`);
+    }
+
+    const auditLogId = await recordAuditLog(ctx, {
+      entityType: "event",
+      entityId: futureSeries.id,
+      action: "create",
+      before: null,
+      after: futureSeries as unknown as Record<string, unknown>,
+    });
+
+    return { event: futureSeries, auditLogId };
+  }
+
   // Edit single occurrence: add exception to series & spawn detached override event
-  if (
-    input.edit_scope === "occurrence" &&
-    before.rrule &&
-    input.occurrence_start_at
-  ) {
+  if (isOccurrenceEdit && input.occurrence_start_at) {
     const nextExceptions = Array.from(
       new Set([...(before.rrule_exceptions ?? []), input.occurrence_start_at])
     );
@@ -254,8 +344,8 @@ export async function updateEvent(
           input.description !== undefined
             ? input.description
             : before.description,
-        start_at: input.start_at ?? input.occurrence_start_at,
-        end_at: input.end_at !== undefined ? input.end_at : before.end_at,
+        start_at: effectiveStartAt,
+        end_at: effectiveEndAt,
         all_day: input.all_day ?? before.all_day,
         location:
           input.location !== undefined ? input.location : before.location,
@@ -311,6 +401,10 @@ export async function updateEvent(
         : {}),
       ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
       ...(input.task_id !== undefined ? { task_id: input.task_id } : {}),
+      ...(input.calendar_id !== undefined ? { calendar_id: input.calendar_id } : {}),
+      ...(input.availability !== undefined ? { availability: input.availability } : {}),
+      ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+      ...(input.meeting_link !== undefined ? { meeting_link: input.meeting_link } : {}),
     })
     .eq("id", eventId)
     .eq("user_id", ctx.userId)

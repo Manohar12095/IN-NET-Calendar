@@ -17,6 +17,7 @@ import type {
   SettingsRow,
 } from "@/types/database";
 import { TaskRow } from "@/components/tasks/TaskRow";
+import { TaskFormModal } from "@/components/tasks/TaskFormModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
   const [urgency, setUrgency] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [filterName, setFilterName] = useState("");
+  const [editingTask, setEditingTask] = useState<EnrichedTask | null>(null);
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQ(q), 200);
@@ -125,7 +127,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-5">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
           <Input
@@ -159,6 +161,19 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
           <option value="high">High</option>
           <option value="medium">Medium</option>
           <option value="low">Low</option>
+        </select>
+        <select
+          aria-label="Category filter"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
+        >
+          <option value="">All categories</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -228,7 +243,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
                     },
                   })
                 }
-                onEdit={() => {}}
+                onEdit={(t) => setEditingTask(t)}
                 onDelete={(t) => void deleteTask.mutateAsync(t.id)}
               />
             ))
@@ -267,6 +282,16 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
           )}
         </section>
       </div>
+
+      {editingTask ? (
+        <TaskFormModal
+          open={Boolean(editingTask)}
+          onClose={() => setEditingTask(null)}
+          timezone={profile.timezone}
+          categories={categories}
+          editingTask={editingTask}
+        />
+      ) : null}
     </div>
   );
 }

@@ -76,8 +76,16 @@ export function findFreeSlots({
 
   for (let dayCount = 0; dayCount < 31 && slots.length < maxSlots; dayCount++) {
     const ymd = cursorDay.toISOString().slice(0, 10);
-    const startH = String(workdayStartHour).padStart(2, "0");
-    const endH = String(workdayEndHour).padStart(2, "0");
+    const startH = String(Math.max(0, Math.min(23, workdayStartHour))).padStart(
+      2,
+      "0"
+    );
+    const clampedEnd = Math.max(0, Math.min(24, workdayEndHour));
+    const endDateStr =
+      clampedEnd === 24
+        ? addDays(cursorDay, 1).toISOString().slice(0, 10)
+        : ymd;
+    const endH = String(clampedEnd === 24 ? 0 : clampedEnd).padStart(2, "0");
 
     const dayStartMs = Math.max(
       globalStart,
@@ -85,7 +93,7 @@ export function findFreeSlots({
     );
     const dayEndMs = Math.min(
       globalEnd,
-      fromZonedTime(`${ymd} ${endH}:00:00`, timezone).getTime()
+      fromZonedTime(`${endDateStr} ${endH}:00:00`, timezone).getTime()
     );
 
     if (dayStartMs >= globalEnd) break;

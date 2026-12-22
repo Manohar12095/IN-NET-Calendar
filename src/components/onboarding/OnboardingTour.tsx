@@ -39,7 +39,7 @@ export function OnboardingTour() {
       const forced = url.searchParams.get("tour") === "1";
       const done = window.localStorage.getItem(TOUR_STORAGE_KEY) === "1";
       if (forced || !done) {
-        setOpen(forced);
+        setOpen(true);
       }
     } catch {
       // Ignore storage failures

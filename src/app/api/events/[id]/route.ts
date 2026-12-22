@@ -1,10 +1,13 @@
+import { z } from "zod";
 import { deleteEvent, updateEvent } from "@/lib/planning-operations";
-import { noStoreJson, verifySameOriginMutation } from "@/lib/security/request-guard";
+import { noStoreJson, verifySameOriginRequest } from "@/lib/security/request-guard";
 import {
   handleOperationError,
   requireHumanJsonMutation,
   requireHumanSession,
 } from "@/lib/security/route-helper";
+
+const idSchema = z.string().uuid();
 
 export async function PATCH(
   request: Request,
@@ -15,10 +18,11 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
+    const eventId = idSchema.parse(id);
     const result = await updateEvent(
       mut.value.db,
       mut.value.ctx,
-      id,
+      eventId,
       mut.value.body
     );
     return noStoreJson(result);
@@ -31,15 +35,7 @@ export async function DELETE(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ): Promise<Response> {
-  const originCheck = verifySameOriginMutation(
-    new Request(request.url, {
-      method: "DELETE",
-      headers: new Headers([
-        ...request.headers.entries(),
-        ["content-type", "application/json"],
-      ]),
-    })
-  );
+  const originCheck = verifySameOriginRequest(request);
   if (!originCheck.ok) return originCheck.response;
 
   const session = await requireHumanSession("events:delete", 60);
@@ -47,11 +43,12 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
+    const eventId = idSchema.parse(id);
     const { searchParams } = new URL(request.url);
     const scope =
       searchParams.get("scope") === "occurrence" ? "occurrence" : "series";
     const occurrenceStartAt = searchParams.get("occurrence_start_at") ?? undefined;
-    const result = await deleteEvent(session.value.db, session.value.ctx, id, {
+    const result = await deleteEvent(session.value.db, session.value.ctx, eventId, {
       scope,
       occurrenceStartAt,
     });

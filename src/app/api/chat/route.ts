@@ -2,6 +2,8 @@ import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from 
 import { z } from "zod";
 import { getAiModel, getAiNotConfiguredMessage } from "@/lib/ai/provider";
 import { buildPlannerAiTools, normalizeAiAutoApply } from "@/lib/ai/tools";
+import { getPortalConfig } from "@/lib/admin/portal-config";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError, requireHumanJsonMutation } from "@/lib/security/route-helper";
 import type { Json } from "@/types/database";
@@ -38,10 +40,10 @@ export async function POST(request: Request): Promise<Response> {
     const { db, ctx, body } = auth.value;
     const parsed = chatBodySchema.parse(body);
 
-    const [{ data: profile }, { data: settings }] = await Promise.all([
+    const [{ data: profile }, { data: settings }, portalCfg] = await Promise.all([
       db
         .from("profiles")
-        .select("name, timezone")
+        .select("name, timezone, language, country_code, state_code, district_name, city_name")
         .eq("id", ctx.userId)
         .maybeSingle(),
       db
@@ -49,6 +51,7 @@ export async function POST(request: Request): Promise<Response> {
         .select("ai_auto_apply, time_format, week_start")
         .eq("user_id", ctx.userId)
         .maybeSingle(),
+      getPortalConfig(),
     ]);
 
     const timezone = profile?.timezone ?? "UTC";
@@ -105,14 +108,49 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const nowIso = new Date().toISOString();
+    let verifiedKbSnippets: string[] = [];
+    try {
+      const admin = createSupabaseAdminClient();
+      const { data: kbRows } = await admin
+        .from("ai_knowledge_base")
+        .select("title, answer_en, answer_ta")
+        .eq("is_active", true)
+        .limit(10);
+      verifiedKbSnippets = (kbRows ?? []).map(
+        (k) => `- ${k.title}: ${k.answer_en}${k.answer_ta ? ` (TA: ${k.answer_ta})` : ""}`
+      );
+    } catch {
+      // Pre-migration graceful fallback
+    }
+
+    const locationLine = [
+      profile?.country_code,
+      profile?.state_code,
+      profile?.district_name,
+      profile?.city_name,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
     const systemPrompt = [
       "You are the IN NET Calendar AI planning assistant (powered by IN NET CREATIONS).",
-      `Current UTC timestamp: ${nowIso}. User timezone: ${timezone}.`,
+      `Current UTC timestamp: ${nowIso}. User timezone: ${timezone}. User language: ${profile?.language ?? "en"}.`,
       profile?.name ? `User name: ${profile.name}.` : "",
+      locationLine ? `User saved region: ${locationLine}.` : "",
       "Preferences: " +
         `time_format=${settings?.time_format ?? "12h"}, week_start=${settings?.week_start ?? "monday"}.`,
+      portalCfg.aiConfig.personality ? `Personality: ${portalCfg.aiConfig.personality}` : "",
+      portalCfg.aiConfig.systemInstructions ? `Admin instructions: ${portalCfg.aiConfig.systemInstructions}` : "",
+      portalCfg.aiConfig.disabledTopics.length > 0
+        ? `Disabled topics (politely refuse): ${portalCfg.aiConfig.disabledTopics.join(", ")}`
+        : "",
+      verifiedKbSnippets.length > 0
+        ? `Verified Knowledge Base:\n${verifiedKbSnippets.join("\n")}`
+        : "",
       "Rules:",
-      "- Always use tools backed by real database operations; never invent IDs, tasks, or events.",
+      "- Always use tools backed by real database operations; never invent IDs, tasks, events, or official holiday dates.",
+      "- For questions about holidays, festivals, observances, or regional events, call get_global_and_regional_events and clearly distinguish 'confirmed' dates from 'provisional' or 'traditional-window' estimates.",
+      "- If verified dates or KB guidance do not cover the user's question, call record_unanswered_question and tell the user clearly instead of guessing.",
       "- For edits or deletes, call update_task / delete_task / update_event / delete_event so the user gets an interactive confirmation card when auto-apply is off.",
       "- Explain clearly when you create, complete, propose changes, or find free slots. Be concise, practical, and friendly.",
     ]

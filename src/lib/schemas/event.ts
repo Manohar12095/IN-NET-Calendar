@@ -43,6 +43,16 @@ export const createEventSchema = z
       .optional(),
     timezone: timezoneSchema.optional(),
     task_id: z.string().uuid().nullable().optional(),
+    calendar_id: z.string().uuid().nullable().optional(),
+    availability: z.enum(["busy", "free", "tentative", "out_of_office"]).optional(),
+    visibility: z.enum(["default", "public", "private"]).optional(),
+    meeting_link: z
+      .string()
+      .trim()
+      .max(512)
+      .refine((v) => v.startsWith("https://") || v.startsWith("http://"), "Meeting link must be http(s)")
+      .nullable()
+      .optional(),
   })
   .strict()
   .refine(
@@ -85,7 +95,17 @@ export const updateEventSchema = z
       .optional(),
     timezone: timezoneSchema.optional(),
     task_id: z.string().uuid().nullable().optional(),
-    edit_scope: z.enum(["series", "occurrence"]).optional(),
+    calendar_id: z.string().uuid().nullable().optional(),
+    availability: z.enum(["busy", "free", "tentative", "out_of_office"]).optional(),
+    visibility: z.enum(["default", "public", "private"]).optional(),
+    meeting_link: z
+      .string()
+      .trim()
+      .max(512)
+      .refine((v) => v.startsWith("https://") || v.startsWith("http://"), "Meeting link must be http(s)")
+      .nullable()
+      .optional(),
+    edit_scope: z.enum(["series", "occurrence", "future"]).optional(),
     occurrence_start_at: z.string().datetime({ offset: true }).optional(),
   })
   .strict()

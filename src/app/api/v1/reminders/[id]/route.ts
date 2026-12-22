@@ -5,6 +5,7 @@ import {
   recordApiRequest,
 } from "@/lib/api-auth";
 import { deleteReminder, updateReminder } from "@/lib/planning-operations";
+import { snoozeReminderSchema } from "@/lib/schemas/reminder";
 import { noStoreJson } from "@/lib/security/request-guard";
 import { handleOperationError } from "@/lib/security/route-helper";
 
@@ -24,11 +25,27 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const reminderId = idSchema.parse(id);
+    const rawBody = bodyRes.data as Record<string, unknown>;
+    const updatePayload =
+      rawBody && typeof rawBody === "object" && "snooze_minutes" in rawBody
+        ? (() => {
+            const snooze = snoozeReminderSchema.parse(rawBody);
+            const nextTime = new Date(
+              Date.now() + snooze.snooze_minutes * 60_000
+            ).toISOString();
+            return {
+              remind_at: nextTime,
+              snoozed_until: nextTime,
+              status: "snoozed" as const,
+            };
+          })()
+        : bodyRes.data;
+
     const result = await updateReminder(
       auth.value.adminDb,
       auth.value.ctx,
       reminderId,
-      bodyRes.data
+      updatePayload
     );
     await recordApiRequest(auth.value.adminDb, {
       apiKeyId: auth.value.apiKeyId,

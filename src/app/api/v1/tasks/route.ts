@@ -14,12 +14,14 @@ export async function GET(request: Request): Promise<Response> {
 
   const url = new URL(request.url);
   try {
+    const todayOnly = url.searchParams.get("today_only") === "true";
+    const smartListParam = url.searchParams.get("smart_list") ?? undefined;
     const query = {
       status: url.searchParams.get("status") ?? undefined,
       urgency: url.searchParams.get("urgency") ?? undefined,
       category_id: url.searchParams.get("category_id") ?? undefined,
       search: url.searchParams.get("search") ?? undefined,
-      smart_list: url.searchParams.get("smart_list") ?? undefined,
+      smart_list: smartListParam ?? (todayOnly ? "today" : undefined),
     };
     const tasks = await getTasks(auth.value.adminDb, auth.value.ctx, query);
     await recordApiRequest(auth.value.adminDb, {

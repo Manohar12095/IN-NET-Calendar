@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2, LogOut, ShieldAlert, Trash2 } from "lucide-react";
 import { DeveloperAccessPanel } from "@/components/settings/DeveloperAccessPanel";
+import { RegionPersonalizationPanel } from "@/components/settings/RegionPersonalizationPanel";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   getSupportedTimeZones,
@@ -421,10 +422,15 @@ export function SettingsClient({
                   className="flex h-9 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs"
                   {...settingsForm.register("default_view")}
                 >
-                  <option value="month">Month</option>
-                  <option value="week">Week</option>
                   <option value="day">Day</option>
+                  <option value="work_week">Work Week</option>
+                  <option value="week">Week</option>
+                  <option value="month">Month</option>
+                  <option value="year">Year</option>
                   <option value="agenda">Agenda</option>
+                  <option value="schedule">Schedule</option>
+                  <option value="list">List</option>
+                  <option value="custom_range">Custom Range</option>
                 </select>
               </div>
             </div>
@@ -713,6 +719,9 @@ export function SettingsClient({
           </form>
         </CardContent>
       </Card>
+
+      {/* Location, Travel Locations & Calendar Layers */}
+      <RegionPersonalizationPanel />
 
       {/* Developer, MCP & Backups */}
       <DeveloperAccessPanel initialFeedToken={settings.ics_feed_token} />

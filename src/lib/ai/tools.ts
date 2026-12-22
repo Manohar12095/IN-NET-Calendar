@@ -1,5 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { queryPersonalizedGlobalOccurrences } from "@/lib/global-calendar/personalization";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { ActorContext, PlanningDb } from "@/lib/planning-operations";
 import {
   completeTask,
@@ -450,6 +452,89 @@ export function buildPlannerAiTools(
           };
         }
         return executeConfirmedAiAction(db, aiCtx, action);
+      },
+    }),
+
+    get_global_and_regional_events: tool({
+      description:
+        "Retrieve real database-backed international observances, national holidays, state holidays, and regional/district festivals personalized to the user's location or a specified region. Distinguishes confirmed vs provisional/traditional-window dates.",
+      inputSchema: z.object({
+        startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        countryCode: z.string().optional(),
+        state: z.string().optional(),
+        district: z.string().optional(),
+        search: z.string().optional(),
+      }),
+      execute: async (input) => {
+        const occurrences = await queryPersonalizedGlobalOccurrences({
+          userId: aiCtx.userId,
+          startDate: input.startDate,
+          endDate: input.endDate,
+          countryOverride: input.countryCode ?? null,
+          stateOverride: input.state ?? null,
+          districtOverride: input.district ?? null,
+          search: input.search ?? null,
+          limit: 60,
+        });
+        return {
+          count: occurrences.length,
+          events: occurrences.map((o) => ({
+            name: o.canonicalName,
+            localName: o.localName,
+            startDate: o.startDate,
+            endDate: o.endDate,
+            scope: o.sourceLocationLabel,
+            calendarSystem: o.calendarSystem,
+            confirmationStatus: o.confirmationStatus,
+            officialStatus: o.officialStatus,
+          })),
+        };
+      },
+    }),
+
+    search_verified_knowledge_base: tool({
+      description:
+        "Search administrator-approved knowledge base entries for verified answers about IN NET Calendar features or regional event guidance.",
+      inputSchema: z.object({ query: z.string().min(1).max(200) }),
+      execute: async ({ query }) => {
+        try {
+          const admin = createSupabaseAdminClient();
+          const { data } = await admin
+            .from("ai_knowledge_base")
+            .select("id, title, answer_en, answer_ta, tags")
+            .eq("is_active", true)
+            .or(`title.ilike.%${query}%,question_pattern.ilike.%${query}%,answer_en.ilike.%${query}%`)
+            .limit(8);
+          return { entries: data ?? [] };
+        } catch {
+          return { entries: [] };
+        }
+      },
+    }),
+
+    record_unanswered_question: tool({
+      description:
+        "Log a user question to the Admin AI Unanswered Questions queue whenever verified official holiday dates or knowledge entries are unavailable, so an administrator can supply a verified answer.",
+      inputSchema: z.object({
+        question: z.string().min(3).max(500),
+        userLanguage: z.string().optional().default("en"),
+        failureReason: z.string().max(300),
+      }),
+      execute: async ({ question, userLanguage, failureReason }) => {
+        try {
+          const admin = createSupabaseAdminClient();
+          await admin.from("ai_unanswered_questions").insert({
+            user_id: aiCtx.userId,
+            question,
+            user_language: userLanguage,
+            failure_reason: failureReason,
+            status: "unresolved",
+          });
+          return { recorded: true };
+        } catch {
+          return { recorded: false };
+        }
       },
     }),
   };

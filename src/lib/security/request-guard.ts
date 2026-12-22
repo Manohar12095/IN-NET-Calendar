@@ -109,20 +109,9 @@ function getExpectedOrigins(request: Request): Set<string> {
   return allowed;
 }
 
-export function verifySameOriginMutation(
+export function verifySameOriginRequest(
   request: Request
 ): { ok: true } | { ok: false; response: NextResponse } {
-  const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().includes("application/json")) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Content-Type must be application/json" },
-        { status: 415 }
-      ),
-    };
-  }
-
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite && fetchSite.toLowerCase() === "cross-site") {
     return {
@@ -174,6 +163,30 @@ export function verifySameOriginMutation(
   }
 
   return { ok: true };
+}
+
+export function verifySameOriginMutation(
+  request: Request
+): { ok: true } | { ok: false; response: NextResponse } {
+  const method = request.method.toUpperCase();
+  const contentType = request.headers.get("content-type") ?? "";
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  const isBodylessDelete =
+    method === "DELETE" &&
+    !contentType &&
+    (!Number.isFinite(contentLength) || contentLength === 0);
+
+  if (!isBodylessDelete && !contentType.toLowerCase().includes("application/json")) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Content-Type must be application/json" },
+        { status: 415 }
+      ),
+    };
+  }
+
+  return verifySameOriginRequest(request);
 }
 
 export async function parseJsonBodyWithLimit(

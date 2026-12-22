@@ -89,6 +89,23 @@
   }
 }
 
+[data-accent-active="true"] {
+  --primary: var(--accent-hex, #6366f1);
+  --ring: var(--accent-hex, #6366f1);
+}
+
+[data-density="compact"] .density-card {
+  padding: 0.75rem;
+}
+
+[data-density="compact"] main {
+  padding: 0.75rem 1rem;
+}
+
+[data-density="compact"] .space-y-6 > :not(:last-child) {
+  margin-bottom: 0.85rem;
+}
+
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {

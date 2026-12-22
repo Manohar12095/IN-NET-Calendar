@@ -97,11 +97,16 @@ export async function getTasks(
     getUserThresholds(db, ctx.userId),
   ]);
 
+  const hasInMemoryFilters = Boolean(
+    query.urgency || query.smart_list || (query.search && query.search.trim())
+  );
+  const dbLimit = hasInMemoryFilters ? Math.max(query.limit, 1000) : query.limit;
+
   let builder = db
     .from("tasks")
     .select("*")
     .eq("user_id", ctx.userId)
-    .limit(query.limit);
+    .limit(dbLimit);
 
   if (query.only_deleted) {
     const cutoffIso = new Date(Date.now() - THIRTY_DAYS_MS).toISOString();
@@ -189,7 +194,7 @@ export async function getTasks(
     return aDue - bDue;
   });
 
-  return enriched;
+  return enriched.slice(0, query.limit);
 }
 
 export async function createTask(

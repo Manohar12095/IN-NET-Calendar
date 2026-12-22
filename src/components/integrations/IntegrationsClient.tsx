@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   Blocks,
+  Calendar,
   CheckCircle2,
   Loader2,
   Plug,
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConnectionsPanel } from "@/components/integrations/ConnectionsPanel";
+import { ExternalCalendarSyncPanel } from "@/components/integrations/ExternalCalendarSyncPanel";
 import { ProjectsPanel } from "@/components/integrations/ProjectsPanel";
 import { ActivityPanel } from "@/components/integrations/ActivityPanel";
 import { apiRequest, errorMessage } from "@/components/integrations/shared";
@@ -34,7 +36,7 @@ interface HubResponse {
   updated_at: string;
 }
 
-type TabId = "connections" | "projects" | "activity";
+type TabId = "connections" | "calendars" | "projects" | "activity";
 
 const TABS: Array<{
   id: TabId;
@@ -42,6 +44,7 @@ const TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "connections", label: "Connections", icon: Plug },
+  { id: "calendars", label: "Calendar Sync", icon: Calendar },
   { id: "projects", label: "Projects & Webhooks", icon: Webhook },
   { id: "activity", label: "Activity", icon: ScrollText },
 ];
@@ -95,7 +98,21 @@ export function IntegrationsClient() {
     const connected = searchParams.get("connected");
     const oauthError = searchParams.get("oauth_error");
     const provider = searchParams.get("provider");
-    if (connected) {
+    const calConnected = searchParams.get("calendar_connected");
+    const calError = searchParams.get("calendar_error");
+    if (calConnected) {
+      setBanner({
+        type: "ok",
+        text: `${calConnected === "google_calendar" ? "Google Calendar" : "Microsoft Outlook Calendar"} connected and initial sync started.`,
+      });
+      setTab("calendars");
+    } else if (calError) {
+      setBanner({
+        type: "error",
+        text: OAUTH_ERROR_TEXT[calError] ?? `Calendar OAuth notice: ${calError}`,
+      });
+      setTab("calendars");
+    } else if (connected) {
       setBanner({
         type: "ok",
         text: `${connected === "gmail" ? "Gmail" : connected === "outlook" ? "Outlook" : connected} connected successfully.`,
@@ -303,6 +320,8 @@ export function IntegrationsClient() {
               onRefresh={() => load(false)}
             />
           ) : null}
+
+          {tab === "calendars" ? <ExternalCalendarSyncPanel /> : null}
 
           {tab === "projects" ? (
             <ProjectsPanel

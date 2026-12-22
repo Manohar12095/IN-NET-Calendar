@@ -3,7 +3,17 @@ import { z } from "zod";
 export const themeEnum = z.enum(["light", "dark", "system"]);
 export const weekStartEnum = z.enum(["monday", "sunday", "saturday"]);
 export const timeFormatEnum = z.enum(["12h", "24h"]);
-export const defaultViewEnum = z.enum(["month", "week", "day", "agenda"]);
+export const defaultViewEnum = z.enum([
+  "day",
+  "work_week",
+  "week",
+  "month",
+  "year",
+  "agenda",
+  "schedule",
+  "list",
+  "custom_range",
+]);
 export const densityEnum = z.enum(["compact", "comfortable"]);
 
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;

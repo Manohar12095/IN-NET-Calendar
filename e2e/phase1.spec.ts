@@ -267,4 +267,59 @@ test.describe("IN NET Calendar — Security, Performance & Phase 1 E2E", () => {
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
+
+  test("serves public CMS routes cleanly, returns 404 for /admin, and guards v1 global endpoints", async ({
+    request,
+    page,
+  }) => {
+    const adminRes = await request.get("/admin");
+    expect(adminRes.status()).toBe(404);
+
+    for (const apiPath of [
+      "/api/v1/global-events",
+      "/api/v1/countries",
+      "/api/v1/regions",
+      "/api/v1/recommendations",
+      "/api/v1/calendars",
+      "/api/v1/free-busy",
+    ]) {
+      const res = await request.get(apiPath);
+      expect(res.status()).toBe(401);
+    }
+
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapText = await sitemapRes.text();
+    expect(sitemapText).toContain("<urlset");
+    expect(sitemapText).not.toContain("innet-hq-portal");
+
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    const robotsText = await robotsRes.text();
+    expect(robotsText.toLowerCase()).toContain("user-agent");
+    expect(robotsText).not.toContain("innet-hq-portal");
+
+    const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
+    const serverErrors: string[] = [];
+
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("response", (res) => {
+      if (res.url().startsWith("http://127.0.0.1:3100") && res.status() >= 500) {
+        serverErrors.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
+    for (const publicPath of ["/", "/blog", "/faq", "/contact"]) {
+      await page.goto(publicPath, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("body")).toBeVisible();
+    }
+
+    expect(serverErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

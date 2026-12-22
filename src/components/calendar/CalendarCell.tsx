@@ -1,5 +1,6 @@
 "use client";
 
+import type { PersonalizedGlobalOccurrence } from "@/lib/global-calendar/personalization";
 import type { EnrichedTask, ExpandedEventOccurrence } from "@/lib/planning-operations";
 import type { CategoryRow, TimeFormatSetting } from "@/types/database";
 import { EventChip } from "@/components/calendar/EventChip";
@@ -11,12 +12,14 @@ interface CalendarCellProps {
   inCurrentMonth: boolean;
   isToday: boolean;
   events: ExpandedEventOccurrence[];
+  globalEvents?: PersonalizedGlobalOccurrence[];
   tasks: EnrichedTask[];
   timezone: string;
   timeFormat: TimeFormatSetting;
   categoryMap: Map<string, CategoryRow>;
   onSelectDate: (dateKey: string) => void;
   onSelectEvent: (event: ExpandedEventOccurrence) => void;
+  onSelectGlobalEvent?: (ev: PersonalizedGlobalOccurrence) => void;
   onDropEventOnDate: (
     eventId: string,
     origStartIso: string,
@@ -31,12 +34,14 @@ export function CalendarCell({
   inCurrentMonth,
   isToday,
   events,
+  globalEvents = [],
   tasks,
   timezone,
   timeFormat,
   categoryMap,
   onSelectDate,
   onSelectEvent,
+  onSelectGlobalEvent,
   onDropEventOnDate,
 }: CalendarCellProps) {
   return (
@@ -86,6 +91,27 @@ export function CalendarCell({
       </div>
 
       <div className="space-y-1">
+        {globalEvents.slice(0, 2).map((ge) => (
+          <button
+            key={ge.instanceId}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectGlobalEvent?.(ge);
+            }}
+            className={cn(
+              "w-full truncate rounded px-1.5 py-0.5 text-left text-[10px] font-medium border",
+              ge.scopeKind === "global_holiday"
+                ? "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                : ge.scopeKind === "regional_festival"
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                  : "border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300"
+            )}
+            title={`${ge.canonicalName} (${ge.sourceLocationLabel})`}
+          >
+            {ge.canonicalName}
+          </button>
+        ))}
         {events.slice(0, 3).map((ev) => (
           <EventChip
             key={ev.occurrence_id}

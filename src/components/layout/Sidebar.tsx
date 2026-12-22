@@ -18,29 +18,31 @@ import {
   X,
 } from "lucide-react";
 import { useUiStore } from "@/stores/ui-store";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 interface NavItem {
-  label: string;
+  key: keyof ReturnType<typeof useLanguage>["t"]["nav"];
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   phaseBadge?: string;
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Today", href: "/today", icon: Sun, phaseBadge: "P2" },
-  { label: "Tasks", href: "/tasks", icon: CheckSquare, phaseBadge: "P2" },
-  { label: "Calendar", href: "/calendar", icon: Calendar, phaseBadge: "P3" },
-  { label: "Search", href: "/search", icon: Search, phaseBadge: "P6" },
-  { label: "Integrations", href: "/integrations", icon: Blocks },
-  { label: "Analytics", href: "/analytics", icon: BarChart3, phaseBadge: "P10" },
-  { label: "Trash", href: "/trash", icon: Trash2, phaseBadge: "P2" },
+  { key: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { key: "today", href: "/today", icon: Sun, phaseBadge: "P2" },
+  { key: "tasks", href: "/tasks", icon: CheckSquare, phaseBadge: "P2" },
+  { key: "calendar", href: "/calendar", icon: Calendar, phaseBadge: "P3" },
+  { key: "search", href: "/search", icon: Search, phaseBadge: "P6" },
+  { key: "integrations", href: "/integrations", icon: Blocks },
+  { key: "analytics", href: "/analytics", icon: BarChart3, phaseBadge: "P10" },
+  { key: "trash", href: "/trash", icon: Trash2, phaseBadge: "P2" },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const {
     sidebarCollapsed,
     toggleSidebarCollapsed,
@@ -69,10 +71,10 @@ export function Sidebar() {
               {!collapsed ? (
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold tracking-tight text-foreground">
-                    IN NET Calendar
+                    {t.appName}
                   </p>
                   <p className="truncate text-[10px] text-muted-foreground">
-                    IN NET CREATIONS
+                    {t.brandLine}
                   </p>
                 </div>
               ) : null}
@@ -106,6 +108,7 @@ export function Sidebar() {
           <nav aria-label="Primary navigation" className="space-y-1 p-2.5">
             {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
+              const label = t.nav[item.key];
               const active =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -113,7 +116,7 @@ export function Sidebar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileSidebarOpen(false)}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
@@ -125,7 +128,7 @@ export function Sidebar() {
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4 shrink-0" />
-                    {!collapsed ? <span>{item.label}</span> : null}
+                    {!collapsed ? <span>{label}</span> : null}
                   </span>
                   {!collapsed && item.phaseBadge ? (
                     <Badge variant="muted" className="px-1.5 py-0 text-[10px]">
@@ -142,7 +145,7 @@ export function Sidebar() {
           <Link
             href="/settings"
             onClick={() => setMobileSidebarOpen(false)}
-            title={collapsed ? "Settings" : undefined}
+            title={collapsed ? t.nav.settings : undefined}
             aria-current={pathname === "/settings" ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
@@ -153,7 +156,7 @@ export function Sidebar() {
             )}
           >
             <Settings className="h-4 w-4 shrink-0" />
-            {!collapsed ? <span>Settings</span> : null}
+            {!collapsed ? <span>{t.nav.settings}</span> : null}
           </Link>
         </div>
       </div>

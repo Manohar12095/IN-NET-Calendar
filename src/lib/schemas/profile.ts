@@ -53,6 +53,17 @@ export const profileOnboardingSchema = z
   .object({
     name: displayNameSchema,
     timezone: timezoneSchema,
+    language: z.string().trim().min(2).max(12).optional().default("en"),
+    country_code: z.string().trim().max(8).nullable().optional(),
+    country_name: z.string().trim().max(120).nullable().optional(),
+    admin1_code: z.string().trim().max(32).nullable().optional(),
+    state_name: z.string().trim().max(120).nullable().optional(),
+    district_name: z.string().trim().max(120).nullable().optional(),
+    city: z.string().trim().max(120).nullable().optional(),
+    location_permission_status: z
+      .enum(["manual", "granted", "denied", "skipped"])
+      .optional()
+      .default("manual"),
   })
   .strict();
 
@@ -62,6 +73,15 @@ export const profileUpdateSchema = z
   .object({
     name: displayNameSchema,
     timezone: timezoneSchema,
+    username: z
+      .string()
+      .trim()
+      .min(3)
+      .max(40)
+      .regex(/^[a-zA-Z0-9_.-]+$/, "Username may contain letters, numbers, underscores, dots, or hyphens")
+      .nullable()
+      .optional(),
+    language: z.string().trim().min(2).max(12).optional(),
     avatar_url: z
       .union([
         z

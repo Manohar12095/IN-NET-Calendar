@@ -3,9 +3,13 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Brain,
+  Calendar,
   Cookie,
   Database,
+  Eye,
+  Globe,
   Mail,
+  MapPin,
   Share2,
   ShieldCheck,
   Trash2,
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
     "How IN NET Calendar by IN NET CREATIONS collects, uses, stores, and protects your data.",
 };
 
-const LAST_UPDATED = "December 19, 2026";
+const LAST_UPDATED = "December 22, 2026";
 const CONTACT_EMAIL = "innetcreations@gmail.com";
 
 export default function PrivacyPolicyPage() {
@@ -179,6 +183,80 @@ export default function PrivacyPolicyPage() {
               tokens.
             </li>
           </ul>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <MapPin className="h-4 w-4 text-accent" />
+            Regional location &amp; optional device permission
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            During onboarding or in Settings, you can manually select your
+            country, state or province, district, city or locality, time zone,
+            and saved travel locations so IN NET Calendar can personalize public
+            holidays, regional festivals, and event recommendations. We record
+            whether location fields were provided by you, inferred from region
+            selection, or updated via browser geolocation.
+          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Precise browser geolocation is strictly optional and only requested
+            when you click a location-detection control and grant your
+            browser&apos;s explicit permission prompt. We never silently collect
+            background GPS coordinates, and you can switch to manual location
+            selection or clear saved travel destinations at any time.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Globe className="h-4 w-4 text-accent" />
+            Consent-based visitor analytics &amp; enquiries
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Public CMS pages respect your cookie and analytics consent choice.
+            Anonymous page-view metrics (path, referrer host, browser/device
+            category, and country/region header when provided by hosting
+            infrastructure) are recorded without covert device fingerprinting or
+            third-party advertising trackers. When you submit the contact or
+            enquiry form, your name, email, subject, message, and response
+            history are stored so our team can reply and resolve your request.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Calendar className="h-4 w-4 text-accent" />
+            Google Calendar &amp; Microsoft Outlook Calendar sync
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Separate from email integrations, you may optionally connect Google
+            Calendar or Microsoft Outlook Calendar via least-privilege OAuth.
+            We store encrypted OAuth credentials (AES-256-GCM), external
+            calendar mappings, sync tokens, and sync error/conflict logs solely
+            to synchronize your authorized calendars and prevent duplicate sync
+            loops. Personal event ownership and provider origin remain tracked so
+            global calendar updates never overwrite your private events. You can
+            disconnect any calendar sync connection at any time in Integrations,
+            which revokes tokens and halts background synchronization.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Eye className="h-4 w-4 text-accent" />
+            Security monitoring, audit trails &amp; support access controls
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            To protect accounts against unauthorized access, IN NET Calendar
+            maintains session metadata, login attempt logs, active device
+            sessions, and append-only administrative audit trails. Passwords,
+            MFA secrets, OAuth tokens, and private API keys are never exposed in
+            administrative views. Any exceptional administrative support
+            inspection of user records requires elevated role authorization, an
+            explicit support reason code, and creates an immutable audit log
+            entry. User-uploaded attachments are stored in private, access-scoped
+            buckets within admin-configured file size limits.
+          </p>
         </section>
 
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">

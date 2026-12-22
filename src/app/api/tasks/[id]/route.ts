@@ -1,13 +1,16 @@
+import { z } from "zod";
 import {
   deleteTask,
   updateTask,
 } from "@/lib/planning-operations";
-import { noStoreJson, verifySameOriginMutation } from "@/lib/security/request-guard";
+import { noStoreJson, verifySameOriginRequest } from "@/lib/security/request-guard";
 import {
   handleOperationError,
   requireHumanJsonMutation,
   requireHumanSession,
 } from "@/lib/security/route-helper";
+
+const idSchema = z.string().uuid();
 
 export async function PATCH(
   request: Request,
@@ -18,10 +21,11 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
+    const taskId = idSchema.parse(id);
     const result = await updateTask(
       mut.value.db,
       mut.value.ctx,
-      id,
+      taskId,
       mut.value.body
     );
     return noStoreJson(result);
@@ -34,13 +38,7 @@ export async function DELETE(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ): Promise<Response> {
-  const originCheck = verifySameOriginMutation({
-    ...request,
-    headers: new Headers([
-      ...request.headers.entries(),
-      ["content-type", "application/json"],
-    ]),
-  } as Request);
+  const originCheck = verifySameOriginRequest(request);
   if (!originCheck.ok) return originCheck.response;
 
   const session = await requireHumanSession("tasks:delete", 60);
@@ -48,7 +46,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
-    const result = await deleteTask(session.value.db, session.value.ctx, id);
+    const taskId = idSchema.parse(id);
+    const result = await deleteTask(session.value.db, session.value.ctx, taskId);
     return noStoreJson(result);
   } catch (err) {
     return handleOperationError(err, "Unable to delete task.");
