@@ -219,144 +219,157 @@ export async function queryPersonalizedGlobalOccurrences(params: {
     }
   }
 
-  // Query server-side bounded date instances joined to published calendar_events
-  const { data: rows, error } = await admin
-    .from("calendar_event_instances")
-    .select(
-      `
-      id,
-      event_id,
-      local_start_date,
-      local_end_date,
-      confirmation_status,
-      calendar_events!inner (
-        id,
-        event_key,
-        canonical_name,
-        local_name,
-        description,
-        calendar_system,
-        category_slug,
-        country_code,
-        admin1_code,
-        state_or_province,
-        district_or_county,
-        locality,
-        official_status,
-        holiday_scope,
-        is_published,
-        event_visibility,
-        deleted_at
-      )
-    `
-    )
-    .eq("publication_status", "published")
-    .gte("local_end_date", params.startDate)
-    .lte("local_start_date", params.endDate)
-    .eq("calendar_events.is_published", true)
-    .eq("calendar_events.event_visibility", "published")
-    .is("calendar_events.deleted_at", null)
-    .limit(params.limit ?? 350);
-
-  if (error || !rows) return [];
-
   const qLower = params.search?.trim().toLowerCase() ?? "";
+  const resultLimit = Math.max(1, Math.min(params.limit ?? 350, 5_000));
+  const pageSize = 1_000;
+  const maxPages = 60;
   const results: PersonalizedGlobalOccurrence[] = [];
 
-  for (const row of rows) {
-    const ev = row.calendar_events as unknown as {
-      id: string;
-      event_key: string;
-      canonical_name: string;
-      local_name: string | null;
-      description: string | null;
-      calendar_system: string;
-      category_slug: string | null;
-      country_code: string | null;
-      admin1_code: string | null;
-      state_or_province: string | null;
-      district_or_county: string | null;
-      locality: string | null;
-      official_status: string;
-      holiday_scope: string;
-    } | null;
+  // Paginate date-ordered instances and filter in memory. Applying a single
+  // small database limit before geography/search/layer filtering would drop
+  // matching imported events whenever the date window contains many rows.
+  for (let page = 0, offset = 0; page < maxPages && results.length < resultLimit; page++, offset += pageSize) {
+    const { data: rows, error } = await admin
+      .from("calendar_event_instances")
+      .select(
+        `
+        id,
+        event_id,
+        local_start_date,
+        local_end_date,
+        confirmation_status,
+        calendar_events!inner (
+          id,
+          event_key,
+          canonical_name,
+          local_name,
+          description,
+          calendar_system,
+          category_slug,
+          country_code,
+          admin1_code,
+          state_or_province,
+          district_or_county,
+          locality,
+          official_status,
+          holiday_scope,
+          is_published,
+          event_visibility,
+          deleted_at
+        )
+      `
+      )
+      .eq("publication_status", "published")
+      .gte("local_end_date", params.startDate)
+      .lte("local_start_date", params.endDate)
+      .eq("calendar_events.is_published", true)
+      .eq("calendar_events.event_visibility", "published")
+      .is("calendar_events.deleted_at", null)
+      .order("local_start_date", { ascending: true })
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
 
-    if (!ev) continue;
+    if (error || !rows || rows.length === 0) break;
 
-    // Geographic matching:
-    // 1. Global (no country_code) ALWAYS eligible
-    // 2. Country match (userCountry or active travel country)
-    // 3. If event specifies state_or_province, require match if userState configured
-    // 4. If event specifies district_or_county, include if userDistrict matches OR if user selected only state
-    const evCountry = ev.country_code?.toUpperCase() || null;
-    let sourceLabel = "Global";
+    for (const row of rows) {
+      const ev = row.calendar_events as unknown as {
+        id: string;
+        event_key: string;
+        canonical_name: string;
+        local_name: string | null;
+        description: string | null;
+        calendar_system: string;
+        category_slug: string | null;
+        country_code: string | null;
+        admin1_code: string | null;
+        state_or_province: string | null;
+        district_or_county: string | null;
+        locality: string | null;
+        official_status: string;
+        holiday_scope: string;
+      } | null;
 
-    if (evCountry) {
-      const matchesHome = Boolean(userCountry && evCountry === userCountry);
-      const matchesTravel = travelCountries.has(evCountry);
-      if (!matchesHome && !matchesTravel) continue;
-      sourceLabel = matchesTravel && !matchesHome ? `Travel (${evCountry})` : evCountry;
+      if (!ev) continue;
 
-      if (ev.state_or_province && userState && matchesHome) {
-        const stMatch =
-          ev.state_or_province.toLowerCase() === userState.toLowerCase() ||
-          ev.admin1_code?.toLowerCase() === userState.toLowerCase();
-        if (!stMatch) continue;
-        sourceLabel = ev.state_or_province;
-      }
+      // Geographic matching:
+      // 1. Global (no country_code) ALWAYS eligible
+      // 2. Country match (userCountry or active travel country)
+      // 3. If event specifies state_or_province, require match if userState configured
+      // 4. If event specifies district_or_county, include if userDistrict matches OR if user selected only state
+      const evCountry = ev.country_code?.toUpperCase() || null;
+      let sourceLabel = "Global";
 
-      if (ev.district_or_county && userDistrict && matchesHome) {
-        if (ev.district_or_county.toLowerCase() !== userDistrict.toLowerCase()) {
-          continue;
+      if (evCountry) {
+        const matchesHome = Boolean(userCountry && evCountry === userCountry);
+        const matchesTravel = travelCountries.has(evCountry);
+        if (!matchesHome && !matchesTravel) continue;
+        sourceLabel = matchesTravel && !matchesHome ? `Travel (${evCountry})` : evCountry;
+
+        if (ev.state_or_province && userState && matchesHome) {
+          const stMatch =
+            ev.state_or_province.toLowerCase() === userState.toLowerCase() ||
+            ev.admin1_code?.toLowerCase() === userState.toLowerCase();
+          if (!stMatch) continue;
+          sourceLabel = ev.state_or_province;
         }
-        sourceLabel = `${ev.district_or_county}, ${ev.state_or_province ?? evCountry}`;
+
+        if (ev.district_or_county && userDistrict && matchesHome) {
+          if (ev.district_or_county.toLowerCase() !== userDistrict.toLowerCase()) {
+            continue;
+          }
+          sourceLabel = `${ev.district_or_county}, ${ev.state_or_province ?? evCountry}`;
+        }
       }
+
+      const layerKey =
+        CATEGORY_TO_LAYER[ev.category_slug ?? ""] ?? "cultural_festivals";
+      if (!layers[layerKey]) continue;
+
+      if (qLower) {
+        const hay = `${ev.canonical_name} ${ev.local_name ?? ""} ${ev.description ?? ""} ${ev.state_or_province ?? ""} ${ev.district_or_county ?? ""}`.toLowerCase();
+        if (!hay.includes(qLower)) continue;
+      }
+
+      const ov = overridesMap.get(ev.id);
+      if (ov?.is_hidden) continue;
+
+      const scopeKind: PersonalizedGlobalOccurrence["scopeKind"] =
+        ev.holiday_scope === "national" || ev.holiday_scope === "state"
+          ? "global_holiday"
+          : ev.category_slug === "international_observance" ||
+              ev.category_slug === "awareness_day"
+            ? "observance"
+            : "regional_festival";
+
+      results.push({
+        instanceId: row.id,
+        eventId: ev.id,
+        eventKey: ev.event_key,
+        canonicalName: ev.canonical_name,
+        localName: ev.local_name,
+        description: ev.description,
+        startDate: row.local_start_date,
+        endDate: row.local_end_date,
+        calendarSystem: ev.calendar_system,
+        categorySlug: ev.category_slug,
+        layerKey,
+        scopeKind,
+        countryCode: ev.country_code,
+        stateOrProvince: ev.state_or_province,
+        districtOrCounty: ev.district_or_county,
+        locality: ev.locality,
+        officialStatus: ev.official_status,
+        confirmationStatus: row.confirmation_status,
+        isHiddenByUser: Boolean(ov?.is_hidden),
+        isSavedByUser: Boolean(ov?.is_saved),
+        personalNote: ov?.personal_note ?? null,
+        sourceLocationLabel: sourceLabel,
+      });
+
+      if (results.length >= resultLimit) break;
     }
 
-    const layerKey =
-      CATEGORY_TO_LAYER[ev.category_slug ?? ""] ?? "cultural_festivals";
-    if (!layers[layerKey]) continue;
-
-    if (qLower) {
-      const hay = `${ev.canonical_name} ${ev.local_name ?? ""} ${ev.description ?? ""} ${ev.state_or_province ?? ""} ${ev.district_or_county ?? ""}`.toLowerCase();
-      if (!hay.includes(qLower)) continue;
-    }
-
-    const ov = overridesMap.get(ev.id);
-    if (ov?.is_hidden) continue;
-
-    const scopeKind: PersonalizedGlobalOccurrence["scopeKind"] =
-      ev.holiday_scope === "national" || ev.holiday_scope === "state"
-        ? "global_holiday"
-        : ev.category_slug === "international_observance" ||
-            ev.category_slug === "awareness_day"
-          ? "observance"
-          : "regional_festival";
-
-    results.push({
-      instanceId: row.id,
-      eventId: ev.id,
-      eventKey: ev.event_key,
-      canonicalName: ev.canonical_name,
-      localName: ev.local_name,
-      description: ev.description,
-      startDate: row.local_start_date,
-      endDate: row.local_end_date,
-      calendarSystem: ev.calendar_system,
-      categorySlug: ev.category_slug,
-      layerKey,
-      scopeKind,
-      countryCode: ev.country_code,
-      stateOrProvince: ev.state_or_province,
-      districtOrCounty: ev.district_or_county,
-      locality: ev.locality,
-      officialStatus: ev.official_status,
-      confirmationStatus: row.confirmation_status,
-      isHiddenByUser: Boolean(ov?.is_hidden),
-      isSavedByUser: Boolean(ov?.is_saved),
-      personalNote: ov?.personal_note ?? null,
-      sourceLocationLabel: sourceLabel,
-    });
+    if (rows.length < pageSize) break;
   }
 
   return results.sort((a, b) => a.startDate.localeCompare(b.startDate));
