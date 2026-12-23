@@ -243,12 +243,28 @@ export async function parseJsonBodyWithLimit(
 }
 
 export function getClientIp(request: Request): string {
+  // Prefer edge-controlled headers. Never trust the left-most
+  // X-Forwarded-For value directly, because clients can prepend arbitrary
+  // entries to spoof rate-limit identities.
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const vercelForwarded = request.headers.get("x-vercel-forwarded-for")?.trim();
+  if (vercelForwarded) {
+    const candidate = vercelForwarded.split(",").pop()?.trim();
+    if (candidate) return candidate;
+  }
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    // Use the right-most hop (appended by the trusted proxy) instead of the
+    // client-controlled left-most value.
+    const candidate = parts[parts.length - 1];
+    if (candidate) return candidate;
   }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+  return "unknown";
 }
 
 export function noStoreJson(

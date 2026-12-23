@@ -68,14 +68,27 @@ export async function POST(request: Request) {
       }
       const { data: share } = await admin
         .from("calendar_shares")
-        .select("id")
+        .select("id, calendar_id, permission")
         .eq("owner_user_id", targetUser.id)
         .eq("shared_with_user_id", userId)
         .is("revoked_at", null)
+        .not("accepted_at", "is", null)
+        .in("permission", ["free_busy", "read", "edit", "manage"])
         .limit(1)
         .maybeSingle();
 
       if (!share) {
+        participantAvailability.push({ email, authorized: false });
+        continue;
+      }
+      const { data: sharedCalendar } = await admin
+        .from("user_calendars")
+        .select("id")
+        .eq("id", share.calendar_id)
+        .eq("user_id", targetUser.id)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (!sharedCalendar) {
         participantAvailability.push({ email, authorized: false });
         continue;
       }

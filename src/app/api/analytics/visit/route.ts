@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   checkSlidingWindowRateLimit,
+  getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
   verifySameOriginMutation,
@@ -30,8 +31,7 @@ export async function POST(request: Request) {
   const originCheck = verifySameOriginMutation(request);
   if (!originCheck.ok) return originCheck.response;
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = getClientIp(request);
   const rate = checkSlidingWindowRateLimit(`analytics:${ip}`, 60, 60_000);
   if (!rate.allowed) return noStoreJson({ ok: true, skipped: true });
 
@@ -62,7 +62,20 @@ export async function POST(request: Request) {
   const admin = createSupabaseAdminClient();
   const country = request.headers.get("x-vercel-ip-country") ?? null;
   const region = request.headers.get("x-vercel-ip-country-region") ?? null;
-  const city = request.headers.get("x-vercel-ip-city") ?? null;
+  // Privacy minimisation: never persist city-level geolocation or full
+  // third-party referrer URLs (which can contain search queries or tokens).
+  const city: string | null = null;
+  let safeReferrer: string | null = null;
+  if (parsed.data.referrer) {
+    try {
+      const ref = new URL(parsed.data.referrer);
+      if (ref.protocol === "http:" || ref.protocol === "https:") {
+        safeReferrer = ref.origin;
+      }
+    } catch {
+      safeReferrer = null;
+    }
+  }
 
   const { data: existing } = await admin
     .from("visitor_sessions")
@@ -80,7 +93,7 @@ export async function POST(request: Request) {
         is_returning: parsed.data.isReturning,
         entry_path: parsed.data.path,
         exit_path: parsed.data.path,
-        traffic_source: parsed.data.referrer ? "referral" : "direct",
+        traffic_source: safeReferrer ? "referral" : "direct",
         device_category: parsed.data.deviceCategory ?? "desktop",
         os_name: parsed.data.osName ?? null,
         browser_name: parsed.data.browserName ?? null,
@@ -113,7 +126,7 @@ export async function POST(request: Request) {
     event_type: parsed.data.eventType,
     calendar_view: parsed.data.calendarView ?? null,
     feature_name: parsed.data.featureName ?? null,
-    referrer: parsed.data.referrer ?? null,
+    referrer: safeReferrer,
     metadata: {} as Json,
   });
 

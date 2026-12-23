@@ -204,7 +204,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const gate = await requireAdminApiAccess({
     request,
-    permission: "system.health",
+    // Read-only health checks use system.health; mutations require an
+    // administrator-level settings permission instead of viewer access.
+    permission: "settings.manage",
     mutation: true,
     expectJsonBody: true,
   });
@@ -240,10 +242,16 @@ export async function POST(request: Request) {
 
   if (parsed.data.action === "bump_global_calendar_version") {
     const nextVersion = (cfg.globalCalendarVersion ?? 1) + 1;
-    await admin
+    const { error: bumpError } = await admin
       .from("system_settings")
       .update({ global_calendar_version: nextVersion })
       .eq("key", "default");
+    if (bumpError) {
+      return noStoreJson(
+        { error: "Unable to update global calendar version." },
+        { status: 500 }
+      );
+    }
     invalidatePortalConfigCache();
     await recordAdminAuditLog({
       adminUserId: gate.admin.adminUserId,
@@ -255,7 +263,7 @@ export async function POST(request: Request) {
     return noStoreJson({ ok: true, globalCalendarVersion: nextVersion });
   }
 
-  const { data: snap } = await admin
+  const { data: snap, error: snapshotError } = await admin
     .from("system_health_snapshots")
     .insert({
       overall_status: "healthy",
@@ -263,5 +271,18 @@ export async function POST(request: Request) {
     })
     .select("*")
     .single();
+  if (snapshotError || !snap) {
+    return noStoreJson(
+      { error: "Unable to record health snapshot." },
+      { status: 500 }
+    );
+  }
+  await recordAdminAuditLog({
+    adminUserId: gate.admin.adminUserId,
+    adminLoginId: gate.admin.loginId,
+    action: "system.health_snapshot.record",
+    module: "system_health",
+    targetId: snap.id,
+  });
   return noStoreJson({ snapshot: snap });
 }

@@ -13,7 +13,12 @@ export default async function ProtectedAdminLayout({
   params: Promise<{ portalSlug: string }>;
 }) {
   const { portalSlug } = await params;
-  const { admin, config } = await requireAdminPageContext({ portalSlug });
+  // Individual pages enforce MFA enrollment redirects; the shell layout stays
+  // permissive so the security enrollment page itself can render without loops.
+  const { admin, config } = await requireAdminPageContext({
+    portalSlug,
+    allowMfaSetupPending: true,
+  });
 
   const sidebarItems = getVisibleSidebarItems({
     role: admin.role,

@@ -11,7 +11,6 @@ import {
 import { noStoreJson, verifySameOriginMutation, verifySameOriginRequest } from "@/lib/security/request-guard";
 import { getPortalConfig } from "@/lib/admin/portal-config";
 import {
-  DEFAULT_ROLE_PERMISSIONS,
   hasPermission,
   type AdminPermission,
 } from "@/lib/admin/permissions";
@@ -40,8 +39,16 @@ function getSigningSecret(): Buffer {
     process.env.ADMIN_SESSION_SECRET?.trim() ||
     process.env.INTEGRATION_ENCRYPTION_KEY?.trim() ||
     process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "dev-only-admin-session-secret";
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!base) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ADMIN_SESSION_SECRET is not configured");
+    }
+    return crypto
+      .createHash("sha256")
+      .update("innet-admin-session-hmac:dev-only-admin-session-secret")
+      .digest();
+  }
   return crypto
     .createHash("sha256")
     .update(`innet-admin-session-hmac:${base}`)
@@ -63,6 +70,52 @@ function verifySignedValue(token: string | undefined): string | null {
   const payload = token.slice(0, idx);
   const expected = signValue(payload);
   return safeEqual(token, expected) ? payload : null;
+}
+
+export function createMfaSetupToken(params: {
+  adminUserId: string;
+  secret: string;
+}): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      kind: "mfa_setup",
+      id: params.adminUserId,
+      secret: params.secret,
+      exp: Date.now() + MFA_CHALLENGE_TTL_MS,
+    }),
+    "utf8"
+  ).toString("base64url");
+  return signValue(payload);
+}
+
+export function verifyMfaSetupToken(
+  token: string,
+  adminUserId: string
+): { secret: string } | null {
+  const payload = verifySignedValue(token);
+  if (!payload) return null;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    ) as {
+      kind?: string;
+      id?: string;
+      secret?: string;
+      exp?: number;
+    };
+    if (
+      parsed.kind !== "mfa_setup" ||
+      parsed.id !== adminUserId ||
+      typeof parsed.secret !== "string" ||
+      typeof parsed.exp !== "number" ||
+      parsed.exp < Date.now()
+    ) {
+      return null;
+    }
+    return { secret: parsed.secret };
+  } catch {
+    return null;
+  }
 }
 
 export async function hashAdminPasswordAppLevel(password: string): Promise<string> {
@@ -96,6 +149,21 @@ async function verifyPasswordAgainstRow(
     return data === true;
   }
   return false;
+}
+
+export async function verifyAdminCurrentPassword(
+  adminUserId: string,
+  plainPassword: string
+): Promise<boolean> {
+  if (!plainPassword) return false;
+  const admin = createSupabaseAdminClient();
+  const { data: row, error } = await admin
+    .from("admin_users")
+    .select("login_id, password_hash")
+    .eq("id", adminUserId)
+    .maybeSingle();
+  if (error || !row) return false;
+  return verifyPasswordAgainstRow(row, plainPassword);
 }
 
 // ---------- Pure Node.js RFC 6238 TOTP (Google Authenticator / Authy compatible) ----------
@@ -261,27 +329,19 @@ export async function verifyAdminCredentials(params: {
     return { status: "invalid", message: "Invalid administrator ID or password." };
   }
 
-  if (!userRow.is_active) {
-    return {
-      status: "disabled",
-      message: "This administrator account is disabled or awaiting activation in Supabase.",
-    };
-  }
-
-  if (userRow.locked_until && new Date(userRow.locked_until).getTime() > Date.now()) {
-    return {
-      status: "locked",
-      message: "Too many failed login attempts. Try again later.",
-    };
-  }
-
   const valid = await verifyPasswordAgainstRow(userRow, params.password);
   if (!valid) {
-    const nextFailed = (userRow.failed_attempts ?? 0) + 1;
+    const lockExpired =
+      userRow.locked_until &&
+      new Date(userRow.locked_until).getTime() <= Date.now();
+    const baseFailed = lockExpired ? 0 : (userRow.failed_attempts ?? 0);
+    const nextFailed = baseFailed + 1;
     const lockedUntil =
       nextFailed >= LOCKOUT_THRESHOLD
         ? new Date(Date.now() + LOCKOUT_MINUTES * 60_000).toISOString()
-        : null;
+        : lockExpired
+          ? null
+          : userRow.locked_until;
 
     await admin
       .from("admin_users")
@@ -303,15 +363,63 @@ export async function verifyAdminCredentials(params: {
     return { status: "invalid", message: "Invalid administrator ID or password." };
   }
 
-  if (userRow.mfa_enabled && userRow.totp_secret_enc) {
-    const exp = Date.now() + MFA_CHALLENGE_TTL_MS;
-    const challengePayload = Buffer.from(
-      JSON.stringify({ id: userRow.id, exp }),
-      "utf8"
-    ).toString("base64url");
+  // Only reveal account state after a valid password is presented, so
+  // unauthenticated callers cannot enumerate administrator IDs.
+  if (!userRow.is_active) {
+    await recordAdminAuditLog({
+      adminUserId: userRow.id,
+      adminLoginId: userRow.login_id,
+      action: "admin.login.disabled_attempt",
+      module: "auth",
+      ip: params.ip,
+    });
+    return { status: "invalid", message: "Invalid administrator ID or password." };
+  }
+
+  if (userRow.locked_until && new Date(userRow.locked_until).getTime() > Date.now()) {
+    return {
+      status: "locked",
+      message: "Too many failed login attempts. Try again later.",
+    };
+  }
+
+  if (userRow.mfa_enabled) {
+    if (!userRow.totp_secret_enc) {
+      return {
+        status: "setup_required",
+        message:
+          "Multi-factor authentication is enabled for this account but is not configured correctly. Contact a superadministrator.",
+      };
+    }
+    const rawSecret = crypto.randomBytes(32).toString("base64url");
+    const tokenHash = sha256Hex(rawSecret);
+    const expiresAt = new Date(
+      Date.now() + MFA_CHALLENGE_TTL_MS
+    ).toISOString();
+    // Supersede any older pending MFA challenges for this account.
+    await admin
+      .from("admin_sessions")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("admin_user_id", userRow.id)
+      .eq("mfa_verified", false)
+      .is("revoked_at", null);
+    const { error: challengeError } = await admin.from("admin_sessions").insert({
+      admin_user_id: userRow.id,
+      token_hash: tokenHash,
+      mfa_verified: false,
+      ip: params.ip ?? null,
+      user_agent: params.userAgent?.slice(0, 300) ?? null,
+      expires_at: expiresAt,
+    });
+    if (challengeError) {
+      return {
+        status: "setup_required",
+        message: "Unable to start multi-factor verification. Please try again.",
+      };
+    }
     return {
       status: "mfa_required",
-      challengeToken: signValue(challengePayload),
+      challengeToken: signValue(rawSecret),
     };
   }
 
@@ -321,6 +429,12 @@ export async function verifyAdminCredentials(params: {
     ip: params.ip,
     userAgent: params.userAgent,
   });
+  if (!created) {
+    return {
+      status: "setup_required",
+      message: "Unable to start your administrator session. Please try again.",
+    };
+  }
   return {
     status: "authenticated",
     ...created,
@@ -341,39 +455,75 @@ export async function verifyAdminMfaChallenge(params: {
     }
   | { status: "invalid"; message: string }
 > {
-  const payload = verifySignedValue(params.challengeToken);
-  if (!payload) {
+  const rawSecret = verifySignedValue(params.challengeToken);
+  if (!rawSecret) {
     return { status: "invalid", message: "MFA challenge expired or invalid." };
   }
 
-  let parsed: { id: string; exp: number } | null = null;
-  try {
-    parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      id: string;
-      exp: number;
-    };
-  } catch {
-    return { status: "invalid", message: "Invalid MFA challenge payload." };
-  }
-
-  if (!parsed || parsed.exp < Date.now()) {
-    return { status: "invalid", message: "MFA challenge expired. Sign in again." };
-  }
-
   const admin = createSupabaseAdminClient();
-  const { data: userRow } = await admin
+  const tokenHash = sha256Hex(rawSecret);
+  const { data: session, error: sessionError } = await admin
+    .from("admin_sessions")
+    .select("id, admin_user_id, mfa_verified, expires_at, revoked_at")
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+
+  if (sessionError) {
+    return {
+      status: "invalid",
+      message: "Unable to verify MFA challenge. Sign in again.",
+    };
+  }
+  if (
+    !session ||
+    session.revoked_at ||
+    session.mfa_verified ||
+    new Date(session.expires_at).getTime() <= Date.now()
+  ) {
+    return {
+      status: "invalid",
+      message: "MFA challenge expired or already used. Sign in again.",
+    };
+  }
+
+  const { data: userRow, error: userError } = await admin
     .from("admin_users")
     .select("*")
-    .eq("id", parsed.id)
+    .eq("id", session.admin_user_id)
     .eq("is_active", true)
     .maybeSingle();
 
-  if (!userRow || !userRow.totp_secret_enc) {
-    return { status: "invalid", message: "MFA is not configured for this account." };
+  if (userError || !userRow) {
+    return {
+      status: "invalid",
+      message: "MFA is not configured for this account.",
+    };
+  }
+  if (
+    userRow.locked_until &&
+    new Date(userRow.locked_until).getTime() > Date.now()
+  ) {
+    return {
+      status: "invalid",
+      message: "Too many failed attempts. Try again later.",
+    };
+  }
+  if (!userRow.mfa_enabled || !userRow.totp_secret_enc) {
+    return {
+      status: "invalid",
+      message: "MFA is not configured for this account.",
+    };
   }
 
-  const decrypted = decryptJson<{ secret: string }>(userRow.totp_secret_enc);
-  const totpOk = decrypted?.secret ? verifyTotpCode(decrypted.secret, params.code) : false;
+  let totpOk = false;
+  try {
+    const decrypted = decryptJson<{ secret: string }>(userRow.totp_secret_enc);
+    totpOk = decrypted?.secret
+      ? verifyTotpCode(decrypted.secret, params.code)
+      : false;
+  } catch {
+    totpOk = false;
+  }
 
   let recoveryUsed = false;
   if (!totpOk && Array.isArray(userRow.mfa_recovery_hashes)) {
@@ -383,25 +533,154 @@ export async function verifyAdminMfaChallenge(params: {
     if (idx >= 0) {
       recoveryUsed = true;
       const remaining = hashes.filter((_, i) => i !== idx);
-      await admin
+      const { error: recoveryError } = await admin
         .from("admin_users")
         .update({ mfa_recovery_hashes: remaining })
         .eq("id", userRow.id);
+      if (recoveryError) {
+        return {
+          status: "invalid",
+          message: "Unable to consume recovery code. Try again.",
+        };
+      }
     }
   }
 
   if (!totpOk && !recoveryUsed) {
-    return { status: "invalid", message: "Invalid verification or recovery code." };
+    const baseFailed =
+      userRow.locked_until &&
+      new Date(userRow.locked_until).getTime() <= Date.now()
+        ? 0
+        : (userRow.failed_attempts ?? 0);
+    const nextFailed = baseFailed + 1;
+    const lockedUntil =
+      nextFailed >= LOCKOUT_THRESHOLD
+        ? new Date(Date.now() + LOCKOUT_MINUTES * 60_000).toISOString()
+        : null;
+    await admin
+      .from("admin_users")
+      .update({
+        failed_attempts: nextFailed,
+        locked_until: lockedUntil,
+      })
+      .eq("id", userRow.id);
+    if (lockedUntil) {
+      await admin
+        .from("admin_sessions")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("admin_user_id", userRow.id)
+        .eq("mfa_verified", false)
+        .is("revoked_at", null);
+    }
+    await recordAdminAuditLog({
+      adminUserId: userRow.id,
+      adminLoginId: userRow.login_id,
+      action: "admin.login.mfa_failed",
+      module: "auth",
+      ip: params.ip,
+      after: { failed_attempts: nextFailed, locked: Boolean(lockedUntil) },
+    });
+    return {
+      status: "invalid",
+      message: lockedUntil
+        ? "Too many failed attempts. Try again later."
+        : "Invalid verification or recovery code.",
+    };
   }
 
-  const created = await issueAdminSession({
-    userRow,
-    mfaVerified: true,
+  const cfg = await getPortalConfig();
+  const durationHours = Math.min(
+    Math.max(cfg.securityConfig.sessionDurationHours || 24, 1),
+    720
+  );
+  const expiresAt = new Date(
+    Date.now() + durationHours * 3_600_000
+  ).toISOString();
+
+  // Rotate the session secret at activation so the pending MFA challenge token
+  // can never be replayed as an authenticated session cookie.
+  const sessionRawSecret = crypto.randomBytes(32).toString("base64url");
+  const { data: activated, error: activateError } = await admin
+    .from("admin_sessions")
+    .update({
+      token_hash: sha256Hex(sessionRawSecret),
+      mfa_verified: true,
+      expires_at: expiresAt,
+    })
+    .eq("id", session.id)
+    .eq("mfa_verified", false)
+    .is("revoked_at", null)
+    .select("id")
+    .maybeSingle();
+  if (activateError || !activated) {
+    return {
+      status: "invalid",
+      message: "MFA challenge expired or already used. Sign in again.",
+    };
+  }
+
+  // Revoke any other outstanding pending challenges for this account.
+  await admin
+    .from("admin_sessions")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("admin_user_id", userRow.id)
+    .eq("mfa_verified", false)
+    .is("revoked_at", null)
+    .neq("id", session.id);
+
+  const { error: resetError } = await admin
+    .from("admin_users")
+    .update({
+      failed_attempts: 0,
+      locked_until: null,
+      last_login_at: new Date().toISOString(),
+    })
+    .eq("id", userRow.id);
+  if (resetError) {
+    return {
+      status: "invalid",
+      message: "Could not complete MFA verification. Sign in again.",
+    };
+  }
+
+  const permissions = await loadRolePermissions(userRow.role);
+  const sidebarVisibility =
+    userRow.sidebar_visibility &&
+    typeof userRow.sidebar_visibility === "object" &&
+    !Array.isArray(userRow.sidebar_visibility)
+      ? (userRow.sidebar_visibility as Record<string, boolean>)
+      : {};
+
+  await recordAdminAuditLog({
+    adminUserId: userRow.id,
+    adminLoginId: userRow.login_id,
+    action: "admin.login.success",
+    module: "auth",
     ip: params.ip,
-    userAgent: params.userAgent,
+    after: {
+      mfa_verified: true,
+      recovery_code_used: recoveryUsed,
+      role: userRow.role,
+    },
   });
 
-  return { status: "authenticated", ...created };
+  return {
+    status: "authenticated",
+    cookieToken: signValue(sessionRawSecret),
+    expiresAt,
+    admin: {
+      sessionId: session.id,
+      adminUserId: userRow.id,
+      loginId: userRow.login_id,
+      displayName: userRow.display_name,
+      email: userRow.email,
+      role: userRow.role,
+      mfaEnabled: userRow.mfa_enabled,
+      mfaVerified: true,
+      permissions,
+      sidebarVisibility,
+    },
+  };
 }
 
 async function loadRolePermissions(role: AdminRoleType): Promise<string[]> {
@@ -411,13 +690,11 @@ async function loadRolePermissions(role: AdminRoleType): Promise<string[]> {
       .from("admin_role_permissions")
       .select("permission_key")
       .eq("role", role);
-    if (!error && data && data.length > 0) {
-      return data.map((r) => r.permission_key);
-    }
+    if (error) return [];
+    return (data ?? []).map((r) => r.permission_key);
   } catch {
-    // Fallback below
+    return [];
   }
-  return [...DEFAULT_ROLE_PERMISSIONS[role]];
 }
 
 async function issueAdminSession(params: {
@@ -429,7 +706,7 @@ async function issueAdminSession(params: {
   cookieToken: string;
   expiresAt: string;
   admin: AdminSessionContext;
-}> {
+} | null> {
   const admin = createSupabaseAdminClient();
   const cfg = await getPortalConfig();
   const durationHours = Math.min(
@@ -451,7 +728,7 @@ async function issueAdminSession(params: {
     })
     .eq("id", params.userRow.id);
 
-  const { data: sessionRow } = await admin
+  const { data: sessionRow, error: sessionError } = await admin
     .from("admin_sessions")
     .insert({
       admin_user_id: params.userRow.id,
@@ -463,6 +740,10 @@ async function issueAdminSession(params: {
     })
     .select("id")
     .single();
+
+  if (sessionError || !sessionRow?.id) {
+    return null;
+  }
 
   const permissions = await loadRolePermissions(params.userRow.role);
   const cookieToken = signValue(rawSecret);
@@ -487,7 +768,7 @@ async function issueAdminSession(params: {
     cookieToken,
     expiresAt,
     admin: {
-      sessionId: sessionRow?.id ?? "pending",
+      sessionId: sessionRow.id,
       adminUserId: params.userRow.id,
       loginId: params.userRow.login_id,
       displayName: params.userRow.display_name,
@@ -527,12 +808,19 @@ export async function getAdminSession(): Promise<AdminSessionContext | null> {
     const { data: user } = await admin
       .from("admin_users")
       .select(
-        "id, login_id, display_name, email, role, is_active, mfa_enabled, sidebar_visibility"
+        "id, login_id, display_name, email, role, is_active, mfa_enabled, totp_secret_enc, sidebar_visibility"
       )
       .eq("id", session.admin_user_id)
       .maybeSingle();
 
     if (!user || !user.is_active) return null;
+
+    // Fail closed: MFA-enabled accounts require a session that completed TOTP,
+    // and the TOTP secret must still exist. Pending challenge rows are never
+    // treated as authenticated sessions.
+    if (user.mfa_enabled && (!session.mfa_verified || !user.totp_secret_enc)) {
+      return null;
+    }
 
     const permissions = await loadRolePermissions(user.role);
     const sidebarVisibility =
@@ -564,6 +852,7 @@ export async function requireAdminApiAccess(params: {
   permission?: AdminPermission;
   mutation?: boolean;
   expectJsonBody?: boolean;
+  allowMfaSetupPending?: boolean;
 }): Promise<
   | { ok: true; admin: AdminSessionContext }
   | { ok: false; response: Response }
@@ -599,6 +888,26 @@ export async function requireAdminApiAccess(params: {
         { status: 403 }
       ),
     };
+  }
+
+  if (
+    !params.allowMfaSetupPending &&
+    (!session.mfaEnabled || !session.mfaVerified)
+  ) {
+    const cfg = await getPortalConfig();
+    if (cfg.securityConfig.requireAdminMfa) {
+      return {
+        ok: false,
+        response: noStoreJson(
+          {
+            error:
+              "Multi-factor authentication enrollment is required before accessing this resource.",
+            code: "MFA_SETUP_REQUIRED",
+          },
+          { status: 403 }
+        ),
+      };
+    }
   }
 
   return { ok: true, admin: session };

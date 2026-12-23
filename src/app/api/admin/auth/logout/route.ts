@@ -5,7 +5,7 @@ import {
   recordAdminAuditLog,
   revokeAdminSessionByCookie,
 } from "@/lib/admin/auth";
-import { verifySameOriginRequest } from "@/lib/security/request-guard";
+import { getClientIp, verifySameOriginRequest } from "@/lib/security/request-guard";
 
 export async function POST(request: Request) {
   const originCheck = verifySameOriginRequest(request);
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       adminLoginId: session.loginId,
       action: "admin.logout",
       module: "auth",
-      ip: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      ip: getClientIp(request),
     });
   }
 

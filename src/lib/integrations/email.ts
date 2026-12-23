@@ -26,6 +26,44 @@ const MICROSOFT_SCOPES = [
   "Mail.ReadWrite",
 ].join(" ");
 
+const REQUIRED_GOOGLE_SCOPE_SUFFIXES = [
+  "auth/gmail.send",
+  "auth/gmail.modify",
+];
+
+const REQUIRED_MICROSOFT_SCOPES = [
+  "user.read",
+  "mail.send",
+  "mail.readwrite",
+];
+
+/**
+ * Verify the token response actually granted the scopes needed for
+ * reminder delivery and inbox-to-task sync. Providers may return a reduced
+ * scope set when the user unchecks permissions on the consent screen.
+ */
+export function hasRequiredOAuthScopes(
+  provider: "gmail" | "outlook",
+  grantedScope: string | null | undefined
+): boolean {
+  if (!grantedScope) return false;
+  const granted = grantedScope
+    .split(/\s+/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (granted.length === 0) return false;
+  if (provider === "gmail") {
+    return REQUIRED_GOOGLE_SCOPE_SUFFIXES.every((suffix) =>
+      granted.some((scope) => scope.endsWith(suffix))
+    );
+  }
+  return REQUIRED_MICROSOFT_SCOPES.every((required) =>
+    granted.some(
+      (scope) => scope === required || scope.endsWith(`/${required}`)
+    )
+  );
+}
+
 interface OAuthTokenResponse {
   access_token: string;
   refresh_token?: string;

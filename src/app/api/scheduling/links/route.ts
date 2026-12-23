@@ -39,6 +39,24 @@ export async function POST(request: Request) {
   if (!parsed.success) return noStoreJson({ error: "Invalid scheduling link" }, { status: 400 });
 
   const admin = createSupabaseAdminClient();
+  if (parsed.data.calendar_id) {
+    const { data: ownsCalendar, error: calendarError } = await admin
+      .from("user_calendars")
+      .select("id")
+      .eq("id", parsed.data.calendar_id)
+      .eq("user_id", gate.value.ctx.userId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (calendarError) {
+      return noStoreJson({ error: "Unable to validate calendar" }, { status: 500 });
+    }
+    if (!ownsCalendar) {
+      return noStoreJson(
+        { error: "Calendar not found or does not belong to you" },
+        { status: 400 }
+      );
+    }
+  }
   const { data, error } = await admin
     .from("scheduling_links")
     .insert({ user_id: gate.value.ctx.userId, ...parsed.data })

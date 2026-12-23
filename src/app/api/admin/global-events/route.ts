@@ -12,18 +12,32 @@ import {
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
+import { parseBoundedInt, sanitizeSearchTerm } from "@/lib/security/query";
 import type { Database, Json } from "@/types/database";
 
 async function bumpGlobalCalendarVersion(): Promise<number> {
   const admin = createSupabaseAdminClient();
   const cfg = await getPortalConfig({ bypassCache: true });
   const nextVer = (cfg.globalCalendarVersion ?? 1) + 1;
-  await admin
+  const { error } = await admin
     .from("system_settings")
     .update({ global_calendar_version: nextVer })
     .eq("key", "default");
+  if (error) {
+    throw new Error("Unable to update global calendar version.");
+  }
   invalidatePortalConfigCache();
   return nextVer;
+}
+
+async function tryBumpGlobalCalendarVersion(): Promise<
+  { ok: true; version: number } | { ok: false; error: string }
+> {
+  try {
+    return { ok: true, version: await bumpGlobalCalendarVersion() };
+  } catch {
+    return { ok: false, error: "Unable to update global calendar version." };
+  }
 }
 
 export async function GET(request: Request) {
@@ -35,12 +49,25 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const q = url.searchParams.get("q")?.trim() || "";
+  const safeQ = sanitizeSearchTerm(q);
   const country = url.searchParams.get("country")?.trim() || "";
   const category = url.searchParams.get("category")?.trim() || "";
   const calendarSystem = url.searchParams.get("system")?.trim() || "";
-  const year = Number(url.searchParams.get("year") ?? new Date().getUTCFullYear());
-  const page = Math.max(Number(url.searchParams.get("page") ?? 1), 1);
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 40), 1), 150);
+  const year = parseBoundedInt(url.searchParams.get("year"), {
+    fallback: new Date().getUTCFullYear(),
+    min: 1900,
+    max: 2200,
+  });
+  const page = parseBoundedInt(url.searchParams.get("page"), {
+    fallback: 1,
+    min: 1,
+    max: 100_000,
+  });
+  const limit = parseBoundedInt(url.searchParams.get("limit"), {
+    fallback: 40,
+    min: 1,
+    max: 150,
+  });
   const from = (page - 1) * limit;
 
   const admin = createSupabaseAdminClient();
@@ -54,9 +81,9 @@ export async function GET(request: Request) {
   if (country) query = query.eq("country_code", country.toUpperCase());
   if (category) query = query.eq("category_slug", category);
   if (calendarSystem) query = query.eq("calendar_system", calendarSystem);
-  if (q) {
+  if (safeQ) {
     query = query.or(
-      `canonical_name.ilike.%${q}%,event_key.ilike.%${q}%,state_or_province.ilike.%${q}%,district_or_county.ilike.%${q}%`
+      `canonical_name.ilike.%${safeQ}%,event_key.ilike.%${safeQ}%,state_or_province.ilike.%${safeQ}%,district_or_county.ilike.%${safeQ}%`
     );
   }
 
@@ -71,6 +98,13 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(40),
   ]);
+
+  if (eventsRes.error) {
+    return noStoreJson(
+      { error: "Unable to load global events." },
+      { status: 500 }
+    );
+  }
 
   const events = eventsRes.data ?? [];
   const eventIds = events.map((e) => e.id);
@@ -152,7 +186,8 @@ export async function POST(request: Request) {
       .select("*")
       .single();
     if (error) return noStoreJson({ error: error.message }, { status: 400 });
-    await bumpGlobalCalendarVersion();
+    const bump = await tryBumpGlobalCalendarVersion();
+    if (!bump.ok) return noStoreJson({ error: bump.error }, { status: 500 });
     return noStoreJson({ calendar: data }, { status: 201 });
   }
 
@@ -235,16 +270,25 @@ export async function POST(request: Request) {
 
   if (input.sample_year_start_date) {
     const calYear = Number(input.sample_year_start_date.slice(0, 4));
-    await admin.from("calendar_event_instances").insert({
-      event_id: created.id,
-      calendar_year: calYear,
-      local_start_date: input.sample_year_start_date,
-      local_end_date: input.sample_year_end_date || input.sample_year_start_date,
-      time_zone: input.time_zone,
-      publication_status: "published",
-      confirmation_status: input.confirmation_status,
-      last_verified_at: new Date().toISOString(),
-    });
+    const { error: sampleError } = await admin
+      .from("calendar_event_instances")
+      .insert({
+        event_id: created.id,
+        calendar_year: calYear,
+        local_start_date: input.sample_year_start_date,
+        local_end_date: input.sample_year_end_date || input.sample_year_start_date,
+        time_zone: input.time_zone,
+        publication_status: "published",
+        confirmation_status: input.confirmation_status,
+        last_verified_at: new Date().toISOString(),
+      });
+    if (sampleError) {
+      await admin.from("calendar_events").delete().eq("id", created.id);
+      return noStoreJson(
+        { error: "Unable to create the sample event instance." },
+        { status: 500 }
+      );
+    }
   }
 
   await admin.from("event_change_history").insert({
@@ -255,7 +299,9 @@ export async function POST(request: Request) {
     admin_user_id: gate.admin.adminUserId,
   });
 
-  const version = await bumpGlobalCalendarVersion();
+  const bump = await tryBumpGlobalCalendarVersion();
+  if (!bump.ok) return noStoreJson({ error: bump.error }, { status: 500 });
+  const version = bump.version;
   await recordAdminAuditLog({
     adminUserId: gate.admin.adminUserId,
     adminLoginId: gate.admin.loginId,
@@ -320,12 +366,18 @@ export async function PATCH(request: Request) {
 
   const input = parsed.data;
   const admin = createSupabaseAdminClient();
-  const { data: existing } = await admin
+  const { data: existing, error: existingError } = await admin
     .from("calendar_events")
     .select("*")
     .eq("id", input.id)
     .maybeSingle();
 
+  if (existingError) {
+    return noStoreJson(
+      { error: "Unable to load global event." },
+      { status: 500 }
+    );
+  }
   if (!existing) {
     return noStoreJson({ error: "Global event not found" }, { status: 404 });
   }
@@ -345,7 +397,7 @@ export async function PATCH(request: Request) {
       .maybeSingle();
 
     if (curInst) {
-      await admin
+      const { error: instUpdateError } = await admin
         .from("calendar_event_instances")
         .update({
           local_start_date: input.local_start_date,
@@ -355,18 +407,32 @@ export async function PATCH(request: Request) {
           last_verified_at: new Date().toISOString(),
         })
         .eq("id", curInst.id);
+      if (instUpdateError) {
+        return noStoreJson(
+          { error: "Unable to update the event instance." },
+          { status: 500 }
+        );
+      }
     } else {
-      await admin.from("calendar_event_instances").insert({
-        event_id: existing.id,
-        calendar_year: yr,
-        local_start_date: input.local_start_date,
-        local_end_date: endDt,
-        time_zone: existing.time_zone,
-        publication_status: "published",
-        confirmation_status: "confirmed",
-        is_exception_override: true,
-        last_verified_at: new Date().toISOString(),
-      });
+      const { error: instInsertError } = await admin
+        .from("calendar_event_instances")
+        .insert({
+          event_id: existing.id,
+          calendar_year: yr,
+          local_start_date: input.local_start_date,
+          local_end_date: endDt,
+          time_zone: existing.time_zone,
+          publication_status: "published",
+          confirmation_status: "confirmed",
+          is_exception_override: true,
+          last_verified_at: new Date().toISOString(),
+        });
+      if (instInsertError) {
+        return noStoreJson(
+          { error: "Unable to create the event instance." },
+          { status: 500 }
+        );
+      }
     }
 
     await admin.from("event_change_history").insert({
@@ -401,21 +467,36 @@ export async function PATCH(request: Request) {
     if (input.event_visibility !== undefined) patch.event_visibility = input.event_visibility;
     if (input.is_published !== undefined) patch.is_published = input.is_published;
 
-    await admin.from("calendar_events").update(patch).eq("id", existing.id);
+    const { error: eventUpdateError } = await admin
+      .from("calendar_events")
+      .update(patch)
+      .eq("id", existing.id);
+    if (eventUpdateError) {
+      return noStoreJson(
+        { error: "Unable to update the global event." },
+        { status: 500 }
+      );
+    }
 
     // If fixed MM-DD date_rule or future_instances shifted (e.g. changing New Year date globally),
     // update matching non-exception future instances consistently across all views!
     if (input.local_start_date && scope === "future_instances") {
       const mmdd = input.local_start_date.slice(5, 10);
       const fromYr = input.target_year ?? new Date().getUTCFullYear();
-      const { data: futureInsts } = await admin
+      const { data: futureInsts, error: futureInstsError } = await admin
         .from("calendar_event_instances")
         .select("id, calendar_year")
         .eq("event_id", existing.id)
         .gte("calendar_year", fromYr);
+      if (futureInstsError) {
+        return noStoreJson(
+          { error: "Unable to load future event instances." },
+          { status: 500 }
+        );
+      }
       for (const fi of futureInsts ?? []) {
         const d = `${fi.calendar_year}-${mmdd}`;
-        await admin
+        const { error: futureUpdateError } = await admin
           .from("calendar_event_instances")
           .update({
             local_start_date: d,
@@ -423,6 +504,12 @@ export async function PATCH(request: Request) {
             last_verified_at: new Date().toISOString(),
           })
           .eq("id", fi.id);
+        if (futureUpdateError) {
+          return noStoreJson(
+            { error: "Unable to update future event instances." },
+            { status: 500 }
+          );
+        }
       }
     }
 
@@ -436,7 +523,9 @@ export async function PATCH(request: Request) {
     });
   }
 
-  const version = await bumpGlobalCalendarVersion();
+  const bump = await tryBumpGlobalCalendarVersion();
+  if (!bump.ok) return noStoreJson({ error: bump.error }, { status: 500 });
+  const version = bump.version;
   await recordAdminAuditLog({
     adminUserId: gate.admin.adminUserId,
     adminLoginId: gate.admin.loginId,
@@ -447,11 +536,17 @@ export async function PATCH(request: Request) {
     after: { globalCalendarVersion: version },
   });
 
-  const { data: refreshed } = await admin
+  const { data: refreshed, error: refreshError } = await admin
     .from("calendar_events")
     .select("*")
     .eq("id", existing.id)
     .single();
+  if (refreshError || !refreshed) {
+    return noStoreJson(
+      { error: "Event updated, but refreshed event could not be loaded." },
+      { status: 500 }
+    );
+  }
 
   return noStoreJson({ event: refreshed, globalCalendarVersion: version });
 }
@@ -471,16 +566,29 @@ export async function DELETE(request: Request) {
   }
 
   const admin = createSupabaseAdminClient();
-  await admin
+  const { data: deleted, error: deleteError } = await admin
     .from("calendar_events")
     .update({
       deleted_at: new Date().toISOString(),
       is_published: false,
       event_visibility: "hidden",
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (deleteError) {
+    return noStoreJson(
+      { error: "Unable to delete global event." },
+      { status: 500 }
+    );
+  }
+  if (!deleted) {
+    return noStoreJson({ error: "Global event not found" }, { status: 404 });
+  }
 
-  const version = await bumpGlobalCalendarVersion();
+  const bump = await tryBumpGlobalCalendarVersion();
+  if (!bump.ok) return noStoreJson({ error: bump.error }, { status: 500 });
+  const version = bump.version;
   await recordAdminAuditLog({
     adminUserId: gate.admin.adminUserId,
     adminLoginId: gate.admin.loginId,

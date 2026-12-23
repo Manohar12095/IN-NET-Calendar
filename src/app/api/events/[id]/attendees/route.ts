@@ -9,6 +9,10 @@ import {
 import { requireHumanSession } from "@/lib/security/route-helper";
 import type { Json } from "@/types/database";
 
+// Never expose invite/RSVP token hashes or internal secret columns.
+const ATTENDEE_SAFE_COLUMNS =
+  "id, event_id, owner_user_id, attendee_user_id, email, name, role, rsvp_status, invited_at, responded_at";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
@@ -22,13 +26,47 @@ export async function GET(
   }
 
   const admin = createSupabaseAdminClient();
-  const { data } = await admin
+  const { data: event, error: eventError } = await admin
+    .from("events")
+    .select("id, user_id")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (eventError) {
+    return noStoreJson({ error: "Unable to load event" }, { status: 500 });
+  }
+  if (!event) {
+    return noStoreJson({ error: "Event not found" }, { status: 404 });
+  }
+
+  const isOwner = event.user_id === gate.value.ctx.userId;
+  if (!isOwner) {
+    const { data: invitation, error: inviteError } = await admin
+      .from("event_attendees")
+      .select("id")
+      .eq("event_id", id)
+      .eq("attendee_user_id", gate.value.ctx.userId)
+      .maybeSingle();
+    if (inviteError) {
+      return noStoreJson({ error: "Unable to verify event access" }, { status: 500 });
+    }
+    if (!invitation) {
+      // Do not reveal whether the event exists to unrelated users.
+      return noStoreJson({ error: "Event not found" }, { status: 404 });
+    }
+  }
+
+  const { data, error } = await admin
     .from("event_attendees")
-    .select("*")
+    .select(ATTENDEE_SAFE_COLUMNS)
     .eq("event_id", id)
     .order("invited_at", { ascending: true });
 
-  return noStoreJson({ attendees: data ?? [] });
+  if (error) {
+    return noStoreJson({ error: "Unable to load attendees" }, { status: 500 });
+  }
+
+  return noStoreJson({ attendees: data ?? [], canManage: isOwner });
 }
 
 export async function POST(
@@ -63,6 +101,7 @@ export async function POST(
     .select("id, title, start_at")
     .eq("id", id)
     .eq("user_id", gate.value.ctx.userId)
+    .is("deleted_at", null)
     .maybeSingle();
 
   if (!ev) return noStoreJson({ error: "Event not found" }, { status: 404 });
@@ -92,10 +131,12 @@ export async function POST(
       },
       { onConflict: "event_id,email" }
     )
-    .select("*")
+    .select(ATTENDEE_SAFE_COLUMNS)
     .single();
 
-  if (error) return noStoreJson({ error: error.message }, { status: 400 });
+  if (error || !attendee) {
+    return noStoreJson({ error: "Unable to invite attendee" }, { status: 400 });
+  }
 
   if (attendeeUserId) {
     await admin.from("notifications").insert({
@@ -121,16 +162,30 @@ export async function DELETE(
   if (!gate.ok) return gate.response;
 
   const { id } = await context.params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return noStoreJson({ error: "Invalid event id" }, { status: 400 });
+  }
   const attendeeId = new URL(request.url).searchParams.get("attendeeId");
-  if (!attendeeId) return noStoreJson({ error: "attendeeId required" }, { status: 400 });
+  if (!attendeeId || !z.string().uuid().safeParse(attendeeId).success) {
+    return noStoreJson({ error: "Valid attendeeId required" }, { status: 400 });
+  }
 
   const admin = createSupabaseAdminClient();
-  await admin
+  const { data: removed, error } = await admin
     .from("event_attendees")
     .delete()
     .eq("id", attendeeId)
     .eq("event_id", id)
-    .eq("owner_user_id", gate.value.ctx.userId);
+    .eq("owner_user_id", gate.value.ctx.userId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return noStoreJson({ error: "Unable to remove attendee" }, { status: 500 });
+  }
+  if (!removed) {
+    return noStoreJson({ error: "Attendee not found" }, { status: 404 });
+  }
 
   return noStoreJson({ deleted: true });
 }

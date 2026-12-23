@@ -43,6 +43,12 @@ function wallProxyToUtc(wallProxy: Date, timezone: string): Date {
   return fromZonedTime(`${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`, timezone);
 }
 
+// Frequencies at DAILY or coarser; sub-daily rules can expand to millions of
+// occurrences inside a single range window and are not supported by the UI.
+const MAX_ALLOWED_RRULE_FREQ = RRule.DAILY;
+const MAX_RRULE_COUNT = 1000;
+const MAX_RRULE_LENGTH = 500;
+
 export function validateRRule(rruleString: string): {
   valid: boolean;
   humanReadable?: string;
@@ -50,10 +56,34 @@ export function validateRRule(rruleString: string): {
 } {
   try {
     const clean = rruleString.trim().replace(/^RRULE:/i, "");
+    if (!clean) {
+      return { valid: false, error: "RRULE is empty" };
+    }
+    if (clean.length > MAX_RRULE_LENGTH) {
+      return { valid: false, error: "RRULE is too long" };
+    }
     const parsed = rrulestr(clean);
+    if (!(parsed instanceof RRule)) {
+      return { valid: false, error: "RRULE must describe a single recurrence rule" };
+    }
+    if (parsed.options.freq > MAX_ALLOWED_RRULE_FREQ) {
+      return {
+        valid: false,
+        error: "Recurrence frequency must be daily, weekly, monthly or yearly",
+      };
+    }
+    if (
+      typeof parsed.options.count === "number" &&
+      parsed.options.count > MAX_RRULE_COUNT
+    ) {
+      return {
+        valid: false,
+        error: `Recurrence count cannot exceed ${MAX_RRULE_COUNT}`,
+      };
+    }
     return {
       valid: true,
-      humanReadable: parsed instanceof RRule ? parsed.toText() : "Recurring schedule",
+      humanReadable: parsed.toText(),
     };
   } catch (err) {
     return {

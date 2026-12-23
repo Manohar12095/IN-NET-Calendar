@@ -8,17 +8,26 @@ import {
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
+import { parseBoundedInt, sanitizeSearchTerm } from "@/lib/security/query";
 
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({ request, permission: "users.read" });
   if (!gate.ok) return gate.response;
 
   const url = new URL(request.url);
-  const q = url.searchParams.get("q")?.trim() || "";
+  const q = sanitizeSearchTerm(url.searchParams.get("q"));
   const status = url.searchParams.get("status")?.trim() || "";
   const country = url.searchParams.get("country")?.trim() || "";
-  const page = Math.max(Number(url.searchParams.get("page") ?? 1), 1);
-  const pageSize = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 25), 1), 100);
+  const page = parseBoundedInt(url.searchParams.get("page"), {
+    fallback: 1,
+    min: 1,
+    max: 100_000,
+  });
+  const pageSize = parseBoundedInt(url.searchParams.get("limit"), {
+    fallback: 25,
+    min: 1,
+    max: 100,
+  });
   const from = (page - 1) * pageSize;
 
   const admin = createSupabaseAdminClient();

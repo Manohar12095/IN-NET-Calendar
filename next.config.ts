@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  outputFileTracingIncludes: {
+    "/api/admin/global-events/import": ["./supabase/seed/encyclopedia/*.txt"],
+  },
   serverExternalPackages: ["@node-rs/argon2", "web-push"],
   images: {
     formats: ["image/avif", "image/webp"],

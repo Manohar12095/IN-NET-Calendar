@@ -39,6 +39,27 @@ export interface ExpandedEventOccurrence {
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+async function assertCalendarOwnership(
+  db: PlanningDb,
+  userId: string,
+  calendarId: string | null | undefined
+): Promise<void> {
+  if (!calendarId) return;
+  const { data, error } = await db
+    .from("user_calendars")
+    .select("id")
+    .eq("id", calendarId)
+    .eq("user_id", userId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) {
+    throw new Error("Unable to validate calendar ownership");
+  }
+  if (!data) {
+    throw new Error("Calendar not found or does not belong to this user");
+  }
+}
+
 function markOverlappingConflicts(
   items: ExpandedEventOccurrence[]
 ): ExpandedEventOccurrence[] {
@@ -170,6 +191,7 @@ export async function createEvent(
 ): Promise<{ event: EventRow; auditLogId: string | null }> {
   const input = createEventSchema.parse(rawInput);
   const timezone = input.timezone ?? (await getUserTimezone(db, ctx));
+  await assertCalendarOwnership(db, ctx.userId, input.calendar_id);
 
   const { data, error } = await db
     .from("events")
@@ -218,6 +240,9 @@ export async function updateEvent(
   rawInput: unknown
 ): Promise<{ event: EventRow; auditLogId: string | null }> {
   const input = updateEventSchema.parse(rawInput);
+  if (input.calendar_id !== undefined) {
+    await assertCalendarOwnership(db, ctx.userId, input.calendar_id);
+  }
 
   const { data: before } = await db
     .from("events")

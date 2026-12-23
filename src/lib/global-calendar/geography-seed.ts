@@ -86,6 +86,140 @@ export const SEED_COUNTRIES: SeedCountry[] = [
   { code: "LU", name: "Luxembourg", default_timezone: "Europe/Luxembourg", default_calendar_system: "gregorian" },
   { code: "BT", name: "Bhutan", default_timezone: "Asia/Thimphu", default_calendar_system: "buddhist" },
   { code: "EU", name: "European Union", default_timezone: "Europe/Brussels", default_calendar_system: "gregorian" },
+  // Additional ISO 3166-1 countries/territories referenced by V2/V3 encyclopedia sections.
+  { code: "AF", name: "Afghanistan", default_timezone: "Asia/Kabul", default_calendar_system: "hijri" },
+  { code: "DZ", name: "Algeria", default_timezone: "Africa/Algiers", default_calendar_system: "gregorian" },
+  { code: "AD", name: "Andorra", default_timezone: "Europe/Andorra", default_calendar_system: "gregorian" },
+  { code: "AO", name: "Angola", default_timezone: "Africa/Luanda", default_calendar_system: "gregorian" },
+  { code: "AG", name: "Antigua and Barbuda", default_timezone: "America/Antigua", default_calendar_system: "gregorian" },
+  { code: "AM", name: "Armenia", default_timezone: "Asia/Yerevan", default_calendar_system: "gregorian" },
+  { code: "AZ", name: "Azerbaijan", default_timezone: "Asia/Baku", default_calendar_system: "gregorian" },
+  { code: "BS", name: "Bahamas", default_timezone: "America/Nassau", default_calendar_system: "gregorian" },
+  { code: "BB", name: "Barbados", default_timezone: "America/Barbados", default_calendar_system: "gregorian" },
+  { code: "BY", name: "Belarus", default_timezone: "Europe/Minsk", default_calendar_system: "gregorian" },
+  { code: "BZ", name: "Belize", default_timezone: "America/Belize", default_calendar_system: "gregorian" },
+  { code: "BJ", name: "Benin", default_timezone: "Africa/Porto-Novo", default_calendar_system: "gregorian" },
+  { code: "BW", name: "Botswana", default_timezone: "Africa/Gaborone", default_calendar_system: "gregorian" },
+  { code: "BN", name: "Brunei", default_timezone: "Asia/Brunei", default_calendar_system: "gregorian" },
+  { code: "BG", name: "Bulgaria", default_timezone: "Europe/Sofia", default_calendar_system: "gregorian" },
+  { code: "BF", name: "Burkina Faso", default_timezone: "Africa/Ouagadougou", default_calendar_system: "gregorian" },
+  { code: "BI", name: "Burundi", default_timezone: "Africa/Bujumbura", default_calendar_system: "gregorian" },
+  { code: "CV", name: "Cabo Verde", default_timezone: "Atlantic/Cape_Verde", default_calendar_system: "gregorian" },
+  { code: "CM", name: "Cameroon", default_timezone: "Africa/Douala", default_calendar_system: "gregorian" },
+  { code: "CF", name: "Central African Republic", default_timezone: "Africa/Bangui", default_calendar_system: "gregorian" },
+  { code: "TD", name: "Chad", default_timezone: "Africa/Ndjamena", default_calendar_system: "gregorian" },
+  { code: "KM", name: "Comoros", default_timezone: "Indian/Comoro", default_calendar_system: "gregorian" },
+  { code: "CG", name: "Congo", default_timezone: "Africa/Brazzaville", default_calendar_system: "gregorian" },
+  { code: "CD", name: "Democratic Republic of the Congo", default_timezone: "Africa/Kinshasa", default_calendar_system: "gregorian" },
+  { code: "CR", name: "Costa Rica", default_timezone: "America/Costa_Rica", default_calendar_system: "gregorian" },
+  { code: "CI", name: "Côte d'Ivoire", default_timezone: "Africa/Abidjan", default_calendar_system: "gregorian" },
+  { code: "DJ", name: "Djibouti", default_timezone: "Africa/Djibouti", default_calendar_system: "hijri" },
+  { code: "DM", name: "Dominica", default_timezone: "America/Dominica", default_calendar_system: "gregorian" },
+  { code: "DO", name: "Dominican Republic", default_timezone: "America/Santo_Domingo", default_calendar_system: "gregorian" },
+  { code: "EC", name: "Ecuador", default_timezone: "America/Guayaquil", default_calendar_system: "gregorian" },
+  { code: "SV", name: "El Salvador", default_timezone: "America/El_Salvador", default_calendar_system: "gregorian" },
+  { code: "GQ", name: "Equatorial Guinea", default_timezone: "Africa/Malabo", default_calendar_system: "gregorian" },
+  { code: "ER", name: "Eritrea", default_timezone: "Africa/Asmara", default_calendar_system: "gregorian" },
+  { code: "EE", name: "Estonia", default_timezone: "Europe/Tallinn", default_calendar_system: "gregorian" },
+  { code: "SZ", name: "Eswatini", default_timezone: "Africa/Mbabane", default_calendar_system: "gregorian" },
+  { code: "FJ", name: "Fiji", default_timezone: "Pacific/Fiji", default_calendar_system: "gregorian" },
+  { code: "GA", name: "Gabon", default_timezone: "Africa/Libreville", default_calendar_system: "gregorian" },
+  { code: "GM", name: "Gambia", default_timezone: "Africa/Banjul", default_calendar_system: "gregorian" },
+  { code: "GE", name: "Georgia", default_timezone: "Asia/Tbilisi", default_calendar_system: "gregorian" },
+  { code: "GI", name: "Gibraltar", default_timezone: "Europe/Gibraltar", default_calendar_system: "gregorian" },
+  { code: "GL", name: "Greenland", default_timezone: "America/Nuuk", default_calendar_system: "gregorian" },
+  { code: "GD", name: "Grenada", default_timezone: "America/Grenada", default_calendar_system: "gregorian" },
+  { code: "GT", name: "Guatemala", default_timezone: "America/Guatemala", default_calendar_system: "gregorian" },
+  { code: "GN", name: "Guinea", default_timezone: "Africa/Conakry", default_calendar_system: "gregorian" },
+  { code: "GW", name: "Guinea-Bissau", default_timezone: "Africa/Bissau", default_calendar_system: "gregorian" },
+  { code: "GY", name: "Guyana", default_timezone: "America/Guyana", default_calendar_system: "gregorian" },
+  { code: "HT", name: "Haiti", default_timezone: "America/Port-au-Prince", default_calendar_system: "gregorian" },
+  { code: "HN", name: "Honduras", default_timezone: "America/Tegucigalpa", default_calendar_system: "gregorian" },
+  { code: "HK", name: "Hong Kong", default_timezone: "Asia/Hong_Kong", default_calendar_system: "chinese_lunisolar" },
+  { code: "HU", name: "Hungary", default_timezone: "Europe/Budapest", default_calendar_system: "gregorian" },
+  { code: "IQ", name: "Iraq", default_timezone: "Asia/Baghdad", default_calendar_system: "hijri" },
+  { code: "JM", name: "Jamaica", default_timezone: "America/Jamaica", default_calendar_system: "gregorian" },
+  { code: "JO", name: "Jordan", default_timezone: "Asia/Amman", default_calendar_system: "hijri" },
+  { code: "KZ", name: "Kazakhstan", default_timezone: "Asia/Almaty", default_calendar_system: "gregorian" },
+  { code: "KI", name: "Kiribati", default_timezone: "Pacific/Tarawa", default_calendar_system: "gregorian" },
+  { code: "KP", name: "North Korea", default_timezone: "Asia/Pyongyang", default_calendar_system: "gregorian" },
+  { code: "KG", name: "Kyrgyzstan", default_timezone: "Asia/Bishkek", default_calendar_system: "gregorian" },
+  { code: "LV", name: "Latvia", default_timezone: "Europe/Riga", default_calendar_system: "gregorian" },
+  { code: "LB", name: "Lebanon", default_timezone: "Asia/Beirut", default_calendar_system: "gregorian" },
+  { code: "LS", name: "Lesotho", default_timezone: "Africa/Maseru", default_calendar_system: "gregorian" },
+  { code: "LR", name: "Liberia", default_timezone: "Africa/Monrovia", default_calendar_system: "gregorian" },
+  { code: "LY", name: "Libya", default_timezone: "Africa/Tripoli", default_calendar_system: "hijri" },
+  { code: "LI", name: "Liechtenstein", default_timezone: "Europe/Vaduz", default_calendar_system: "gregorian" },
+  { code: "LT", name: "Lithuania", default_timezone: "Europe/Vilnius", default_calendar_system: "gregorian" },
+  { code: "MO", name: "Macao", default_timezone: "Asia/Macau", default_calendar_system: "chinese_lunisolar" },
+  { code: "MG", name: "Madagascar", default_timezone: "Indian/Antananarivo", default_calendar_system: "gregorian" },
+  { code: "MW", name: "Malawi", default_timezone: "Africa/Blantyre", default_calendar_system: "gregorian" },
+  { code: "MV", name: "Maldives", default_timezone: "Indian/Maldives", default_calendar_system: "hijri" },
+  { code: "ML", name: "Mali", default_timezone: "Africa/Bamako", default_calendar_system: "gregorian" },
+  { code: "MT", name: "Malta", default_timezone: "Europe/Malta", default_calendar_system: "gregorian" },
+  { code: "MH", name: "Marshall Islands", default_timezone: "Pacific/Majuro", default_calendar_system: "gregorian" },
+  { code: "MR", name: "Mauritania", default_timezone: "Africa/Nouakchott", default_calendar_system: "hijri" },
+  { code: "MU", name: "Mauritius", default_timezone: "Indian/Mauritius", default_calendar_system: "gregorian" },
+  { code: "FM", name: "Micronesia", default_timezone: "Pacific/Chuuk", default_calendar_system: "gregorian" },
+  { code: "MD", name: "Moldova", default_timezone: "Europe/Chisinau", default_calendar_system: "gregorian" },
+  { code: "MC", name: "Monaco", default_timezone: "Europe/Monaco", default_calendar_system: "gregorian" },
+  { code: "ME", name: "Montenegro", default_timezone: "Europe/Podgorica", default_calendar_system: "gregorian" },
+  { code: "MZ", name: "Mozambique", default_timezone: "Africa/Maputo", default_calendar_system: "gregorian" },
+  { code: "NA", name: "Namibia", default_timezone: "Africa/Windhoek", default_calendar_system: "gregorian" },
+  { code: "NR", name: "Nauru", default_timezone: "Pacific/Nauru", default_calendar_system: "gregorian" },
+  { code: "NI", name: "Nicaragua", default_timezone: "America/Managua", default_calendar_system: "gregorian" },
+  { code: "NE", name: "Niger", default_timezone: "Africa/Niamey", default_calendar_system: "gregorian" },
+  { code: "NU", name: "Niue", default_timezone: "Pacific/Niue", default_calendar_system: "gregorian" },
+  { code: "MK", name: "North Macedonia", default_timezone: "Europe/Skopje", default_calendar_system: "gregorian" },
+  { code: "PW", name: "Palau", default_timezone: "Pacific/Palau", default_calendar_system: "gregorian" },
+  { code: "PS", name: "Palestine", default_timezone: "Asia/Gaza", default_calendar_system: "gregorian" },
+  { code: "PA", name: "Panama", default_timezone: "America/Panama", default_calendar_system: "gregorian" },
+  { code: "PG", name: "Papua New Guinea", default_timezone: "Pacific/Port_Moresby", default_calendar_system: "gregorian" },
+  { code: "PY", name: "Paraguay", default_timezone: "America/Asuncion", default_calendar_system: "gregorian" },
+  { code: "PR", name: "Puerto Rico", default_timezone: "America/Puerto_Rico", default_calendar_system: "gregorian" },
+  { code: "RO", name: "Romania", default_timezone: "Europe/Bucharest", default_calendar_system: "gregorian" },
+  { code: "RW", name: "Rwanda", default_timezone: "Africa/Kigali", default_calendar_system: "gregorian" },
+  { code: "KN", name: "Saint Kitts and Nevis", default_timezone: "America/St_Kitts", default_calendar_system: "gregorian" },
+  { code: "LC", name: "Saint Lucia", default_timezone: "America/St_Lucia", default_calendar_system: "gregorian" },
+  { code: "VC", name: "Saint Vincent and the Grenadines", default_timezone: "America/St_Vincent", default_calendar_system: "gregorian" },
+  { code: "WS", name: "Samoa", default_timezone: "Pacific/Apia", default_calendar_system: "gregorian" },
+  { code: "SM", name: "San Marino", default_timezone: "Europe/San_Marino", default_calendar_system: "gregorian" },
+  { code: "ST", name: "Sao Tome and Principe", default_timezone: "Africa/Sao_Tome", default_calendar_system: "gregorian" },
+  { code: "RS", name: "Serbia", default_timezone: "Europe/Belgrade", default_calendar_system: "gregorian" },
+  { code: "SC", name: "Seychelles", default_timezone: "Indian/Mahe", default_calendar_system: "gregorian" },
+  { code: "SL", name: "Sierra Leone", default_timezone: "Africa/Freetown", default_calendar_system: "gregorian" },
+  { code: "SK", name: "Slovakia", default_timezone: "Europe/Bratislava", default_calendar_system: "gregorian" },
+  { code: "SI", name: "Slovenia", default_timezone: "Europe/Ljubljana", default_calendar_system: "gregorian" },
+  { code: "SB", name: "Solomon Islands", default_timezone: "Pacific/Guadalcanal", default_calendar_system: "gregorian" },
+  { code: "SO", name: "Somalia", default_timezone: "Africa/Mogadishu", default_calendar_system: "hijri" },
+  { code: "SS", name: "South Sudan", default_timezone: "Africa/Juba", default_calendar_system: "gregorian" },
+  { code: "SD", name: "Sudan", default_timezone: "Africa/Khartoum", default_calendar_system: "hijri" },
+  { code: "SR", name: "Suriname", default_timezone: "America/Paramaribo", default_calendar_system: "gregorian" },
+  { code: "SY", name: "Syria", default_timezone: "Asia/Damascus", default_calendar_system: "gregorian" },
+  { code: "TW", name: "Taiwan", default_timezone: "Asia/Taipei", default_calendar_system: "chinese_lunisolar" },
+  { code: "TJ", name: "Tajikistan", default_timezone: "Asia/Dushanbe", default_calendar_system: "gregorian" },
+  { code: "TL", name: "Timor-Leste", default_timezone: "Asia/Dili", default_calendar_system: "gregorian" },
+  { code: "TG", name: "Togo", default_timezone: "Africa/Lome", default_calendar_system: "gregorian" },
+  { code: "TO", name: "Tonga", default_timezone: "Pacific/Tongatapu", default_calendar_system: "gregorian" },
+  { code: "TT", name: "Trinidad and Tobago", default_timezone: "America/Port_of_Spain", default_calendar_system: "gregorian" },
+  { code: "TN", name: "Tunisia", default_timezone: "Africa/Tunis", default_calendar_system: "gregorian" },
+  { code: "TM", name: "Turkmenistan", default_timezone: "Asia/Ashgabat", default_calendar_system: "gregorian" },
+  { code: "TV", name: "Tuvalu", default_timezone: "Pacific/Funafuti", default_calendar_system: "gregorian" },
+  { code: "UG", name: "Uganda", default_timezone: "Africa/Kampala", default_calendar_system: "gregorian" },
+  { code: "UY", name: "Uruguay", default_timezone: "America/Montevideo", default_calendar_system: "gregorian" },
+  { code: "UZ", name: "Uzbekistan", default_timezone: "Asia/Tashkent", default_calendar_system: "gregorian" },
+  { code: "VU", name: "Vanuatu", default_timezone: "Pacific/Efate", default_calendar_system: "gregorian" },
+  { code: "VA", name: "Vatican City", default_timezone: "Europe/Vatican", default_calendar_system: "gregorian" },
+  { code: "VE", name: "Venezuela", default_timezone: "America/Caracas", default_calendar_system: "gregorian" },
+  { code: "EH", name: "Western Sahara", default_timezone: "Africa/El_Aaiun", default_calendar_system: "gregorian" },
+  { code: "YE", name: "Yemen", default_timezone: "Asia/Aden", default_calendar_system: "hijri" },
+  { code: "ZM", name: "Zambia", default_timezone: "Africa/Lusaka", default_calendar_system: "gregorian" },
+  { code: "ZW", name: "Zimbabwe", default_timezone: "Africa/Harare", default_calendar_system: "gregorian" },
+  { code: "FO", name: "Faroe Islands", default_timezone: "Atlantic/Faroe", default_calendar_system: "gregorian" },
+  { code: "CW", name: "Curaçao", default_timezone: "America/Curacao", default_calendar_system: "gregorian" },
+  { code: "AX", name: "Åland Islands", default_timezone: "Europe/Mariehamn", default_calendar_system: "gregorian" },
+  { code: "XK", name: "Kosovo", default_timezone: "Europe/Belgrade", default_calendar_system: "gregorian" },
+  { code: "CK", name: "Cook Islands", default_timezone: "Pacific/Rarotonga", default_calendar_system: "gregorian" },
 ];
 
 export const INDIA_STATES_AND_UTS: Array<{ code: string; name: string; type: string }> = [
@@ -173,38 +307,322 @@ export const US_MAJOR_STATES = [
   { code: "AL", name: "Alabama" },
   { code: "AK", name: "Alaska" },
   { code: "AZ", name: "Arizona" },
+  { code: "AR", name: "Arkansas" },
   { code: "CA", name: "California" },
   { code: "CO", name: "Colorado" },
+  { code: "CT", name: "Connecticut" },
+  { code: "DE", name: "Delaware" },
+  { code: "DC", name: "District of Columbia" },
   { code: "FL", name: "Florida" },
   { code: "GA", name: "Georgia" },
   { code: "HI", name: "Hawaii" },
+  { code: "ID", name: "Idaho" },
   { code: "IL", name: "Illinois" },
+  { code: "IN", name: "Indiana" },
+  { code: "IA", name: "Iowa" },
+  { code: "KS", name: "Kansas" },
+  { code: "KY", name: "Kentucky" },
   { code: "LA", name: "Louisiana" },
+  { code: "ME", name: "Maine" },
+  { code: "MD", name: "Maryland" },
   { code: "MA", name: "Massachusetts" },
+  { code: "MI", name: "Michigan" },
+  { code: "MN", name: "Minnesota" },
+  { code: "MS", name: "Mississippi" },
+  { code: "MO", name: "Missouri" },
+  { code: "MT", name: "Montana" },
+  { code: "NE", name: "Nebraska" },
+  { code: "NV", name: "Nevada" },
+  { code: "NH", name: "New Hampshire" },
+  { code: "NJ", name: "New Jersey" },
   { code: "NM", name: "New Mexico" },
   { code: "NY", name: "New York" },
   { code: "NC", name: "North Carolina" },
+  { code: "ND", name: "North Dakota" },
+  { code: "OH", name: "Ohio" },
+  { code: "OK", name: "Oklahoma" },
+  { code: "OR", name: "Oregon" },
   { code: "PA", name: "Pennsylvania" },
+  { code: "RI", name: "Rhode Island" },
+  { code: "SC", name: "South Carolina" },
+  { code: "SD", name: "South Dakota" },
+  { code: "TN", name: "Tennessee" },
   { code: "TX", name: "Texas" },
+  { code: "UT", name: "Utah" },
+  { code: "VT", name: "Vermont" },
+  { code: "VA", name: "Virginia" },
   { code: "WA", name: "Washington" },
+  { code: "WV", name: "West Virginia" },
+  { code: "WI", name: "Wisconsin" },
+  { code: "WY", name: "Wyoming" },
 ];
 
 export const COUNTRY_NAME_TO_CODE: Record<string, string> = Object.fromEntries(
-  SEED_COUNTRIES.map((c) => [c.name.toLowerCase(), c.code])
+  SEED_COUNTRIES.flatMap((c) => [
+    [c.name.toLowerCase(), c.code],
+    [normalizeCountryLookup(c.name), c.code],
+  ])
 );
+
+const COUNTRY_ALIASES: Record<string, string> = {
+  usa: "US",
+  "united states of america": "US",
+  "united states (usa)": "US",
+  uk: "GB",
+  "great britain": "GB",
+  britain: "GB",
+  uae: "AE",
+  "south korea": "KR",
+  "republic of korea": "KR",
+  "north korea / dpr korea": "KP",
+  "dpr korea": "KP",
+  "democratic people's republic of korea": "KP",
+  "the gambia": "GM",
+  gambia: "GM",
+  "czech republic": "CZ",
+  "cote d'ivoire": "CI",
+  "ivory coast": "CI",
+  "timor-leste": "TL",
+  "east timor": "TL",
+  "federated states of micronesia": "FM",
+  "micronesia (federated states of)": "FM",
+  "türkiye": "TR",
+  turkiye: "TR",
+  "republic of turkiye": "TR",
+  "taiwan — additional country / jurisdiction calendar": "TW",
+  "chinese taipei": "TW",
+  "palestinian territories": "PS",
+  "palestinian territories — local and religious calendar leads": "PS",
+  palestine: "PS",
+  "state of palestine": "PS",
+  "congo (republic of the congo)": "CG",
+  "republic of the congo": "CG",
+  "congo-brazzaville": "CG",
+  "democratic republic of the congo": "CD",
+  "dr congo": "CD",
+  "congo (kinshasa)": "CD",
+  "cape verde": "CV",
+  "sao tome and principe": "ST",
+  "vatican city / holy see": "VA",
+  "vatican city": "VA",
+  "holy see": "VA",
+  "brunei darussalam": "BN",
+  "lao pdr": "LA",
+  "russian federation": "RU",
+  "viet nam": "VN",
+  "republic of moldova": "MD",
+  "united republic of tanzania": "TZ",
+  "plurinational state of bolivia": "BO",
+  "bolivarian republic of venezuela": "VE",
+  "islamic republic of iran": "IR",
+  macedonia: "MK",
+  swaziland: "SZ",
+  "the netherlands": "NL",
+  "the bahamas": "BS",
+  "turks and caicos": "TC",
+  "cape verde islands": "CV",
+};
+
+const NORMALIZED_COUNTRY_ALIASES: Record<string, string> = Object.fromEntries(
+  Object.entries(COUNTRY_ALIASES).map(([k, v]) => [normalizeCountryLookup(k), v])
+);
+
+function normalizeCountryLookup(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘`]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/\.$/, "");
+}
 
 export function resolveCountryCode(name: string | null | undefined): string | null {
   if (!name) return null;
-  const cleaned = name.trim().toLowerCase();
+  const cleaned = normalizeCountryLookup(name);
   if (COUNTRY_NAME_TO_CODE[cleaned]) return COUNTRY_NAME_TO_CODE[cleaned]!;
-  if (cleaned === "usa" || cleaned === "united states of america") return "US";
-  if (cleaned === "uk" || cleaned === "great britain") return "GB";
-  if (cleaned === "uae") return "AE";
-  if (cleaned === "south korea" || cleaned === "republic of korea") return "KR";
-  if (cleaned === "the gambia" || cleaned === "gambia") return "GM";
-  if (cleaned === "czech republic") return "CZ";
+  if (NORMALIZED_COUNTRY_ALIASES[cleaned]) return NORMALIZED_COUNTRY_ALIASES[cleaned]!;
+  // Try "HEADING — suffix" forms by taking the part before an em dash.
+  const dashIdx = cleaned.indexOf(" — ");
+  if (dashIdx > 0) {
+    const prefix = cleaned.slice(0, dashIdx).trim();
+    if (COUNTRY_NAME_TO_CODE[prefix]) return COUNTRY_NAME_TO_CODE[prefix]!;
+    if (NORMALIZED_COUNTRY_ALIASES[prefix]) return NORMALIZED_COUNTRY_ALIASES[prefix]!;
+  }
+  // Parenthetical form: "CONGO (REPUBLIC OF THE CONGO)"
+  const paren = cleaned.match(/^([a-z][a-z .'-]+)\s*\(([^)]+)\)$/);
+  if (paren) {
+    const inner = paren[2]!.trim();
+    if (COUNTRY_NAME_TO_CODE[inner]) return COUNTRY_NAME_TO_CODE[inner]!;
+    if (NORMALIZED_COUNTRY_ALIASES[inner]) return NORMALIZED_COUNTRY_ALIASES[inner]!;
+    const outer = paren[1]!.trim();
+    if (COUNTRY_NAME_TO_CODE[outer]) return COUNTRY_NAME_TO_CODE[outer]!;
+    if (NORMALIZED_COUNTRY_ALIASES[outer]) return NORMALIZED_COUNTRY_ALIASES[outer]!;
+  }
   return null;
 }
+
+const COUNTRY_TEXT_ALIASES: Array<[string, string]> = (() => {
+  const entries: Array<[string, string]> = [];
+  for (const c of SEED_COUNTRIES) {
+    if (c.code === "EU" || c.code === "AN") continue;
+    entries.push([c.name.toLowerCase(), c.code]);
+    entries.push([normalizeCountryLookup(c.name), c.code]);
+  }
+  for (const [alias, code] of Object.entries(COUNTRY_ALIASES)) {
+    if (alias.includes(" — ")) continue;
+    entries.push([alias, code]);
+    entries.push([normalizeCountryLookup(alias), code]);
+  }
+  const extra: Array<[string, string]> = [
+    ["côte d'ivoire", "CI"],
+    ["cote d'ivoire", "CI"],
+    ["türkiye", "TR"],
+    ["turkiye", "TR"],
+    ["são tomé and príncipe", "ST"],
+    ["sao tome and principe", "ST"],
+    ["curaçao", "CW"],
+    ["czechia", "CZ"],
+    ["czech republic", "CZ"],
+    ["democratic republic of the congo", "CD"],
+    ["republic of the congo", "CG"],
+    ["federated states of micronesia", "FM"],
+    ["timor-leste", "TL"],
+    ["cape verde", "CV"],
+    ["cabo verde", "CV"],
+    ["vatican city", "VA"],
+    ["holy see", "VA"],
+    ["palestinian territories", "PS"],
+    ["palestine", "PS"],
+    ["north korea", "KP"],
+    ["south korea", "KR"],
+    ["russia", "RU"],
+    ["vietnam", "VN"],
+    ["laos", "LA"],
+    ["brunei", "BN"],
+    ["syria", "SY"],
+    ["moldova", "MD"],
+    ["tanzania", "TZ"],
+    ["bolivia", "BO"],
+    ["venezuela", "VE"],
+    ["iran", "IR"],
+    ["macedonia", "MK"],
+    ["eswatini", "SZ"],
+    ["swaziland", "SZ"],
+    ["bosnia and herzegovina", "BA"],
+    ["trinidad and tobago", "TT"],
+    ["antigua and barbuda", "AG"],
+    ["saint kitts and nevis", "KN"],
+    ["saint lucia", "LC"],
+    ["saint vincent and the grenadines", "VC"],
+    ["são tomé and príncipe", "ST"],
+    ["myanmar", "MM"],
+    ["burma", "MM"],
+    ["united states", "US"],
+    ["united kingdom", "GB"],
+    ["united arab emirates", "AE"],
+    ["saudi arabia", "SA"],
+    ["south africa", "ZA"],
+    ["new zealand", "NZ"],
+    ["sri lanka", "LK"],
+    ["papua new guinea", "PG"],
+    ["equatorial guinea", "GQ"],
+    ["guinea-bissau", "GW"],
+    ["dominican republic", "DO"],
+    ["central african republic", "CF"],
+    ["south sudan", "SS"],
+    ["el salvador", "SV"],
+    ["costa rica", "CR"],
+    ["puerto rico", "PR"],
+    ["solomon islands", "SB"],
+    ["marshall islands", "MH"],
+    ["faroe islands", "FO"],
+    ["greenland", "GL"],
+  ];
+  entries.push(
+    ...extra.map(
+      ([alias, code]): [string, string] => [normalizeCountryLookup(alias), code]
+    ),
+    ...extra
+  );
+  // Deduplicate by alias, keeping first, then sort longest first for scanning.
+  const seen = new Set<string>();
+  const unique: Array<[string, string]> = [];
+  for (const [alias, code] of entries) {
+    const norm = normalizeCountryLookup(alias);
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    unique.push([norm, code]);
+  }
+  return unique.sort((a, b) => b[0].length - a[0].length);
+})();
+
+function normalizeTextForCountry(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, " ");
+}
+
+export function resolveCountryFromText(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const lower = normalizeTextForCountry(text);
+  for (const [alias, code] of COUNTRY_TEXT_ALIASES) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, "i");
+    if (re.test(lower)) return code;
+  }
+  return null;
+}
+
+export function resolveCountryFromTextAll(text: string | null | undefined): string[] {
+  if (!text) return [];
+  const lower = normalizeTextForCountry(text);
+  const found: string[] = [];
+  for (const [alias, code] of COUNTRY_TEXT_ALIASES) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, "i");
+    if (re.test(lower) && !found.includes(code)) found.push(code);
+  }
+  return found;
+}
+
+const EXTRA_REGION_SEEDS: Array<{
+  country_code: string;
+  admin1_code: string;
+  name: string;
+  region_type: string;
+  default_timezone: string;
+}> = [
+  { country_code: "CA", admin1_code: "AB", name: "Alberta", region_type: "province", default_timezone: "America/Edmonton" },
+  { country_code: "CA", admin1_code: "BC", name: "British Columbia", region_type: "province", default_timezone: "America/Vancouver" },
+  { country_code: "CA", admin1_code: "MB", name: "Manitoba", region_type: "province", default_timezone: "America/Winnipeg" },
+  { country_code: "CA", admin1_code: "NB", name: "New Brunswick", region_type: "province", default_timezone: "America/Moncton" },
+  { country_code: "CA", admin1_code: "NL", name: "Newfoundland and Labrador", region_type: "province", default_timezone: "America/St_Johns" },
+  { country_code: "CA", admin1_code: "NS", name: "Nova Scotia", region_type: "province", default_timezone: "America/Halifax" },
+  { country_code: "CA", admin1_code: "NT", name: "Northwest Territories", region_type: "territory", default_timezone: "America/Yellowknife" },
+  { country_code: "CA", admin1_code: "NU", name: "Nunavut", region_type: "territory", default_timezone: "America/Iqaluit" },
+  { country_code: "CA", admin1_code: "ON", name: "Ontario", region_type: "province", default_timezone: "America/Toronto" },
+  { country_code: "CA", admin1_code: "PE", name: "Prince Edward Island", region_type: "province", default_timezone: "America/Halifax" },
+  { country_code: "CA", admin1_code: "QC", name: "Quebec", region_type: "province", default_timezone: "America/Toronto" },
+  { country_code: "CA", admin1_code: "SK", name: "Saskatchewan", region_type: "province", default_timezone: "America/Regina" },
+  { country_code: "CA", admin1_code: "YT", name: "Yukon", region_type: "territory", default_timezone: "America/Whitehorse" },
+  { country_code: "AU", admin1_code: "ACT", name: "Australian Capital Territory", region_type: "territory", default_timezone: "Australia/Sydney" },
+  { country_code: "AU", admin1_code: "NSW", name: "New South Wales", region_type: "state", default_timezone: "Australia/Sydney" },
+  { country_code: "AU", admin1_code: "NT", name: "Northern Territory", region_type: "territory", default_timezone: "Australia/Darwin" },
+  { country_code: "AU", admin1_code: "QLD", name: "Queensland", region_type: "state", default_timezone: "Australia/Brisbane" },
+  { country_code: "AU", admin1_code: "SA", name: "South Australia", region_type: "state", default_timezone: "Australia/Adelaide" },
+  { country_code: "AU", admin1_code: "TAS", name: "Tasmania", region_type: "state", default_timezone: "Australia/Hobart" },
+  { country_code: "AU", admin1_code: "VIC", name: "Victoria", region_type: "state", default_timezone: "Australia/Melbourne" },
+  { country_code: "AU", admin1_code: "WA", name: "Western Australia", region_type: "state", default_timezone: "Australia/Perth" },
+  { country_code: "GB", admin1_code: "ENG", name: "England", region_type: "nation", default_timezone: "Europe/London" },
+  { country_code: "GB", admin1_code: "NIR", name: "Northern Ireland", region_type: "nation", default_timezone: "Europe/London" },
+  { country_code: "GB", admin1_code: "SCT", name: "Scotland", region_type: "nation", default_timezone: "Europe/London" },
+  { country_code: "GB", admin1_code: "WLS", name: "Wales", region_type: "nation", default_timezone: "Europe/London" },
+];
 
 export async function ensureBaseGeographySeeded(): Promise<{
   countries: number;
@@ -213,9 +631,12 @@ export async function ensureBaseGeographySeeded(): Promise<{
 }> {
   const admin = createSupabaseAdminClient();
 
-  await admin
+  const countriesRes = await admin
     .from("countries")
     .upsert(SEED_COUNTRIES, { onConflict: "code" });
+  if (countriesRes.error) {
+    throw new Error(`Failed to seed countries: ${countriesRes.error.message}`);
+  }
 
   const regionRows: Database["public"]["Tables"]["administrative_regions"]["Insert"][] = [
     ...INDIA_STATES_AND_UTS.map((s) => ({
@@ -232,48 +653,53 @@ export async function ensureBaseGeographySeeded(): Promise<{
       region_type: "state",
       default_timezone: "America/New_York",
     })),
-    { country_code: "CA", admin1_code: "ON", name: "Ontario", region_type: "province", default_timezone: "America/Toronto" },
-    { country_code: "CA", admin1_code: "QC", name: "Quebec", region_type: "province", default_timezone: "America/Toronto" },
-    { country_code: "CA", admin1_code: "BC", name: "British Columbia", region_type: "province", default_timezone: "America/Vancouver" },
-    { country_code: "CA", admin1_code: "AB", name: "Alberta", region_type: "province", default_timezone: "America/Edmonton" },
-    { country_code: "AU", admin1_code: "NSW", name: "New South Wales", region_type: "state", default_timezone: "Australia/Sydney" },
-    { country_code: "AU", admin1_code: "VIC", name: "Victoria", region_type: "state", default_timezone: "Australia/Melbourne" },
-    { country_code: "AU", admin1_code: "QLD", name: "Queensland", region_type: "state", default_timezone: "Australia/Brisbane" },
-    { country_code: "GB", admin1_code: "ENG", name: "England", region_type: "nation", default_timezone: "Europe/London" },
-    { country_code: "GB", admin1_code: "SCT", name: "Scotland", region_type: "nation", default_timezone: "Europe/London" },
-    { country_code: "GB", admin1_code: "WLS", name: "Wales", region_type: "nation", default_timezone: "Europe/London" },
-    { country_code: "GB", admin1_code: "NIR", name: "Northern Ireland", region_type: "nation", default_timezone: "Europe/London" },
+    ...EXTRA_REGION_SEEDS,
   ];
 
-  await admin
+  const regionsRes = await admin
     .from("administrative_regions")
     .upsert(regionRows, { onConflict: "country_code,admin1_code" });
+  if (regionsRes.error) {
+    throw new Error(
+      `Failed to seed administrative regions: ${regionsRes.error.message}`
+    );
+  }
 
-  const { data: tnRegion } = await admin
+  const tnRegionRes = await admin
     .from("administrative_regions")
     .select("id")
     .eq("country_code", "IN")
     .eq("admin1_code", "TN")
-    .single();
-
-  if (tnRegion) {
-    await admin.from("districts").upsert(
-      TAMIL_NADU_DISTRICTS.map((d) => ({
-        country_code: "IN",
-        region_id: tnRegion.id,
-        admin2_code: d.code,
-        name: d.name,
-        active: true,
-        notes:
-          d.code === "KKL"
-            ? "Formed 2019 from Villupuram district; includes Koovagam & Ulundurpet."
-            : null,
-      })),
-      { onConflict: "country_code,region_id,admin2_code" }
+    .maybeSingle();
+  if (tnRegionRes.error) {
+    throw new Error(
+      `Failed to load Tamil Nadu region: ${tnRegionRes.error.message}`
     );
   }
+  const tnRegion = tnRegionRes.data;
+  if (!tnRegion) {
+    throw new Error("Tamil Nadu region missing after seeding");
+  }
 
-  await admin.from("global_calendars").upsert(
+  const districtsRes = await admin.from("districts").upsert(
+    TAMIL_NADU_DISTRICTS.map((d) => ({
+      country_code: "IN",
+      region_id: tnRegion.id,
+      admin2_code: d.code,
+      name: d.name,
+      active: true,
+      notes:
+        d.code === "KKL"
+          ? "Formed 2019 from Villupuram district; includes Koovagam & Ulundurpet."
+          : null,
+    })),
+    { onConflict: "country_code,region_id,admin2_code" }
+  );
+  if (districtsRes.error) {
+    throw new Error(`Failed to seed Tamil Nadu districts: ${districtsRes.error.message}`);
+  }
+
+  const calendarsRes = await admin.from("global_calendars").upsert(
     [
       {
         slug: "global-un-observances",
@@ -303,12 +729,17 @@ export async function ensureBaseGeographySeeded(): Promise<{
         description: "Notified Tamil Nadu public holidays and district temple/cultural festivals",
         calendar_type: "state",
         country_code: "IN",
-        region_id: tnRegion?.id ?? null,
+        region_id: tnRegion.id,
         default_calendar_system: "tamil",
       },
     ],
     { onConflict: "slug" }
   );
+  if (calendarsRes.error) {
+    throw new Error(
+      `Failed to seed global calendars: ${calendarsRes.error.message}`
+    );
+  }
 
   return {
     countries: SEED_COUNTRIES.length,

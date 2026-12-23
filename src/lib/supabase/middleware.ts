@@ -4,8 +4,6 @@ import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
 import { getPortalConfig } from "@/lib/admin/portal-config";
 import type { Database } from "@/types/database";
 
-const ADMIN_SESSION_COOKIE = "innet_admin_session";
-
 const PUBLIC_AUTH_PREFIXES = [
   "/login",
   "/forgot-password",
@@ -94,47 +92,6 @@ function buildRedirectUrl(
   return url;
 }
 
-async function hasValidAdminCookieSignatureEdge(
-  cookieValue: string | undefined
-): Promise<boolean> {
-  if (!cookieValue) return false;
-  const idx = cookieValue.lastIndexOf(".");
-  if (idx <= 0) return false;
-  const payload = cookieValue.slice(0, idx);
-  const sigB64 = cookieValue.slice(idx + 1);
-  const baseSecret =
-    process.env.ADMIN_SESSION_SECRET?.trim() ||
-    process.env.INTEGRATION_ENCRYPTION_KEY?.trim() ||
-    process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "dev-only-admin-session-secret";
-  try {
-    const enc = new TextEncoder();
-    const secretHash = await crypto.subtle.digest(
-      "SHA-256",
-      enc.encode(`innet-admin-session-hmac:${baseSecret}`)
-    );
-    const hmacKey = await crypto.subtle.importKey(
-      "raw",
-      secretHash,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-    const normalized = sigB64.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
-    const sigBytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-    return await crypto.subtle.verify(
-      "HMAC",
-      hmacKey,
-      sigBytes,
-      enc.encode(payload)
-    );
-  } catch {
-    return false;
-  }
-}
-
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
 
@@ -168,29 +125,27 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return NextResponse.next({ request });
   }
 
-  // Maintenance mode check (admin session & secret portal bypass)
-  if (portalConfig.maintenanceMode.enabled && pathname !== "/maintenance") {
-    const adminBypass = await hasValidAdminCookieSignatureEdge(
-      request.cookies.get(ADMIN_SESSION_COOKIE)?.value
-    );
-    if (!adminBypass) {
-      if (pathname.startsWith("/api/")) {
-        return NextResponse.json(
-          {
-            error: portalConfig.maintenanceMode.message,
-            expected_restore: portalConfig.maintenanceMode.expected_restore,
-          },
-          { status: 503 }
-        );
-      }
-      return NextResponse.rewrite(new URL("/maintenance", request.url), {
-        status: 503,
-      });
-    }
-  }
-
+  // Machine/API-key callers (cron, webhooks, OAuth callbacks, inbound,
+  // public APIs) and admin APIs must remain reachable during maintenance so
+  // integrations keep working and administrators can disable maintenance.
   if (isApiKeyPath(pathname)) {
     return NextResponse.next({ request });
+  }
+
+  // Maintenance mode check (public pages only; secret portal already bypassed)
+  if (portalConfig.maintenanceMode.enabled && pathname !== "/maintenance") {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        {
+          error: portalConfig.maintenanceMode.message,
+          expected_restore: portalConfig.maintenanceMode.expected_restore,
+        },
+        { status: 503 }
+      );
+    }
+    return NextResponse.rewrite(new URL("/maintenance", request.url), {
+      status: 503,
+    });
   }
 
   if (!isSupabaseConfigured()) {

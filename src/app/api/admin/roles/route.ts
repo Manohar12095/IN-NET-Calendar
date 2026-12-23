@@ -8,6 +8,7 @@ import {
 import {
   ADMIN_PERMISSIONS,
   ADMIN_SIDEBAR_ITEMS,
+  ROLE_RANK,
 } from "@/lib/admin/permissions";
 import {
   getPortalConfig,
@@ -82,6 +83,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (ROLE_RANK[parsed.data.role] > ROLE_RANK[gate.admin.role]) {
+    return noStoreJson(
+      { error: "Cannot create an administrator with a higher role than your own." },
+      { status: 403 }
+    );
+  }
+
   const passwordHash = await hashAdminPasswordAppLevel(parsed.data.password);
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin
@@ -132,22 +140,58 @@ export async function PATCH(request: Request) {
     const schema = z.object({
       action: z.literal("update_role_permissions"),
       role: z.enum(["viewer", "editor", "admin"]),
-      permission_keys: z.array(z.string()).max(60),
+      permission_keys: z.array(z.enum(ADMIN_PERMISSIONS)).max(60),
     });
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return noStoreJson({ error: "Invalid role permissions payload" }, { status: 400 });
 
-    await admin
+    const nextKeys = Array.from(new Set(parsed.data.permission_keys));
+    const { data: existingRows, error: existingError } = await admin
       .from("admin_role_permissions")
-      .delete()
+      .select("permission_key")
       .eq("role", parsed.data.role);
-    if (parsed.data.permission_keys.length > 0) {
-      await admin.from("admin_role_permissions").insert(
-        parsed.data.permission_keys.map((key) => ({
-          role: parsed.data.role,
-          permission_key: key,
-        }))
+    if (existingError) {
+      return noStoreJson(
+        { error: "Unable to load current role permissions." },
+        { status: 500 }
       );
+    }
+
+    const nextKeySet = new Set<string>(nextKeys);
+    const keysToDelete = (existingRows ?? [])
+      .map((r) => r.permission_key)
+      .filter((k) => !nextKeySet.has(k));
+
+    if (nextKeys.length > 0) {
+      const { error: upsertError } = await admin
+        .from("admin_role_permissions")
+        .upsert(
+          nextKeys.map((key) => ({
+            role: parsed.data.role,
+            permission_key: key,
+          })),
+          { onConflict: "role,permission_key", ignoreDuplicates: true }
+        );
+      if (upsertError) {
+        return noStoreJson(
+          { error: "Unable to save role permissions." },
+          { status: 500 }
+        );
+      }
+    }
+
+    if (keysToDelete.length > 0) {
+      const { error: deleteError } = await admin
+        .from("admin_role_permissions")
+        .delete()
+        .eq("role", parsed.data.role)
+        .in("permission_key", keysToDelete);
+      if (deleteError) {
+        return noStoreJson(
+          { error: "Unable to remove revoked role permissions." },
+          { status: 500 }
+        );
+      }
     }
 
     await recordAdminAuditLog({
@@ -156,7 +200,7 @@ export async function PATCH(request: Request) {
       action: "admin_role.permissions.update",
       module: "roles",
       targetId: parsed.data.role,
-      after: { count: parsed.data.permission_keys.length },
+      after: { count: nextKeys.length, keys: nextKeys },
     });
 
     return noStoreJson({ ok: true });
@@ -165,13 +209,18 @@ export async function PATCH(request: Request) {
   if (raw?.action === "update_sidebar_config") {
     const schema = z.object({
       action: z.literal("update_sidebar_config"),
-      hiddenItems: z.array(z.string()).default([]),
-      roleOverrides: z.record(z.string(), z.array(z.string())).default({}),
+      hiddenItems: z.array(z.string().trim().min(1).max(80)).max(100).default([]),
+      roleOverrides: z
+        .record(
+          z.enum(["viewer", "editor", "admin", "superadmin"]),
+          z.array(z.string().trim().min(1).max(80)).max(100)
+        )
+        .default({ viewer: [], editor: [], admin: [], superadmin: [] }),
     });
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return noStoreJson({ error: "Invalid sidebar config" }, { status: 400 });
 
-    await admin
+    const { error: sidebarError } = await admin
       .from("system_settings")
       .update({
         sidebar_config: {
@@ -180,6 +229,12 @@ export async function PATCH(request: Request) {
         } as Json,
       })
       .eq("key", "default");
+    if (sidebarError) {
+      return noStoreJson(
+        { error: "Unable to update sidebar configuration." },
+        { status: 500 }
+      );
+    }
     invalidatePortalConfigCache();
 
     await recordAdminAuditLog({
@@ -204,14 +259,80 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return noStoreJson({ error: "Invalid admin update payload" }, { status: 400 });
 
   const { id, new_password, ...fields } = parsed.data;
-  const patch: Database["public"]["Tables"]["admin_users"]["Update"] = {
-    role: fields.role,
-    is_active: fields.is_active,
-    display_name: fields.display_name,
-    sidebar_visibility: fields.sidebar_visibility as Json | undefined,
-  };
+  const { data: target, error: targetError } = await admin
+    .from("admin_users")
+    .select("id, login_id, role, is_active")
+    .eq("id", id)
+    .maybeSingle();
+  if (targetError) {
+    return noStoreJson(
+      { error: "Unable to load target administrator." },
+      { status: 500 }
+    );
+  }
+  if (!target) {
+    return noStoreJson({ error: "Administrator not found" }, { status: 404 });
+  }
+  if (ROLE_RANK[target.role] > ROLE_RANK[gate.admin.role]) {
+    return noStoreJson(
+      { error: "Cannot modify an administrator with a higher role than your own." },
+      { status: 403 }
+    );
+  }
+  if (
+    fields.role &&
+    ROLE_RANK[fields.role] > ROLE_RANK[gate.admin.role]
+  ) {
+    return noStoreJson(
+      { error: "Cannot assign a role higher than your own." },
+      { status: 403 }
+    );
+  }
+
+  const demotingSuperadmin =
+    target.role === "superadmin" &&
+    fields.role !== undefined &&
+    fields.role !== "superadmin";
+  const deactivating = fields.is_active === false;
+  if (
+    target.role === "superadmin" &&
+    target.is_active &&
+    (demotingSuperadmin || deactivating)
+  ) {
+    const { count: otherActiveSuperadmins, error: countError } = await admin
+      .from("admin_users")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "superadmin")
+      .eq("is_active", true)
+      .neq("id", id);
+    if (countError) {
+      return noStoreJson(
+        { error: "Unable to verify remaining superadministrators." },
+        { status: 500 }
+      );
+    }
+    if ((otherActiveSuperadmins ?? 0) === 0) {
+      return noStoreJson(
+        { error: "Cannot demote or deactivate the last active superadministrator." },
+        { status: 400 }
+      );
+    }
+  }
+
+  const patch: Database["public"]["Tables"]["admin_users"]["Update"] = {};
+  if (fields.role !== undefined) patch.role = fields.role;
+  if (fields.is_active !== undefined) patch.is_active = fields.is_active;
+  if (fields.display_name !== undefined) patch.display_name = fields.display_name;
+  if (fields.sidebar_visibility !== undefined) {
+    patch.sidebar_visibility = fields.sidebar_visibility as Json;
+  }
   if (new_password) {
     patch.password_hash = await hashAdminPasswordAppLevel(new_password);
+    patch.failed_attempts = 0;
+    patch.locked_until = null;
+  }
+  if (Object.keys(patch).length === 0) {
+    return noStoreJson({ error: "No changes supplied" }, { status: 400 });
   }
 
   const { data, error } = await admin
@@ -222,13 +343,39 @@ export async function PATCH(request: Request) {
     .single();
   if (error) return noStoreJson({ error: error.message }, { status: 400 });
 
+  const roleChanged = fields.role !== undefined && fields.role !== target.role;
+  const shouldRevokeSessions =
+    Boolean(new_password) || deactivating || roleChanged;
+  if (shouldRevokeSessions) {
+    const { error: revokeError } = await admin
+      .from("admin_sessions")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("admin_user_id", id)
+      .is("revoked_at", null);
+    if (revokeError) {
+      return noStoreJson(
+        {
+          error:
+            "Administrator was updated, but session revocation failed. Revoke sessions manually.",
+        },
+        { status: 500 }
+      );
+    }
+  }
+
   await recordAdminAuditLog({
     adminUserId: gate.admin.adminUserId,
     adminLoginId: gate.admin.loginId,
     action: "admin_user.update",
     module: "roles",
     targetId: id,
-    after: { role: data.role, is_active: data.is_active },
+    before: { role: target.role, is_active: target.is_active },
+    after: {
+      role: data.role,
+      is_active: data.is_active,
+      password_changed: Boolean(new_password),
+      sessions_revoked: shouldRevokeSessions,
+    },
   });
 
   return noStoreJson({ adminUser: data });

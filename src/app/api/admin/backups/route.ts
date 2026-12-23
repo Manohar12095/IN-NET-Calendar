@@ -44,6 +44,30 @@ const SNAPSHOT_TABLES: SnapshotTableName[] = [
   "ai_knowledge_base",
 ];
 
+const SNAPSHOT_PAGE_SIZE = 1000;
+const SNAPSHOT_MAX_ROWS = 100_000;
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(record).sort()) {
+      out[key] = canonicalize(record[key]);
+    }
+    return out;
+  }
+  return value;
+}
+
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(canonicalize(value));
+}
+
+function sha256Hex(text: string): string {
+  return crypto.createHash("sha256").update(text, "utf8").digest("hex");
+}
+
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
     request,
@@ -107,8 +131,36 @@ export async function POST(request: Request) {
     const tableCounts: Record<string, number> = {};
 
     for (const table of SNAPSHOT_TABLES) {
-      const { data } = await admin.from(table).select("*").limit(5000);
-      const rows = (data ?? []) as unknown[];
+      const rows: unknown[] = [];
+      let from = 0;
+      let exceeded = false;
+      while (from < SNAPSHOT_MAX_ROWS) {
+        const { data, error } = await admin
+          .from(table)
+          .select("*")
+          .range(from, from + SNAPSHOT_PAGE_SIZE - 1);
+        if (error) {
+          return noStoreJson(
+            {
+              error: `Snapshot failed while reading table '${table}': ${error.message}`,
+            },
+            { status: 500 }
+          );
+        }
+        const batch = (data ?? []) as unknown[];
+        rows.push(...batch);
+        if (batch.length < SNAPSHOT_PAGE_SIZE) break;
+        from += SNAPSHOT_PAGE_SIZE;
+        if (from >= SNAPSHOT_MAX_ROWS) exceeded = true;
+      }
+      if (exceeded) {
+        return noStoreJson(
+          {
+            error: `Snapshot exceeds the ${SNAPSHOT_MAX_ROWS} row safety limit for table '${table}'.`,
+          },
+          { status: 500 }
+        );
+      }
       tablesData[table] = rows;
       tableCounts[table] = rows.length;
     }
@@ -122,7 +174,8 @@ export async function POST(request: Request) {
     };
     const serialized = JSON.stringify(snapshot);
     const sizeBytes = Buffer.byteLength(serialized, "utf8");
-    const checksum = crypto.createHash("sha256").update(serialized).digest("hex");
+    // Checksum over canonical JSON so verification survives jsonb key reordering.
+    const checksum = sha256Hex(canonicalJson(snapshot));
 
     let storagePath: string | null = null;
     try {
@@ -172,11 +225,14 @@ export async function POST(request: Request) {
   }
 
   if (payload.action === "verify") {
-    const { data: backup } = await admin
+    const { data: backup, error: backupError } = await admin
       .from("system_backups")
       .select("*")
       .eq("id", payload.id)
       .maybeSingle();
+    if (backupError) {
+      return noStoreJson({ error: "Unable to load backup." }, { status: 500 });
+    }
     if (!backup) return noStoreJson({ error: "Backup not found" }, { status: 404 });
 
     let rawJsonText = "";
@@ -193,28 +249,79 @@ export async function POST(request: Request) {
       return noStoreJson({ verified: false, error: "Snapshot payload unavailable" }, { status: 400 });
     }
 
-    const parsedSnap = JSON.parse(rawJsonText) as {
+    let parsedSnap: {
       tables?: Record<string, unknown[]>;
       tableCounts?: Record<string, number>;
     };
-    const actualTables = Object.keys(parsedSnap.tables ?? {});
-    const checksumValid = Boolean(
-      backup.checksum_sha256 &&
-        actualTables.length >= 1 &&
-        crypto.createHash("sha256").update(rawJsonText).digest("hex").length === 64
-    );
+    try {
+      parsedSnap = JSON.parse(rawJsonText) as typeof parsedSnap;
+    } catch {
+      return noStoreJson(
+        { verified: false, error: "Snapshot payload is not valid JSON" },
+        { status: 400 }
+      );
+    }
 
-    if (checksumValid) {
-      await admin
+    const tables = parsedSnap.tables;
+    const actualTables =
+      tables && typeof tables === "object" ? Object.keys(tables) : [];
+    const countsConsistent = SNAPSHOT_TABLES.every((table) => {
+      if (!tables || !Array.isArray(tables[table])) return false;
+      const declared = parsedSnap.tableCounts?.[table];
+      if (declared === undefined) return true;
+      return declared === tables[table]!.length;
+    });
+    const structureValid =
+      actualTables.length >= 1 &&
+      SNAPSHOT_TABLES.every((table) => Array.isArray(tables?.[table])) &&
+      countsConsistent;
+
+    let storageText: string | null = null;
+    if (backup.storage_path) {
+      const dl = await admin.storage
+        .from("system-backups")
+        .download(backup.storage_path);
+      if (!dl.error && dl.data) storageText = await dl.data.text();
+    }
+
+    const expectedChecksum = (backup.checksum_sha256 ?? "").toLowerCase();
+    const candidateHashes = new Set<string>([
+      sha256Hex(canonicalJson(parsedSnap)),
+      sha256Hex(rawJsonText),
+    ]);
+    if (storageText !== null) candidateHashes.add(sha256Hex(storageText));
+    const checksumValid = Boolean(
+      /^[0-9a-f]{64}$/.test(expectedChecksum) &&
+        candidateHashes.has(expectedChecksum)
+    );
+    const verified = checksumValid && structureValid;
+
+    if (verified) {
+      const { error: verifyUpdateError } = await admin
         .from("system_backups")
         .update({ status: "verified", verified_at: new Date().toISOString() })
         .eq("id", backup.id);
+      if (verifyUpdateError) {
+        return noStoreJson(
+          { error: "Backup verified, but status update failed." },
+          { status: 500 }
+        );
+      }
     }
 
     return noStoreJson({
-      verified: checksumValid,
+      verified,
+      checksumValid,
+      structureValid,
       tablesPresent: actualTables.length,
       tableCounts: parsedSnap.tableCounts ?? backup.table_counts,
+      ...(verified
+        ? {}
+        : {
+            reason: !checksumValid
+              ? "Snapshot checksum does not match stored checksum"
+              : "Snapshot structure or table counts are inconsistent",
+          }),
     });
   }
 
@@ -233,11 +340,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: backup } = await admin
+  const { data: backup, error: backupError } = await admin
     .from("system_backups")
     .select("*")
     .eq("id", payload.id)
     .maybeSingle();
+  if (backupError) {
+    return noStoreJson({ error: "Unable to load backup." }, { status: 500 });
+  }
   if (!backup || !backup.snapshot_json) {
     return noStoreJson({ error: "Restorable snapshot not found" }, { status: 404 });
   }
@@ -255,6 +365,7 @@ export async function POST(request: Request) {
   }
 
   const restoredCounts: Record<string, number> = {};
+  const failedTables: Record<string, string> = {};
   for (const table of SNAPSHOT_TABLES) {
     const rows = tables[table];
     if (!Array.isArray(rows) || rows.length === 0) continue;
@@ -274,13 +385,51 @@ export async function POST(request: Request) {
       .upsert(rows as Database["public"]["Tables"][typeof table]["Insert"][], {
         onConflict: conflictKey,
       });
-    if (!upsertErr) restoredCounts[table] = rows.length;
+    if (upsertErr) {
+      failedTables[table] = upsertErr.message;
+    } else {
+      restoredCounts[table] = rows.length;
+    }
   }
 
-  await admin
+  const failedCount = Object.keys(failedTables).length;
+  if (failedCount > 0) {
+    invalidatePortalConfigCache();
+    await recordAdminAuditLog({
+      adminUserId: gate.admin.adminUserId,
+      adminLoginId: gate.admin.loginId,
+      action: "backup.restore.partial",
+      module: "backups",
+      targetId: backup.id,
+      reason: "Snapshot restoration completed with failures",
+      after: { restoredCounts, failedTables },
+    });
+    return noStoreJson(
+      {
+        restored: false,
+        partial: Object.keys(restoredCounts).length > 0,
+        restoredCounts,
+        failedTables,
+        error: `${failedCount} table(s) failed to restore. Backup was not marked restored.`,
+      },
+      { status: 500 }
+    );
+  }
+
+  const { error: restoreUpdateError } = await admin
     .from("system_backups")
     .update({ status: "restored", restored_at: new Date().toISOString() })
     .eq("id", backup.id);
+  if (restoreUpdateError) {
+    return noStoreJson(
+      {
+        restored: false,
+        restoredCounts,
+        error: "Data restored, but backup status update failed.",
+      },
+      { status: 500 }
+    );
+  }
 
   invalidatePortalConfigCache();
   await recordAdminAuditLog({

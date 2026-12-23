@@ -134,13 +134,18 @@ interface OAuthStatePayload {
 }
 
 function getStateSecret(): string {
-  return (
+  const secret =
     process.env.INTEGRATION_ENCRYPTION_KEY?.trim() ||
     process.env.SUPABASE_SECRET_KEY?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     process.env.CRON_SECRET?.trim() ||
-    "innet-dev-oauth-state"
-  );
+    process.env.ADMIN_SESSION_SECRET?.trim();
+  if (!secret) {
+    throw new Error(
+      "No OAuth state signing secret available. Configure a server-side secret."
+    );
+  }
+  return secret;
 }
 
 export function signOAuthState(userId: string, provider: string): string {

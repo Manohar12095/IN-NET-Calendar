@@ -70,6 +70,15 @@ export function AdminGlobalCalendarWorkspace({
   const [calType, setCalType] = useState("global");
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [importPreview, setImportPreview] = useState<{
+    batchId: string;
+    totalDetected: number;
+    totalNew: number;
+    totalUpdated: number;
+    totalManualReview: number;
+    duplicatesSkipped: number;
+    correctionsApplied: number;
+  } | null>(null);
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -162,32 +171,104 @@ export function AdminGlobalCalendarWorkspace({
     }
   }
 
-  async function runEncyclopediaImport(previewOnly: boolean) {
+  type ImportAction = "preview" | "approve" | "commit" | "reject";
+  interface ImportResponse {
+    message?: string;
+    error?: string;
+    batch?: { id: string; status: string };
+    summary?: {
+      totalDetected?: number;
+      totalNew?: number;
+      totalUpdated?: number;
+      totalManualReview?: number;
+      duplicatesSkipped?: number;
+      correctionsApplied?: number;
+    };
+  }
+
+  async function runEncyclopediaImport(
+    action: ImportAction,
+    batchId?: string
+  ): Promise<ImportResponse | null> {
     setBusy(true);
     setNotice(null);
     try {
       const res = await fetch("/api/admin/global-events/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: previewOnly ? "preview" : "commit" }),
+        body: JSON.stringify(batchId ? { action, batchId } : { action }),
       });
-      const json = (await res.json().catch(() => null)) as {
-        message?: string;
-        summary?: { totalDetected?: number; totalNew?: number; totalUpdated?: number };
-        error?: string;
-      } | null;
+      const json = (await res.json().catch(() => null)) as ImportResponse | null;
       if (!res.ok) {
-        setNotice(json?.error ?? "Import endpoint not ready yet");
-      } else {
-        setNotice(
-          json?.message ||
-            `Encyclopedia processed: ${json?.summary?.totalDetected ?? 0} detected, ${json?.summary?.totalNew ?? 0} new.`
-        );
-        await load();
+        setNotice(json?.error ?? "Import request failed");
+        return null;
       }
+      if (action === "preview" && json?.batch?.id) {
+        const summary = json.summary ?? {};
+        setImportPreview({
+          batchId: json.batch.id,
+          totalDetected: summary.totalDetected ?? 0,
+          totalNew: summary.totalNew ?? 0,
+          totalUpdated: summary.totalUpdated ?? 0,
+          totalManualReview: summary.totalManualReview ?? 0,
+          duplicatesSkipped: summary.duplicatesSkipped ?? 0,
+          correctionsApplied: summary.correctionsApplied ?? 0,
+        });
+        setNotice(json.message ?? "Preview ready. Review and approve to commit.");
+      } else {
+        setNotice(json?.message ?? `Import action "${action}" completed.`);
+      }
+      return json;
     } finally {
       setBusy(false);
     }
+  }
+
+  async function commitImportPreview() {
+    if (!importPreview) return;
+    const batchId = importPreview.batchId;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const approveRes = await fetch("/api/admin/global-events/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "approve", batchId }),
+      });
+      const approveJson = (await approveRes
+        .json()
+        .catch(() => null)) as ImportResponse | null;
+      if (!approveRes.ok) {
+        setNotice(approveJson?.error ?? "Preview approval failed");
+        return;
+      }
+
+      const commitRes = await fetch("/api/admin/global-events/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "commit", batchId }),
+      });
+      const commitJson = (await commitRes
+        .json()
+        .catch(() => null)) as ImportResponse | null;
+      if (!commitRes.ok) {
+        setNotice(commitJson?.error ?? "Encyclopedia import commit failed");
+        setImportPreview(null);
+        await load();
+        return;
+      }
+      setNotice(commitJson?.message ?? "Encyclopedia import completed.");
+      setImportPreview(null);
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rejectImportPreview() {
+    if (!importPreview) return;
+    const result = await runEncyclopediaImport("reject", importPreview.batchId);
+    if (result) setImportPreview(null);
   }
 
   async function createCalendar() {
@@ -226,12 +307,12 @@ export function AdminGlobalCalendarWorkspace({
           <Button
             size="sm"
             variant="outline"
-            disabled={busy}
-            onClick={() => void runEncyclopediaImport(false)}
+            disabled={busy || importPreview !== null}
+            onClick={() => void runEncyclopediaImport("preview")}
             className="border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
           >
             <UploadCloud className="mr-1.5 h-3.5 w-3.5" />
-            Import V1 + V2 + V3 Encyclopedias
+            Preview V1 + V2 + V3 Import
           </Button>
           <Button
             size="sm"
@@ -276,6 +357,43 @@ export function AdminGlobalCalendarWorkspace({
       {notice ? (
         <div className="rounded-lg border border-indigo-500/40 bg-indigo-950/30 px-4 py-2.5 text-xs text-indigo-200">
           {notice}
+        </div>
+      ) : null}
+
+      {importPreview ? (
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/20 px-4 py-3 text-xs text-emerald-100">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="font-semibold text-emerald-200">
+                Preview batch {importPreview.batchId.slice(0, 8)}… ready for approval
+              </p>
+              <p className="text-emerald-100/80">
+                {importPreview.totalDetected} detected · {importPreview.totalNew} new ·{" "}
+                {importPreview.totalUpdated} updates · {importPreview.totalManualReview} manual review ·{" "}
+                {importPreview.duplicatesSkipped} duplicates skipped ·{" "}
+                {importPreview.correctionsApplied} corrections
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                disabled={busy}
+                onClick={() => void commitImportPreview()}
+                className="bg-emerald-600 text-white hover:bg-emerald-500"
+              >
+                Approve &amp; Commit Import
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void rejectImportPreview()}
+                className="border-zinc-600 text-zinc-200"
+              >
+                Reject Preview
+              </Button>
+            </div>
+          </div>
         </div>
       ) : null}
 

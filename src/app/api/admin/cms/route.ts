@@ -8,6 +8,7 @@ import {
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
+import { sanitizeSearchTerm } from "@/lib/security/query";
 import type { Database, Json } from "@/types/database";
 
 const createEntrySchema = z
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const contentType = url.searchParams.get("type")?.trim() || "";
   const status = url.searchParams.get("status")?.trim() || "";
-  const q = url.searchParams.get("q")?.trim() || "";
+  const q = sanitizeSearchTerm(url.searchParams.get("q"));
   const includeDeleted = url.searchParams.get("includeDeleted") === "true";
 
   const admin = createSupabaseAdminClient();

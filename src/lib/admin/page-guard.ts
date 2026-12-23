@@ -6,6 +6,7 @@ import { getPortalConfig, type ResolvedPortalConfig } from "@/lib/admin/portal-c
 export async function requireAdminPageContext(params: {
   portalSlug: string;
   requiredPermission?: AdminPermission;
+  allowMfaSetupPending?: boolean;
 }): Promise<{
   admin: AdminSessionContext;
   config: ResolvedPortalConfig;
@@ -14,6 +15,14 @@ export async function requireAdminPageContext(params: {
   const session = await getAdminSession();
   if (!session) {
     redirect(`/${params.portalSlug}/login`);
+  }
+
+  if (
+    config.securityConfig.requireAdminMfa &&
+    !session.mfaEnabled &&
+    !params.allowMfaSetupPending
+  ) {
+    redirect(`/${params.portalSlug}/security`);
   }
 
   if (

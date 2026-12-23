@@ -2,6 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { queryPersonalizedGlobalOccurrences } from "@/lib/global-calendar/personalization";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { sanitizeSearchTerm } from "@/lib/security/query";
 import type { ActorContext, PlanningDb } from "@/lib/planning-operations";
 import {
   completeTask,
@@ -499,12 +500,14 @@ export function buildPlannerAiTools(
       inputSchema: z.object({ query: z.string().min(1).max(200) }),
       execute: async ({ query }) => {
         try {
+          const safeQuery = sanitizeSearchTerm(query, 120);
+          if (!safeQuery) return { entries: [] };
           const admin = createSupabaseAdminClient();
           const { data } = await admin
             .from("ai_knowledge_base")
             .select("id, title, answer_en, answer_ta, tags")
             .eq("is_active", true)
-            .or(`title.ilike.%${query}%,question_pattern.ilike.%${query}%,answer_en.ilike.%${query}%`)
+            .or(`title.ilike.%${safeQuery}%,question_pattern.ilike.%${safeQuery}%,answer_en.ilike.%${safeQuery}%`)
             .limit(8);
           return { entries: data ?? [] };
         } catch {

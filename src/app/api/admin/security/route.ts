@@ -2,13 +2,17 @@ import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   buildTotpUri,
+  createMfaSetupToken,
   encryptTotpSecret,
   generateMfaRecoveryCodes,
   generateTotpSecret,
   recordAdminAuditLog,
   requireAdminApiAccess,
+  verifyAdminCurrentPassword,
+  verifyMfaSetupToken,
   verifyTotpCode,
 } from "@/lib/admin/auth";
+import { hasPermission, ROLE_RANK } from "@/lib/admin/permissions";
 import {
   getPortalConfig,
   invalidatePortalConfigCache,
@@ -17,17 +21,40 @@ import {
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
-import type { Json } from "@/types/database";
+import type { AdminRoleType, Json } from "@/types/database";
 
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
     request,
-    permission: "security.manage",
+    allowMfaSetupPending: true,
   });
   if (!gate.ok) return gate.response;
 
   const admin = createSupabaseAdminClient();
-  const [config, adminSessionsRes, userSessionsRes, suspiciousLoginsRes, myRowRes] =
+  const canManageSecurity = hasPermission(
+    gate.admin.role,
+    gate.admin.permissions,
+    "security.manage"
+  );
+
+  const myRowRes = await admin
+    .from("admin_users")
+    .select("id, login_id, mfa_enabled, failed_attempts, locked_until")
+    .eq("id", gate.admin.adminUserId)
+    .maybeSingle();
+
+  if (!canManageSecurity) {
+    return noStoreJson({
+      canManageSecurity: false,
+      securityConfig: null,
+      adminAccount: myRowRes.data ?? null,
+      activeAdminSessions: [],
+      activeUserSessions: [],
+      suspiciousOrFailedLogins: [],
+    });
+  }
+
+  const [config, adminSessionsRes, userSessionsRes, suspiciousLoginsRes] =
     await Promise.all([
       getPortalConfig({ bypassCache: true }),
       admin
@@ -49,14 +76,10 @@ export async function GET(request: Request) {
         .or("suspicious.eq.true,success.eq.false")
         .order("created_at", { ascending: false })
         .limit(40),
-      admin
-        .from("admin_users")
-        .select("id, login_id, mfa_enabled, failed_attempts, locked_until")
-        .eq("id", gate.admin.adminUserId)
-        .single(),
     ]);
 
   return noStoreJson({
+    canManageSecurity: true,
     securityConfig: config.securityConfig,
     adminAccount: myRowRes.data ?? null,
     activeAdminSessions: adminSessionsRes.data ?? [],
@@ -68,7 +91,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const gate = await requireAdminApiAccess({
     request,
-    permission: "security.manage",
+    allowMfaSetupPending: true,
     mutation: true,
     expectJsonBody: true,
   });
@@ -78,13 +101,19 @@ export async function POST(request: Request) {
   if (!bodyRes.ok) return bodyRes.response;
 
   const schema = z.discriminatedUnion("action", [
-    z.object({ action: z.literal("begin_mfa_setup") }),
+    z.object({
+      action: z.literal("begin_mfa_setup"),
+      password: z.string().min(1).max(200),
+    }),
     z.object({
       action: z.literal("confirm_mfa_setup"),
-      secret: z.string().min(16).max(128),
+      setupToken: z.string().min(20).max(4000),
       code: z.string().trim().length(6),
     }),
-    z.object({ action: z.literal("disable_mfa") }),
+    z.object({
+      action: z.literal("disable_mfa"),
+      password: z.string().min(1).max(200),
+    }),
     z.object({
       action: z.literal("revoke_admin_session"),
       sessionId: z.string().uuid(),
@@ -102,30 +131,112 @@ export async function POST(request: Request) {
 
   const admin = createSupabaseAdminClient();
   const data = parsed.data;
+  const canManageSecurity = hasPermission(
+    gate.admin.role,
+    gate.admin.permissions,
+    "security.manage"
+  );
 
   if (data.action === "begin_mfa_setup") {
+    if (gate.admin.mfaEnabled) {
+      return noStoreJson(
+        { error: "Two-factor authentication is already enabled on this account." },
+        { status: 400 }
+      );
+    }
+    const passwordOk = await verifyAdminCurrentPassword(
+      gate.admin.adminUserId,
+      data.password
+    );
+    if (!passwordOk) {
+      await recordAdminAuditLog({
+        adminUserId: gate.admin.adminUserId,
+        adminLoginId: gate.admin.loginId,
+        action: "admin.mfa.setup_reauth_failed",
+        module: "security",
+      });
+      return noStoreJson(
+        { error: "Current password is incorrect." },
+        { status: 400 }
+      );
+    }
     const secret = generateTotpSecret();
     const otpauthUri = buildTotpUri({
       secret,
       loginId: gate.admin.loginId,
     });
-    return noStoreJson({ secret, otpauthUri });
+    const setupToken = createMfaSetupToken({
+      adminUserId: gate.admin.adminUserId,
+      secret,
+    });
+    return noStoreJson({ secret, otpauthUri, setupToken });
   }
 
   if (data.action === "confirm_mfa_setup") {
-    if (!verifyTotpCode(data.secret, data.code)) {
-      return noStoreJson({ error: "Authenticator code does not match secret" }, { status: 400 });
+    if (gate.admin.mfaEnabled) {
+      return noStoreJson(
+        { error: "Two-factor authentication is already enabled on this account." },
+        { status: 400 }
+      );
+    }
+    const verified = verifyMfaSetupToken(
+      data.setupToken,
+      gate.admin.adminUserId
+    );
+    if (!verified) {
+      return noStoreJson(
+        { error: "MFA setup session expired or invalid. Restart setup." },
+        { status: 400 }
+      );
+    }
+    if (!verifyTotpCode(verified.secret, data.code)) {
+      return noStoreJson(
+        { error: "Authenticator code does not match secret" },
+        { status: 400 }
+      );
     }
     const recovery = generateMfaRecoveryCodes(8);
     const { error } = await admin
       .from("admin_users")
       .update({
-        totp_secret_enc: encryptTotpSecret(data.secret),
+        totp_secret_enc: encryptTotpSecret(verified.secret),
         mfa_enabled: true,
         mfa_recovery_hashes: recovery.hashedCodes,
+        failed_attempts: 0,
+        locked_until: null,
       })
       .eq("id", gate.admin.adminUserId);
-    if (error) return noStoreJson({ error: error.message }, { status: 400 });
+    if (error) {
+      return noStoreJson(
+        { error: "Unable to save MFA configuration. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    // This session just proved possession of the new authenticator secret.
+    const { error: sessionVerifyError } = await admin
+      .from("admin_sessions")
+      .update({ mfa_verified: true })
+      .eq("id", gate.admin.sessionId)
+      .eq("admin_user_id", gate.admin.adminUserId);
+    if (sessionVerifyError) {
+      return noStoreJson(
+        {
+          error:
+            "MFA was enabled, but this session could not be marked verified. Sign in again with 2FA.",
+        },
+        { status: 500 }
+      );
+    }
+
+    // Revoke every other admin session for this account (including pending
+    // challenges) so other devices must re-authenticate with MFA.
+    await admin
+      .from("admin_sessions")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("admin_user_id", gate.admin.adminUserId)
+      .is("revoked_at", null)
+      .neq("id", gate.admin.sessionId);
 
     await recordAdminAuditLog({
       adminUserId: gate.admin.adminUserId,
@@ -141,7 +252,33 @@ export async function POST(request: Request) {
   }
 
   if (data.action === "disable_mfa") {
-    await admin
+    const cfg = await getPortalConfig({ bypassCache: true });
+    if (cfg.securityConfig.requireAdminMfa) {
+      return noStoreJson(
+        {
+          error:
+            "MFA is required by security policy and cannot be disabled on your account.",
+        },
+        { status: 400 }
+      );
+    }
+    const passwordOk = await verifyAdminCurrentPassword(
+      gate.admin.adminUserId,
+      data.password
+    );
+    if (!passwordOk) {
+      await recordAdminAuditLog({
+        adminUserId: gate.admin.adminUserId,
+        adminLoginId: gate.admin.loginId,
+        action: "admin.mfa.disable_reauth_failed",
+        module: "security",
+      });
+      return noStoreJson(
+        { error: "Current password is incorrect." },
+        { status: 400 }
+      );
+    }
+    const { error } = await admin
       .from("admin_users")
       .update({
         totp_secret_enc: null,
@@ -149,6 +286,19 @@ export async function POST(request: Request) {
         mfa_recovery_hashes: [],
       })
       .eq("id", gate.admin.adminUserId);
+    if (error) {
+      return noStoreJson(
+        { error: "Unable to disable MFA. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    await admin
+      .from("admin_sessions")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("admin_user_id", gate.admin.adminUserId)
+      .is("revoked_at", null)
+      .neq("id", gate.admin.sessionId);
 
     await recordAdminAuditLog({
       adminUserId: gate.admin.adminUserId,
@@ -159,32 +309,90 @@ export async function POST(request: Request) {
     return noStoreJson({ mfaEnabled: false });
   }
 
+  if (!canManageSecurity) {
+    return noStoreJson(
+      { error: "Forbidden: requires permission 'security.manage'" },
+      { status: 403 }
+    );
+  }
+
   if (data.action === "revoke_admin_session") {
-    await admin
+    const { data: target, error: targetError } = await admin
+      .from("admin_sessions")
+      .select("id, admin_user_id")
+      .eq("id", data.sessionId)
+      .maybeSingle();
+    if (targetError) {
+      return noStoreJson(
+        { error: "Unable to load admin session." },
+        { status: 500 }
+      );
+    }
+    if (!target) {
+      return noStoreJson({ error: "Session not found" }, { status: 404 });
+    }
+    const { data: targetUser, error: targetUserError } = await admin
+      .from("admin_users")
+      .select("id, role, login_id")
+      .eq("id", target.admin_user_id)
+      .maybeSingle();
+    if (targetUserError) {
+      return noStoreJson(
+        { error: "Unable to load target administrator." },
+        { status: 500 }
+      );
+    }
+    if (targetUser) {
+      const actorRank = ROLE_RANK[gate.admin.role];
+      const targetRank = ROLE_RANK[targetUser.role as AdminRoleType] ?? 0;
+      if (targetRank > actorRank) {
+        return noStoreJson(
+          { error: "Cannot revoke a session for a higher-ranked administrator." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const { error } = await admin
       .from("admin_sessions")
       .update({ revoked_at: new Date().toISOString() })
       .eq("id", data.sessionId);
+    if (error) {
+      return noStoreJson(
+        { error: "Unable to revoke admin session." },
+        { status: 500 }
+      );
+    }
 
     await recordAdminAuditLog({
       adminUserId: gate.admin.adminUserId,
       adminLoginId: gate.admin.loginId,
       action: "admin.session.revoked",
       module: "security",
+      targetType: "admin_session",
       targetId: data.sessionId,
+      after: { target_admin_login_id: targetUser?.login_id ?? null },
     });
     return noStoreJson({ revoked: true });
   }
 
-  await admin
+  const { error: revokeUserError } = await admin
     .from("user_device_sessions")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", data.sessionId);
+  if (revokeUserError) {
+    return noStoreJson(
+      { error: "Unable to revoke user session." },
+      { status: 500 }
+    );
+  }
 
   await recordAdminAuditLog({
     adminUserId: gate.admin.adminUserId,
     adminLoginId: gate.admin.loginId,
     action: "user.session.revoked",
     module: "security",
+    targetType: "user_device_session",
     targetId: data.sessionId,
   });
   return noStoreJson({ revoked: true });

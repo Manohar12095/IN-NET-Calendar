@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdminApiAccess } from "@/lib/admin/auth";
 import { noStoreJson } from "@/lib/security/request-guard";
+import { escapeCsvCell, parseBoundedInt, sanitizeSearchTerm } from "@/lib/security/query";
 
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
@@ -12,9 +13,17 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const mod = url.searchParams.get("module")?.trim() || "";
-  const q = url.searchParams.get("q")?.trim() || "";
-  const page = Math.max(Number(url.searchParams.get("page") ?? 1), 1);
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 50), 1), 100);
+  const q = sanitizeSearchTerm(url.searchParams.get("q"));
+  const page = parseBoundedInt(url.searchParams.get("page"), {
+    fallback: 1,
+    min: 1,
+    max: 100_000,
+  });
+  const limit = parseBoundedInt(url.searchParams.get("limit"), {
+    fallback: 50,
+    min: 1,
+    max: 100,
+  });
   const format = url.searchParams.get("format") || "";
   const offset = (page - 1) * limit;
 
@@ -55,7 +64,7 @@ export async function GET(request: Request) {
         r.ip ?? "",
         r.created_at,
       ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .map(escapeCsvCell)
         .join(",")
     );
     return new NextResponse([header, ...rows].join("\n"), {

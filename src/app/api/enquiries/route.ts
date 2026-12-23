@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sha256Hex } from "@/lib/integrations/crypto";
 import {
   checkSlidingWindowRateLimit,
+  getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
   verifySameOriginMutation,
@@ -36,8 +37,7 @@ export async function POST(request: Request) {
   const originCheck = verifySameOriginMutation(request);
   if (!originCheck.ok) return originCheck.response;
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = getClientIp(request);
   const rate = checkSlidingWindowRateLimit(`enquiry:${ip}`, 6, 60_000);
   if (!rate.allowed) {
     return noStoreJson(

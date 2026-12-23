@@ -41,7 +41,9 @@ export async function POST(
     })
     .eq("event_id", id)
     .eq("attendee_user_id", gate.value.ctx.userId)
-    .select("*")
+    .select(
+      "id, event_id, owner_user_id, attendee_user_id, email, name, role, rsvp_status, invited_at, responded_at"
+    )
     .maybeSingle();
 
   if (error || !updated) {

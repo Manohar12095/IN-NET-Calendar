@@ -1,5 +1,6 @@
 import { createEvents, type DateArray, type EventAttributes } from "ics";
 import { fromZonedTime } from "date-fns-tz";
+import { validateRRule } from "@/lib/engines/recurrence";
 import type { EventRow } from "@/types/database";
 
 export interface ParsedIcsEventInput {
@@ -256,7 +257,12 @@ export function parseIcsTextToEvents(
         current.end_at = dt.iso;
       }
     } else if (key === "RRULE" && value) {
-      current.rrule = value.replace(/^RRULE:/i, "");
+      const candidate = value.replace(/^RRULE:/i, "").trim();
+      // Only keep recurrence rules that pass validation (frequency/count/length
+      // guards) so an imported calendar cannot trigger unbounded expansion.
+      if (validateRRule(candidate).valid) {
+        current.rrule = candidate;
+      }
     } else if (key === "EXDATE" && value) {
       const exceptions: string[] = [];
       for (const part of value.split(",")) {

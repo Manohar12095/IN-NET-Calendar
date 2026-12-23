@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 interface SecurityPayload {
+  canManageSecurity?: boolean;
   securityConfig: {
     minPasswordLength: number;
     requireUppercase: boolean;
@@ -21,7 +22,7 @@ interface SecurityPayload {
     uploadMaxBytes: number;
     userStorageQuotaBytes: number;
     allowedMimeTypes: string[];
-  };
+  } | null;
   adminAccount: {
     id: string;
     login_id: string;
@@ -58,7 +59,13 @@ interface SecurityPayload {
 export function AdminSecurityWorkspace() {
   const [data, setData] = useState<SecurityPayload | null>(null);
   const [policy, setPolicy] = useState<SecurityPayload["securityConfig"] | null>(null);
-  const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
+  const [beginPassword, setBeginPassword] = useState("");
+  const [disablePassword, setDisablePassword] = useState("");
+  const [mfaSetup, setMfaSetup] = useState<{
+    secret: string;
+    otpauthUri: string;
+    setupToken: string;
+  } | null>(null);
   const [mfaCode, setMfaCode] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,15 +84,33 @@ export function AdminSecurityWorkspace() {
   }, [load]);
 
   async function beginMfa() {
+    if (!beginPassword) {
+      setNotice("Enter your current password to begin MFA setup.");
+      return;
+    }
     const res = await fetch("/api/admin/security", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "begin_mfa_setup" }),
+      body: JSON.stringify({ action: "begin_mfa_setup", password: beginPassword }),
     });
-    if (res.ok) {
-      setMfaSetup((await res.json()) as { secret: string; otpauthUri: string });
-      setRecoveryCodes(null);
+    const json = (await res.json().catch(() => null)) as {
+      secret?: string;
+      otpauthUri?: string;
+      setupToken?: string;
+      error?: string;
+    } | null;
+    if (!res.ok || !json?.secret || !json.otpauthUri || !json.setupToken) {
+      setNotice(json?.error ?? "Unable to start MFA setup");
+      return;
     }
+    setBeginPassword("");
+    setMfaSetup({
+      secret: json.secret,
+      otpauthUri: json.otpauthUri,
+      setupToken: json.setupToken,
+    });
+    setRecoveryCodes(null);
+    setNotice(null);
   }
 
   async function confirmMfa() {
@@ -95,7 +120,7 @@ export function AdminSecurityWorkspace() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "confirm_mfa_setup",
-        secret: mfaSetup.secret,
+        setupToken: mfaSetup.setupToken,
         code: mfaCode,
       }),
     });
@@ -115,11 +140,21 @@ export function AdminSecurityWorkspace() {
   }
 
   async function disableMfa() {
-    await fetch("/api/admin/security", {
+    if (!disablePassword) {
+      setNotice("Enter your current password to disable MFA.");
+      return;
+    }
+    const res = await fetch("/api/admin/security", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "disable_mfa" }),
+      body: JSON.stringify({ action: "disable_mfa", password: disablePassword }),
     });
+    const json = (await res.json().catch(() => null)) as { error?: string } | null;
+    if (!res.ok) {
+      setNotice(json?.error ?? "Unable to disable MFA");
+      return;
+    }
+    setDisablePassword("");
     setNotice("2FA disabled on your admin account.");
     await load();
   }
@@ -131,9 +166,12 @@ export function AdminSecurityWorkspace() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(policy),
     });
+    const json = (await res.json().catch(() => null)) as { error?: string } | null;
     if (res.ok) {
       setNotice("Security & file upload quota policy saved.");
       await load();
+    } else {
+      setNotice(json?.error ?? "Unable to save security policy");
     }
   }
 
@@ -188,16 +226,36 @@ export function AdminSecurityWorkspace() {
           ) : null}
 
           {!mfaSetup ? (
-            <div className="flex gap-2">
+            <div className="space-y-2">
               {!data?.adminAccount?.mfa_enabled ? (
-                <Button size="sm" onClick={() => void beginMfa()} className="bg-indigo-600 text-white">
-                  <KeyRound className="mr-1.5 h-3.5 w-3.5" />
-                  Setup TOTP 2FA
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    value={beginPassword}
+                    onChange={(e) => setBeginPassword(e.target.value)}
+                    placeholder="Current password"
+                    className="bg-zinc-900 border-zinc-700 text-white w-56"
+                  />
+                  <Button size="sm" onClick={() => void beginMfa()} className="bg-indigo-600 text-white">
+                    <KeyRound className="mr-1.5 h-3.5 w-3.5" />
+                    Setup TOTP 2FA
+                  </Button>
+                </div>
               ) : (
-                <Button size="sm" variant="outline" onClick={() => void disableMfa()} className="border-red-500/40 text-red-300">
-                  Disable 2FA
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    value={disablePassword}
+                    onChange={(e) => setDisablePassword(e.target.value)}
+                    placeholder="Current password"
+                    className="bg-zinc-900 border-zinc-700 text-white w-56"
+                  />
+                  <Button size="sm" variant="outline" onClick={() => void disableMfa()} className="border-red-500/40 text-red-300">
+                    Disable 2FA
+                  </Button>
+                </div>
               )}
             </div>
           ) : (
@@ -225,7 +283,7 @@ export function AdminSecurityWorkspace() {
         </div>
 
         {/* Security & Upload Policies */}
-        {policy ? (
+        {data?.canManageSecurity && policy ? (
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-3">
             <h2 className="text-sm font-semibold text-white">
               Authentication & Media Upload Quotas
@@ -304,6 +362,7 @@ export function AdminSecurityWorkspace() {
       </div>
 
       {/* Active Sessions & Suspicious Logins */}
+      {data?.canManageSecurity ? (
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-3">
           <h3 className="text-sm font-semibold text-white">
@@ -358,6 +417,7 @@ export function AdminSecurityWorkspace() {
           )}
         </div>
       </div>
+      ) : null}
     </div>
   );
 }

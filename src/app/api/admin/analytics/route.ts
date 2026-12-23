@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdminApiAccess } from "@/lib/admin/auth";
 import { noStoreJson } from "@/lib/security/request-guard";
+import { escapeCsvCell } from "@/lib/security/query";
 
 function bucketKey(isoDate: string, granularity: string): string {
   const d = new Date(isoDate);
@@ -32,9 +33,24 @@ export async function GET(request: Request) {
   if (!gate.ok) return gate.response;
 
   const url = new URL(request.url);
-  const granularity = url.searchParams.get("granularity") || "daily";
-  const from = url.searchParams.get("from") || new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const to = url.searchParams.get("to") || new Date().toISOString();
+  const rawGranularity = url.searchParams.get("granularity") || "daily";
+  const granularity = ["hourly", "daily", "weekly", "monthly", "yearly"].includes(
+    rawGranularity
+  )
+    ? rawGranularity
+    : "daily";
+  const rawFrom =
+    url.searchParams.get("from") ||
+    new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const rawTo = url.searchParams.get("to") || new Date().toISOString();
+  if (
+    Number.isNaN(Date.parse(rawFrom)) ||
+    Number.isNaN(Date.parse(rawTo))
+  ) {
+    return noStoreJson({ error: "Invalid date range" }, { status: 400 });
+  }
+  const from = new Date(rawFrom).toISOString();
+  const to = new Date(rawTo).toISOString();
   const format = url.searchParams.get("format") || "";
 
   const admin = createSupabaseAdminClient();
@@ -104,7 +120,7 @@ export async function GET(request: Request) {
         s.page_views_count,
         s.started_at,
       ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .map(escapeCsvCell)
         .join(",")
     );
     return new NextResponse([header, ...lines].join("\n"), {

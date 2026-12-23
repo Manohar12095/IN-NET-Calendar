@@ -12,11 +12,7 @@ import {
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
-
-function escapeCsvCell(value: unknown): string {
-  const s = String(value ?? "").replace(/"/g, '""');
-  return `"${s}"`;
-}
+import { escapeCsvCell, sanitizeSearchTerm } from "@/lib/security/query";
 
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
@@ -27,10 +23,16 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const status = url.searchParams.get("status")?.trim() || "";
-  const q = url.searchParams.get("q")?.trim() || "";
+  const q = sanitizeSearchTerm(url.searchParams.get("q"));
   const dateFrom = url.searchParams.get("from")?.trim() || "";
   const dateTo = url.searchParams.get("to")?.trim() || "";
   const format = url.searchParams.get("format")?.trim() || "";
+  if (dateFrom && Number.isNaN(Date.parse(dateFrom))) {
+    return noStoreJson({ error: "Invalid 'from' date" }, { status: 400 });
+  }
+  if (dateTo && Number.isNaN(Date.parse(dateTo))) {
+    return noStoreJson({ error: "Invalid 'to' date" }, { status: 400 });
+  }
 
   const admin = createSupabaseAdminClient();
   let query = admin
@@ -237,6 +239,7 @@ export async function POST(request: Request) {
   if (!enquiry) return noStoreJson({ error: "Enquiry not found" }, { status: 404 });
 
   let sentViaEmail = false;
+  let emailDeliveryFailed = false;
   const resendKey = process.env.RESEND_API_KEY?.trim();
   if (parsed.data.send_email && resendKey) {
     try {
@@ -246,14 +249,20 @@ export async function POST(request: Request) {
         cfg.formsEmail.fromEmail ||
         process.env.RESEND_FROM_EMAIL?.trim() ||
         "onboarding@resend.dev";
-      await resend.emails.send({
+      const sendResult = await resend.emails.send({
         from: `${cfg.formsEmail.fromName || "IN NET Calendar"} <${fromEmail}>`,
         to: enquiry.email,
         subject: `Re: ${enquiry.subject}`,
         text: parsed.data.body,
       });
-      sentViaEmail = true;
+      if (sendResult.error) {
+        emailDeliveryFailed = true;
+        sentViaEmail = false;
+      } else {
+        sentViaEmail = true;
+      }
     } catch {
+      emailDeliveryFailed = true;
       sentViaEmail = false;
     }
   }
@@ -286,5 +295,12 @@ export async function POST(request: Request) {
     after: { sentViaEmail },
   });
 
-  return noStoreJson({ reply, sentViaEmail }, { status: 201 });
+  return noStoreJson(
+    {
+      reply,
+      sentViaEmail,
+      ...(emailDeliveryFailed ? { emailDeliveryFailed: true } : {}),
+    },
+    { status: 201 }
+  );
 }

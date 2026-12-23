@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/integrations/catalog";
 import { verifyOAuthState } from "@/lib/integrations/crypto";
-import { exchangeOAuthCode } from "@/lib/integrations/email";
+import {
+  exchangeOAuthCode,
+  hasRequiredOAuthScopes,
+} from "@/lib/integrations/email";
 import {
   decryptConnectionSecrets,
   encryptConnectionSecrets,
@@ -63,6 +66,9 @@ export async function GET(
 
   try {
     const result = await exchangeOAuthCode({ provider, code, origin: siteUrl });
+    if (!hasRequiredOAuthScopes(provider, result.scope)) {
+      return redirect(`oauth_error=insufficient_scope&provider=${provider}`);
+    }
     const admin = createSupabaseAdminClient();
     const hub = await loadHubState(admin, verified.userId);
     const timestamp = nowIso();

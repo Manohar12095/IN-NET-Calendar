@@ -1,6 +1,8 @@
+import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireAdminApiAccess } from "@/lib/admin/auth";
 import { noStoreJson } from "@/lib/security/request-guard";
+import { parseBoundedInt } from "@/lib/security/query";
 
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
@@ -13,8 +15,22 @@ export async function GET(request: Request) {
   const userId = url.searchParams.get("userId")?.trim() || "";
   const activityType = url.searchParams.get("activityType")?.trim() || "";
   const entityId = url.searchParams.get("entityId")?.trim() || "";
-  const page = Math.max(Number(url.searchParams.get("page") ?? 1), 1);
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 40), 1), 100);
+  if (userId && !z.string().uuid().safeParse(userId).success) {
+    return noStoreJson(
+      { error: "userId must be a valid UUID" },
+      { status: 400 }
+    );
+  }
+  const page = parseBoundedInt(url.searchParams.get("page"), {
+    fallback: 1,
+    min: 1,
+    max: 100_000,
+  });
+  const limit = parseBoundedInt(url.searchParams.get("limit"), {
+    fallback: 40,
+    min: 1,
+    max: 100,
+  });
   const offset = (page - 1) * limit;
 
   const admin = createSupabaseAdminClient();
@@ -53,7 +69,7 @@ export async function GET(request: Request) {
       .limit(50),
     admin
       .from("api_requests")
-      .select("id, user_id, actor_type, method, path, status_code, duration_ms, created_at")
+      .select("id, user_id, api_key_id, method, path, status_code, ip, created_at")
       .order("created_at", { ascending: false })
       .limit(30),
     admin
@@ -67,6 +83,13 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(30),
   ]);
+
+  if (activityRes.error) {
+    return noStoreJson(
+      { error: "Unable to load user activity." },
+      { status: 500 }
+    );
+  }
 
   return noStoreJson({
     activities: activityRes.data ?? [],
