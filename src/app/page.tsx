@@ -82,7 +82,7 @@ export default async function RootPage({
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} />
+      <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} showLanguageToggle />
 
       <main className="flex-1">
         {announcements.length > 0 ? (

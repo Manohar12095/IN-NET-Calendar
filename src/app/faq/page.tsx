@@ -19,7 +19,7 @@ export default async function FaqPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} />
+      <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} showLanguageToggle />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6 py-12 space-y-6">
         <h1 className="text-3xl font-bold">
           {lang === "ta" ? "அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" : "Frequently Asked Questions"}

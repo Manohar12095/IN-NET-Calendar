@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 export function PublicSiteHeader({
   appName = "IN NET Calendar",
   lang = "en",
+  showLanguageToggle = false,
 }: {
   appName?: string;
   lang?: "en" | "ta";
+  showLanguageToggle?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
@@ -38,13 +40,15 @@ export function PublicSiteHeader({
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href={lang === "ta" ? "?lang=en" : "?lang=ta"}
-            className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <Globe className="h-3.5 w-3.5" />
-            {lang === "ta" ? "EN" : "தமிழ்"}
-          </Link>
+          {showLanguageToggle ? (
+            <Link
+              href={lang === "ta" ? "?lang=en" : "?lang=ta"}
+              className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              {lang === "ta" ? "EN" : "தமிழ்"}
+            </Link>
+          ) : null}
           <Link href="/login">
             <Button size="sm">
               {lang === "ta" ? "உள்நுழைக" : "Sign In"}

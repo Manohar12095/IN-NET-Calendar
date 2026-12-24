@@ -48,29 +48,47 @@ export function AdminBackupsWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "create", label: label.trim() || undefined }),
       });
-      if (res.ok) {
-        setLabel("");
-        setNotice("Verified database snapshot created cleanly.");
-        await load();
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setNotice(json?.error ? `Snapshot failed: ${json.error}` : "Snapshot creation failed. Please try again.");
+        return;
       }
+      setLabel("");
+      setNotice("Verified database snapshot created cleanly.");
+      await load();
+    } catch {
+      setNotice("Snapshot creation failed due to a network error. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
   async function verifySnapshot(id: string) {
-    const res = await fetch("/api/admin/backups", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "verify", id }),
-    });
-    const json = (await res.json().catch(() => null)) as { verified?: boolean; tablesPresent?: number } | null;
-    setNotice(
-      json?.verified
-        ? `Backup integrity verified (${json.tablesPresent} tables present).`
-        : "Backup verification failed."
-    );
-    await load();
+    try {
+      const res = await fetch("/api/admin/backups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "verify", id }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        verified?: boolean;
+        tablesPresent?: number;
+        error?: string;
+        reason?: string;
+      } | null;
+      if (!res.ok) {
+        setNotice(json?.error ?? "Backup verification failed.");
+      } else {
+        setNotice(
+          json?.verified
+            ? `Backup integrity verified (${json.tablesPresent} tables present).`
+            : `Backup verification failed${json?.reason ? `: ${json.reason}` : "."}`
+        );
+      }
+      await load();
+    } catch {
+      setNotice("Backup verification failed due to a network error. Please try again.");
+    }
   }
 
   async function runRestore(dryRun: boolean) {
@@ -107,6 +125,8 @@ export function AdminBackupsWorkspace() {
         setNotice("Snapshot restored safely via additive upsert.");
         await load();
       }
+    } catch {
+      setNotice("Restore request failed due to a network error. Please try again.");
     } finally {
       setBusy(false);
     }

@@ -25,20 +25,21 @@ export async function GET(
   const admin = createSupabaseAdminClient();
   const { data: backup } = await admin
     .from("system_backups")
-    .select("*")
+    .select("id, storage_path, snapshot_json")
     .eq("id", id)
     .maybeSingle();
 
   if (!backup) return noStoreJson({ error: "Backup not found" }, { status: 404 });
 
   let content = "";
-  if (backup.snapshot_json) {
-    content = JSON.stringify(backup.snapshot_json, null, 2);
-  } else if (backup.storage_path) {
+  if (backup.storage_path) {
     const dl = await admin.storage
       .from("system-backups")
       .download(backup.storage_path);
-    if (dl.data) content = await dl.data.text();
+    if (!dl.error && dl.data) content = await dl.data.text();
+  }
+  if (!content && backup.snapshot_json) {
+    content = JSON.stringify(backup.snapshot_json, null, 2) ?? "";
   }
 
   if (!content) {

@@ -45,6 +45,7 @@ export function AdminAiWorkspace() {
   const [answerEn, setAnswerEn] = useState("");
   const [answerTa, setAnswerTa] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/ai-kb");
@@ -61,34 +62,75 @@ export function AdminAiWorkspace() {
 
   async function saveAiConfig() {
     if (!cfg) return;
-    await fetch("/api/admin/ai-kb", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ target: "ai_config", aiConfig: cfg }),
-    });
-    setNotice("AI assistant settings saved.");
-    await load();
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/ai-kb", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target: "ai_config", aiConfig: cfg }),
+      });
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setError(json?.error ? `Unable to save AI settings: ${json.error}` : "Unable to save AI settings.");
+        return;
+      }
+      setNotice("AI assistant settings saved.");
+      await load();
+    } catch {
+      setError("Unable to save AI settings due to a network error.");
+    }
   }
 
   async function addKbEntry() {
-    if (!title.trim() || !answerEn.trim()) return;
-    await fetch("/api/admin/ai-kb", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "create_kb",
-        title: title.trim(),
-        question_pattern: pattern.trim() || null,
-        answer_en: answerEn.trim(),
-        answer_ta: answerTa.trim() || null,
-      }),
-    });
-    setTitle("");
-    setPattern("");
-    setAnswerEn("");
-    setAnswerTa("");
-    setNotice("Verified knowledge base entry created.");
-    await load();
+    setNotice(null);
+    setError(null);
+    if (title.trim().length < 2 || answerEn.trim().length < 2) {
+      setError("Topic title and verified English answer must each be at least 2 characters.");
+      return;
+    }
+    try {
+      const res = await fetch("/api/admin/ai-kb", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_kb",
+          title: title.trim(),
+          question_pattern: pattern.trim() || null,
+          answer_en: answerEn.trim(),
+          answer_ta: answerTa.trim() || null,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setError(json?.error ? `Unable to add knowledge base entry: ${json.error}` : "Unable to add knowledge base entry.");
+        return;
+      }
+      setTitle("");
+      setPattern("");
+      setAnswerEn("");
+      setAnswerTa("");
+      setNotice("Verified knowledge base entry created.");
+      await load();
+    } catch {
+      setError("Unable to add knowledge base entry due to a network error.");
+    }
+  }
+
+  async function deleteKbEntry(id: string) {
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/ai-kb?id=${id}`, { method: "DELETE" });
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setError(json?.error ? `Unable to delete knowledge base entry: ${json.error}` : "Unable to delete knowledge base entry.");
+        return;
+      }
+      await load();
+    } catch {
+      setError("Unable to delete knowledge base entry due to a network error.");
+    }
   }
 
   return (
@@ -106,6 +148,12 @@ export function AdminAiWorkspace() {
       {notice ? (
         <div className="rounded-lg border border-indigo-500/40 bg-indigo-950/30 px-4 py-2 text-xs text-indigo-200">
           {notice}
+        </div>
+      ) : null}
+
+      {error ? (
+        <div className="rounded-lg border border-red-500/40 bg-red-950/30 px-4 py-2 text-xs text-red-200">
+          {error}
         </div>
       ) : null}
 
@@ -171,10 +219,7 @@ export function AdminAiWorkspace() {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={async () => {
-                  await fetch(`/api/admin/ai-kb?id=${kb.id}`, { method: "DELETE" });
-                  await load();
-                }}
+                onClick={() => void deleteKbEntry(kb.id)}
                 className="h-7 w-7 text-red-400 shrink-0"
               >
                 <Trash2 className="h-3.5 w-3.5" />

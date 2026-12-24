@@ -48,7 +48,11 @@ export default async function BlogDetailPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} />
+      <PublicSiteHeader
+        appName={meta.businessDetails.appName}
+        lang={lang}
+        showLanguageToggle={entry.translation_status === "published"}
+      />
       <article className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6 py-12 space-y-6">
         <Link href="/blog" className="text-xs text-primary hover:underline">
           ← Back to Blog

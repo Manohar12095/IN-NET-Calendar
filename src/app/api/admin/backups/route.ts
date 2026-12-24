@@ -68,6 +68,22 @@ function sha256Hex(text: string): string {
   return crypto.createHash("sha256").update(text, "utf8").digest("hex");
 }
 
+const RESTORE_UPSERT_BATCH_SIZE = 500;
+
+async function loadSnapshotText(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+  backup: { storage_path?: string | null; snapshot_json?: Json | null }
+): Promise<string | null> {
+  if (backup.storage_path) {
+    const dl = await admin.storage
+      .from("system-backups")
+      .download(backup.storage_path);
+    if (!dl.error && dl.data) return await dl.data.text();
+  }
+  if (backup.snapshot_json) return JSON.stringify(backup.snapshot_json);
+  return null;
+}
+
 export async function GET(request: Request) {
   const gate = await requireAdminApiAccess({
     request,
@@ -127,42 +143,48 @@ export async function POST(request: Request) {
   const payload = parsed.data;
 
   if (payload.action === "create") {
+    const tableEntries = await Promise.all(
+      SNAPSHOT_TABLES.map(async (table) => {
+        const rows: unknown[] = [];
+        let from = 0;
+        while (from < SNAPSHOT_MAX_ROWS) {
+          const { data, error } = await admin
+            .from(table)
+            .select("*")
+            .range(from, from + SNAPSHOT_PAGE_SIZE - 1);
+          if (error) {
+            return {
+              table,
+              rows: [] as unknown[],
+              error: `Snapshot failed while reading table '${table}': ${error.message}`,
+            };
+          }
+          const batch = (data ?? []) as unknown[];
+          rows.push(...batch);
+          if (batch.length < SNAPSHOT_PAGE_SIZE) break;
+          from += SNAPSHOT_PAGE_SIZE;
+          if (from >= SNAPSHOT_MAX_ROWS) {
+            return {
+              table,
+              rows: [] as unknown[],
+              error: `Snapshot exceeds the ${SNAPSHOT_MAX_ROWS} row safety limit for table '${table}'.`,
+            };
+          }
+        }
+        return { table, rows, error: null as string | null };
+      })
+    );
+
+    const failedRead = tableEntries.find((entry) => entry.error);
+    if (failedRead?.error) {
+      return noStoreJson({ error: failedRead.error }, { status: 500 });
+    }
+
     const tablesData: Record<string, unknown[]> = {};
     const tableCounts: Record<string, number> = {};
-
-    for (const table of SNAPSHOT_TABLES) {
-      const rows: unknown[] = [];
-      let from = 0;
-      let exceeded = false;
-      while (from < SNAPSHOT_MAX_ROWS) {
-        const { data, error } = await admin
-          .from(table)
-          .select("*")
-          .range(from, from + SNAPSHOT_PAGE_SIZE - 1);
-        if (error) {
-          return noStoreJson(
-            {
-              error: `Snapshot failed while reading table '${table}': ${error.message}`,
-            },
-            { status: 500 }
-          );
-        }
-        const batch = (data ?? []) as unknown[];
-        rows.push(...batch);
-        if (batch.length < SNAPSHOT_PAGE_SIZE) break;
-        from += SNAPSHOT_PAGE_SIZE;
-        if (from >= SNAPSHOT_MAX_ROWS) exceeded = true;
-      }
-      if (exceeded) {
-        return noStoreJson(
-          {
-            error: `Snapshot exceeds the ${SNAPSHOT_MAX_ROWS} row safety limit for table '${table}'.`,
-          },
-          { status: 500 }
-        );
-      }
-      tablesData[table] = rows;
-      tableCounts[table] = rows.length;
+    for (const entry of tableEntries) {
+      tablesData[entry.table] = entry.rows;
+      tableCounts[entry.table] = entry.rows.length;
     }
 
     const snapshot = {
@@ -177,15 +199,17 @@ export async function POST(request: Request) {
     // Checksum over canonical JSON so verification survives jsonb key reordering.
     const checksum = sha256Hex(canonicalJson(snapshot));
 
-    let storagePath: string | null = null;
-    try {
-      const path = `snapshots/backup-${Date.now()}-${checksum.slice(0, 8)}.json`;
-      const up = await admin.storage
-        .from("system-backups")
-        .upload(path, serialized, { contentType: "application/json" });
-      if (!up.error) storagePath = path;
-    } catch {
-      // Snapshot still safely saved in DB snapshot_json column
+    // The ~15 MB payload belongs in object storage, not in a jsonb column:
+    // inserting it into system_backups.snapshot_json exceeds Postgres statement timeouts.
+    const storagePath = `snapshots/backup-${Date.now()}-${checksum.slice(0, 8)}.json`;
+    const upload = await admin.storage
+      .from("system-backups")
+      .upload(storagePath, serialized, { contentType: "application/json" });
+    if (upload.error) {
+      return noStoreJson(
+        { error: `Snapshot storage upload failed: ${upload.error.message}` },
+        { status: 500 }
+      );
     }
 
     const label =
@@ -202,7 +226,6 @@ export async function POST(request: Request) {
         size_bytes: sizeBytes,
         checksum_sha256: checksum,
         storage_path: storagePath,
-        snapshot_json: snapshot as unknown as Json,
         created_by_admin_id: gate.admin.adminUserId,
       })
       .select(
@@ -210,7 +233,14 @@ export async function POST(request: Request) {
       )
       .single();
 
-    if (error) return noStoreJson({ error: error.message }, { status: 400 });
+    if (error) {
+      // Do not leave an orphaned archive in storage if metadata could not be saved.
+      await admin.storage.from("system-backups").remove([storagePath]).catch(() => undefined);
+      return noStoreJson(
+        { error: `Snapshot metadata save failed: ${error.message}` },
+        { status: 500 }
+      );
+    }
 
     await recordAdminAuditLog({
       adminUserId: gate.admin.adminUserId,
@@ -218,7 +248,7 @@ export async function POST(request: Request) {
       action: "backup.create",
       module: "backups",
       targetId: saved.id,
-      after: { sizeBytes, tableCounts },
+      after: { sizeBytes, tableCounts, storagePath },
     });
 
     return noStoreJson({ backup: saved }, { status: 201 });
@@ -227,7 +257,7 @@ export async function POST(request: Request) {
   if (payload.action === "verify") {
     const { data: backup, error: backupError } = await admin
       .from("system_backups")
-      .select("*")
+      .select("id, checksum_sha256, storage_path, snapshot_json, table_counts")
       .eq("id", payload.id)
       .maybeSingle();
     if (backupError) {
@@ -235,16 +265,7 @@ export async function POST(request: Request) {
     }
     if (!backup) return noStoreJson({ error: "Backup not found" }, { status: 404 });
 
-    let rawJsonText = "";
-    if (backup.snapshot_json) {
-      rawJsonText = JSON.stringify(backup.snapshot_json);
-    } else if (backup.storage_path) {
-      const dl = await admin.storage
-        .from("system-backups")
-        .download(backup.storage_path);
-      if (dl.data) rawJsonText = await dl.data.text();
-    }
-
+    const rawJsonText = await loadSnapshotText(admin, backup);
     if (!rawJsonText) {
       return noStoreJson({ verified: false, error: "Snapshot payload unavailable" }, { status: 400 });
     }
@@ -276,20 +297,11 @@ export async function POST(request: Request) {
       SNAPSHOT_TABLES.every((table) => Array.isArray(tables?.[table])) &&
       countsConsistent;
 
-    let storageText: string | null = null;
-    if (backup.storage_path) {
-      const dl = await admin.storage
-        .from("system-backups")
-        .download(backup.storage_path);
-      if (!dl.error && dl.data) storageText = await dl.data.text();
-    }
-
     const expectedChecksum = (backup.checksum_sha256 ?? "").toLowerCase();
     const candidateHashes = new Set<string>([
       sha256Hex(canonicalJson(parsedSnap)),
       sha256Hex(rawJsonText),
     ]);
-    if (storageText !== null) candidateHashes.add(sha256Hex(storageText));
     const checksumValid = Boolean(
       /^[0-9a-f]{64}$/.test(expectedChecksum) &&
         candidateHashes.has(expectedChecksum)
@@ -342,20 +354,30 @@ export async function POST(request: Request) {
 
   const { data: backup, error: backupError } = await admin
     .from("system_backups")
-    .select("*")
+    .select("id, storage_path, snapshot_json")
     .eq("id", payload.id)
     .maybeSingle();
   if (backupError) {
     return noStoreJson({ error: "Unable to load backup." }, { status: 500 });
   }
-  if (!backup || !backup.snapshot_json) {
+  if (!backup) {
     return noStoreJson({ error: "Restorable snapshot not found" }, { status: 404 });
   }
 
-  const snap = backup.snapshot_json as {
+  const rawSnapshot = await loadSnapshotText(admin, backup);
+  if (!rawSnapshot) {
+    return noStoreJson({ error: "Restorable snapshot payload unavailable" }, { status: 404 });
+  }
+  let snap: {
     tables?: Partial<Record<SnapshotTableName, Array<Record<string, unknown>>>>;
   };
-  const tables = snap.tables ?? {};
+  try {
+    snap = JSON.parse(rawSnapshot) as typeof snap;
+  } catch {
+    return noStoreJson({ error: "Snapshot payload is not valid JSON" }, { status: 400 });
+  }
+  const tables =
+    snap.tables && typeof snap.tables === "object" ? snap.tables : {};
 
   if (payload.dryRun) {
     const preview = Object.fromEntries(
@@ -379,15 +401,22 @@ export async function POST(request: Request) {
             : table === "countries"
               ? "code"
               : "id";
-    // Safe additive upsert — never truncates live data destructively
-    const { error: upsertErr } = await admin
-      .from(table)
-      .upsert(rows as Database["public"]["Tables"][typeof table]["Insert"][], {
-        onConflict: conflictKey,
-      });
-    if (upsertErr) {
-      failedTables[table] = upsertErr.message;
-    } else {
+    // Safe additive upsert in bounded batches — never truncates live data destructively
+    let tableFailed = false;
+    for (let offset = 0; offset < rows.length; offset += RESTORE_UPSERT_BATCH_SIZE) {
+      const batch = rows.slice(offset, offset + RESTORE_UPSERT_BATCH_SIZE);
+      const { error: upsertErr } = await admin
+        .from(table)
+        .upsert(batch as Database["public"]["Tables"][typeof table]["Insert"][], {
+          onConflict: conflictKey,
+        });
+      if (upsertErr) {
+        failedTables[table] = upsertErr.message;
+        tableFailed = true;
+        break;
+      }
+    }
+    if (!tableFailed) {
       restoredCounts[table] = rows.length;
     }
   }
