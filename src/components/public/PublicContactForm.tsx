@@ -7,11 +7,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function PublicContactForm({ sourcePage = "/contact" }: { sourcePage?: string }) {
+export function PublicContactForm({
+  sourcePage = "/contact",
+  defaultSubject = "",
+  defaultMessage = "",
+}: {
+  sourcePage?: string;
+  defaultSubject?: string;
+  defaultMessage?: string;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
+  const [subject, setSubject] = useState(defaultSubject);
+  const [message, setMessage] = useState(defaultMessage);
   const [honeypot, setHoneypot] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);

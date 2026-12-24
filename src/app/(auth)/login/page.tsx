@@ -7,6 +7,7 @@ interface LoginPageProps {
     next?: string;
     error?: string;
     error_description?: string;
+    mode?: string;
   }>;
 }
 
@@ -47,6 +48,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         supabaseConfigured={supabaseConfigured}
         nextPath={params.next}
         initialError={initialError}
+        initialMode={params.mode === "signup" ? "signup" : "signin"}
       />
     </LoginShell>
   );

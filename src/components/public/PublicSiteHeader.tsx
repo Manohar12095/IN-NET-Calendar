@@ -20,6 +20,9 @@ export function PublicSiteHeader({
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+          <Link href="/pricing" className="hover:text-foreground">
+            {lang === "ta" ? "விலை" : "Pricing"}
+          </Link>
           <Link href="/blog" className="hover:text-foreground">
             {lang === "ta" ? "வலைப்பதிவு" : "Blog"}
           </Link>

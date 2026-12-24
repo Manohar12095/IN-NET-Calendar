@@ -127,8 +127,27 @@ describe("Phase 1 — Strict Zod Validation & XSS/SSRF Input Hardening", () => {
         email: "manohar@example.com",
         password: "password123",
         confirmPassword: "mismatch",
+        acceptTerms: true,
       }).success
     ).toBe(false);
+
+    expect(
+      humanSignupSchema.safeParse({
+        email: "manohar@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+        acceptTerms: false,
+      }).success
+    ).toBe(false);
+
+    expect(
+      humanSignupSchema.safeParse({
+        email: "manohar@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+        acceptTerms: true,
+      }).success
+    ).toBe(true);
 
     expect(
       forgotPasswordSchema.safeParse({ email: "not-an-email" }).success

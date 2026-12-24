@@ -1,10 +1,8 @@
 import crypto from "node:crypto";
 import { hash as argon2Hash, verify as argon2Verify } from "@node-rs/argon2";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 import type { ActorContext, PlanningDb } from "@/lib/planning-operations";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   noStoreJson,
   parseJsonBodyWithLimit,
 } from "@/lib/security/request-guard";
@@ -25,35 +23,6 @@ export interface AuthenticatedApiActor {
 
 const API_KEY_PREFIX_START = "innet_sk_";
 const ACCESS_LINK_PREFIX = "innet_link_";
-
-let cachedUpstashRatelimit: Ratelimit | null | undefined;
-
-function getUpstashRatelimit(): Ratelimit | null {
-  if (cachedUpstashRatelimit !== undefined) return cachedUpstashRatelimit;
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
-    process.env.KV_REST_API_URL?.trim();
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
-    process.env.KV_REST_API_TOKEN?.trim();
-
-  if (url && token) {
-    try {
-      cachedUpstashRatelimit = new Ratelimit({
-        redis: new Redis({ url, token }),
-        limiter: Ratelimit.slidingWindow(120, "1 m"),
-        analytics: false,
-        prefix: "innet_api_rl",
-      });
-      return cachedUpstashRatelimit;
-    } catch {
-      cachedUpstashRatelimit = null;
-      return null;
-    }
-  }
-  cachedUpstashRatelimit = null;
-  return null;
-}
 
 export function extractKeyPrefix(rawKey: string): string | null {
   if (!rawKey.startsWith(API_KEY_PREFIX_START)) return null;
@@ -135,26 +104,10 @@ export function hasPermissionScope(
 export async function checkApiRateLimit(
   identifier: string
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const upstash = getUpstashRatelimit();
-  if (upstash) {
-    try {
-      const res = await upstash.limit(identifier);
-      if (!res.success) {
-        const resetSec = Math.max(
-          1,
-          Math.ceil((res.reset - Date.now()) / 1000)
-        );
-        return { allowed: false, retryAfterSeconds: resetSec };
-      }
-      return { allowed: true, retryAfterSeconds: 0 };
-    } catch {
-      // Fall back to in-memory limiter if Upstash is temporarily unreachable
-    }
-  }
-  const fallback = checkSlidingWindowRateLimit(`api:${identifier}`, 120, 60_000);
+  const rate = await checkRateLimit(`api:${identifier}`, 120, 60_000);
   return {
-    allowed: fallback.allowed,
-    retryAfterSeconds: fallback.retryAfterSeconds,
+    allowed: rate.allowed,
+    retryAfterSeconds: rate.retryAfterSeconds,
   };
 }
 

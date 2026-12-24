@@ -1,9 +1,9 @@
 import { ZodError } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ActorContext, PlanningDb } from "@/lib/planning-operations";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
   DEFAULT_MAX_JSON_BYTES,
-  checkSlidingWindowRateLimit,
   noStoreJson,
   parseJsonBodyWithLimit,
   verifySameOriginMutation,
@@ -33,7 +33,7 @@ export async function requireHumanSession(
   }
 
   if (rateKeyPrefix) {
-    const rate = checkSlidingWindowRateLimit(
+    const rate = await checkRateLimit(
       `${rateKeyPrefix}:${user.id}`,
       limit,
       60_000

@@ -18,7 +18,23 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/blog", "/faq", "/contact", "/docs", "/privacy", "/p/"],
+        allow: [
+          "/",
+          "/pricing",
+          "/blog",
+          "/faq",
+          "/contact",
+          "/docs",
+          "/privacy",
+          "/terms",
+          "/cookies",
+          "/refund-policy",
+          "/acceptable-use",
+          "/security",
+          "/support",
+          "/status",
+          "/p/",
+        ],
         // Never leak configured secret admin slug in public robots.txt
         disallow: ["/admin", "/api/", "/dashboard", "/settings"],
       },

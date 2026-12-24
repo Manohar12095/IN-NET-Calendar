@@ -39,6 +39,12 @@ interface UserDetailsPayload {
     emailVerified: boolean;
     providers: string[];
     lastSignInAt: string | null;
+    termsAcceptance?: {
+      accepted: boolean;
+      acceptedAt: string | null;
+      termsVersion: string | null;
+      privacyVersion: string | null;
+    };
   };
   fieldProvenance: Record<string, string>;
   location: {
@@ -256,7 +262,9 @@ export function AdminUsersWorkspace({ initialDetailView }: { initialDetailView?:
                 {u.email ?? u.id}
               </p>
               <p className="text-[11px] text-zinc-500 mt-1">
-                {[u.country_code, u.district_name, u.timezone].filter(Boolean).join(" · ")}
+                {[u.country_code, u.district_name, u.timezone]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </button>
           ))}
@@ -281,6 +289,9 @@ export function AdminUsersWorkspace({ initialDetailView }: { initialDetailView?:
                     </Badge>
                     <Badge className="bg-zinc-800 text-zinc-300 text-[10px]">
                       Providers: {details.auth.providers.join(", ")}
+                    </Badge>
+                    <Badge className="bg-zinc-800 text-zinc-300 text-[10px]">
+                      Plan: Free
                     </Badge>
                   </div>
                 </div>
@@ -332,6 +343,34 @@ export function AdminUsersWorkspace({ initialDetailView }: { initialDetailView?:
                   <span className="text-zinc-400">Reminders</span>
                   <p className="text-lg font-bold text-white">{details.counts.reminders}</p>
                 </div>
+              </div>
+
+              {/* Policy acceptance */}
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-zinc-300">
+                    Plan &amp; Policy Acceptance
+                  </h3>
+                  <span className="text-[11px] text-zinc-500">
+                    Free plan — no payment required
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-400">
+                  Terms acceptance:{" "}
+                  {details.auth.termsAcceptance?.accepted ? (
+                    <span className="text-emerald-300">
+                      Accepted{" "}
+                      {details.auth.termsAcceptance.acceptedAt
+                        ? new Date(details.auth.termsAcceptance.acceptedAt).toLocaleString()
+                        : ""}{" "}
+                      (version {details.auth.termsAcceptance.termsVersion ?? "unknown"})
+                    </span>
+                  ) : (
+                    <span className="text-zinc-500">
+                      Not recorded (older account or OAuth signup)
+                    </span>
+                  )}
+                </p>
               </div>
 
               {/* Provenance Matrix */}

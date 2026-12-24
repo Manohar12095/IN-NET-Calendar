@@ -58,7 +58,12 @@ export async function GET(request: Request) {
   // Fetch non-sensitive email + verification status from auth.admin (never exposes secrets)
   const authUsersMap = new Map<
     string,
-    { email: string | null; emailConfirmed: boolean; providers: string[]; lastSignInAt: string | null }
+    {
+      email: string | null;
+      emailConfirmed: boolean;
+      providers: string[];
+      lastSignInAt: string | null;
+    }
   >();
   try {
     const authList = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });

@@ -4,8 +4,8 @@ import {
   ADMIN_SESSION_COOKIE,
   verifyAdminCredentials,
 } from "@/lib/admin/auth";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   if (!originCheck.ok) return originCheck.response;
 
   const ip = getClientIp(request);
-  const rate = checkSlidingWindowRateLimit(`admin-login:${ip}`, 12, 60_000);
+  const rate = await checkRateLimit(`admin-login:${ip}`, 12, 60_000);
   if (!rate.allowed) {
     return noStoreJson(
       { error: "Too many login attempts. Please wait a minute." },

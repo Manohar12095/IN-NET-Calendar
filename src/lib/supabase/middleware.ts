@@ -24,6 +24,7 @@ const API_KEY_AUTH_PREFIXES = [
   "/api/inbound",
   "/api/enquiries",
   "/api/analytics/visit",
+  "/api/consent",
   "/api/public",
   "/api/geography",
   "/api/calendar-sync/oauth",
@@ -32,7 +33,15 @@ const API_KEY_AUTH_PREFIXES = [
 
 const PUBLIC_VIEWABLE_PATHS = [
   "/docs",
+  "/pricing",
   "/privacy",
+  "/terms",
+  "/cookies",
+  "/refund-policy",
+  "/acceptable-use",
+  "/security",
+  "/support",
+  "/status",
   "/blog",
   "/faq",
   "/contact",

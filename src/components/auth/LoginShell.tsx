@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bot, User, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ConsentAnalyticsTracker } from "@/components/public/ConsentAnalyticsTracker";
+import { CookiePreferencesButton } from "@/components/public/CookiePreferencesButton";
 
 interface LoginShellProps {
   children: React.ReactNode;
@@ -22,6 +24,7 @@ export function LoginShell({
   const isAgentTab = pathname.startsWith("/login/agent");
 
   return (
+    <>
     <div className="pointer-events-auto rounded-2xl border border-border/80 bg-card/88 p-6 shadow-2xl backdrop-blur-xl">
       {/* Two strictly separated tabs: Human Login vs Agent Login (Part 2) */}
       <nav
@@ -82,7 +85,10 @@ export function LoginShell({
 
       {children}
 
-      <div className="mt-5 flex items-center justify-center gap-4 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+        <Link href="/terms" prefetch={false} className="hover:text-foreground">
+          Terms
+        </Link>
         <Link
           href="/privacy"
           prefetch={false}
@@ -90,10 +96,13 @@ export function LoginShell({
         >
           Privacy Policy
         </Link>
+        <CookiePreferencesButton />
         <Link href="/docs" prefetch={false} className="hover:text-foreground">
           API Docs
         </Link>
       </div>
     </div>
+    <ConsentAnalyticsTracker />
+    </>
   );
 }

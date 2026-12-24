@@ -2,8 +2,8 @@ import { z } from "zod";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { findFreeSlots } from "@/lib/engines/free-slots";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
@@ -170,7 +170,7 @@ export async function POST(request: Request) {
   if (!originCheck.ok) return originCheck.response;
 
   const ip = getClientIp(request);
-  if (!checkSlidingWindowRateLimit(`public-book:${ip}`, 10, 60_000).allowed) {
+  if (!(await checkRateLimit(`public-book:${ip}`, 10, 60_000)).allowed) {
     return noStoreJson({ error: "Rate limit exceeded" }, { status: 429 });
   }
 

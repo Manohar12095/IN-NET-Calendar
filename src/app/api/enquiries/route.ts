@@ -2,8 +2,8 @@ import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sha256Hex } from "@/lib/integrations/crypto";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   if (!originCheck.ok) return originCheck.response;
 
   const ip = getClientIp(request);
-  const rate = checkSlidingWindowRateLimit(`enquiry:${ip}`, 6, 60_000);
+  const rate = await checkRateLimit(`enquiry:${ip}`, 6, 60_000);
   if (!rate.allowed) {
     return noStoreJson(
       { error: "Too many submissions. Please try again in a minute." },

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Bot, Code2, KeyRound, ShieldCheck, Terminal } from "lucide-react";
+import { PublicSiteFooter } from "@/components/public/PublicSiteFooter";
 
 const ENDPOINTS = [
   { method: "GET", path: "/api/v1/tasks", scope: "read", desc: "List tasks with optional status, urgency, search, and today_only filters." },
@@ -20,8 +21,8 @@ const ENDPOINTS = [
 
 export default function ApiDocsPage() {
   return (
-    <div className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-4xl space-y-8">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-6 py-10">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <Link
@@ -145,6 +146,7 @@ curl -X POST https://your-domain/api/inbound/<userId>/<inbound_token> \\
           </div>
         </section>
       </div>
+      <PublicSiteFooter />
     </div>
   );
 }

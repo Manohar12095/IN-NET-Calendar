@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Loader2, LogOut, ShieldAlert, Trash2 } from "lucide-react";
+import { Check, Loader2, LogOut, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
+import { FREE_PLAN } from "@/lib/commercial/plans";
 import { DeveloperAccessPanel } from "@/components/settings/DeveloperAccessPanel";
 import { RegionPersonalizationPanel } from "@/components/settings/RegionPersonalizationPanel";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -271,6 +273,62 @@ export function SettingsClient({
 
   return (
     <div className="space-y-6">
+      {/* Free Plan & Policies */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-primary" />
+            Your Plan &amp; Policies
+          </CardTitle>
+          <CardDescription>
+            IN NET Calendar is free to use — all core features are included
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold">Free plan</p>
+              <p className="text-xs text-muted-foreground">
+                {FREE_PLAN.tagline}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {FREE_PLAN.priceNote} · {FREE_PLAN.supportTarget}
+              </p>
+            </div>
+            <Link href="/pricing">
+              <Button variant="outline" size="sm">
+                Plan details
+              </Button>
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+            <Link href="/pricing" className="hover:text-foreground hover:underline">
+              Pricing &amp; plans
+            </Link>
+            <Link href="/terms" className="hover:text-foreground hover:underline">
+              Terms of Service
+            </Link>
+            <Link href="/refund-policy" className="hover:text-foreground hover:underline">
+              Refund &amp; Cancellation
+            </Link>
+            <Link href="/support" className="hover:text-foreground hover:underline">
+              Support &amp; SLA
+            </Link>
+            <Link href="/privacy" className="hover:text-foreground hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/cookies" className="hover:text-foreground hover:underline">
+              Cookie Policy
+            </Link>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            No payment is required to use IN NET Calendar. For support, privacy
+            or policy questions, use the contact form or email
+            innetcreations@gmail.com.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Profile */}
       <Card>
         <CardHeader>

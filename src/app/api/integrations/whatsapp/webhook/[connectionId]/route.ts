@@ -19,11 +19,8 @@ import {
   type WhatsAppDeliveryStatus,
 } from "@/lib/integrations/whatsapp";
 import { processInboundChat } from "@/lib/integrations/webhook-bot";
-import {
-  checkSlidingWindowRateLimit,
-  getClientIp,
-  noStoreJson,
-} from "@/lib/security/request-guard";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
+import { getClientIp, noStoreJson } from "@/lib/security/request-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +103,7 @@ export async function POST(
   context: RouteContext
 ): Promise<Response> {
   const ip = getClientIp(request);
-  const rate = checkSlidingWindowRateLimit(`wa-webhook:${ip}`, 240, 60_000);
+  const rate = await checkRateLimit(`wa-webhook:${ip}`, 240, 60_000);
   if (!rate.allowed) {
     return new NextResponse("Too Many Requests", { status: 429 });
   }

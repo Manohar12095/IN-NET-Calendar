@@ -83,18 +83,36 @@ export async function GET(
     providers: string[];
     createdAt: string | null;
     lastSignInAt: string | null;
+    termsAcceptance: {
+      accepted: boolean;
+      acceptedAt: string | null;
+      termsVersion: string | null;
+      privacyVersion: string | null;
+    };
   } = {
     email: null,
     emailVerified: false,
     providers: [profileRes.data.signup_source ?? "email"],
     createdAt: profileRes.data.created_at,
     lastSignInAt: profileRes.data.last_login_at ?? null,
+    termsAcceptance: {
+      accepted: false,
+      acceptedAt: null,
+      termsVersion: null,
+      privacyVersion: null,
+    },
   };
 
   try {
     const authRes = await admin.auth.admin.getUserById(id);
     const u = authRes.data?.user;
     if (u) {
+      const userMeta =
+        u.user_metadata &&
+        typeof u.user_metadata === "object" &&
+        !Array.isArray(u.user_metadata)
+          ? (u.user_metadata as Record<string, unknown>)
+          : {};
       authUserMeta = {
         email: u.email ?? null,
         emailVerified: Boolean(u.email_confirmed_at),
@@ -103,6 +121,21 @@ export async function GET(
           : [String(u.app_metadata?.provider ?? "email")],
         createdAt: u.created_at ?? profileRes.data.created_at,
         lastSignInAt: u.last_sign_in_at ?? profileRes.data.last_login_at ?? null,
+        termsAcceptance: {
+          accepted: userMeta.terms_accepted === true,
+          acceptedAt:
+            typeof userMeta.terms_accepted_at === "string"
+              ? userMeta.terms_accepted_at
+              : null,
+          termsVersion:
+            typeof userMeta.terms_version === "string"
+              ? userMeta.terms_version
+              : null,
+          privacyVersion:
+            typeof userMeta.privacy_version === "string"
+              ? userMeta.privacy_version
+              : null,
+        },
       };
     }
   } catch {

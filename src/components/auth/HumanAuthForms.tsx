@@ -9,6 +9,7 @@ import { getPublicEnv } from "@/lib/env";
 import { describeAuthError } from "@/lib/auth-errors";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
+import { LEGAL_VERSION } from "@/lib/commercial/legal";
 import {
   humanLoginSchema,
   humanSignupSchema,
@@ -24,14 +25,16 @@ interface HumanAuthFormsProps {
   supabaseConfigured: boolean;
   nextPath?: string;
   initialError?: string;
+  initialMode?: "signin" | "signup";
 }
 
 export function HumanAuthForms({
   supabaseConfigured,
   nextPath,
   initialError,
+  initialMode = "signin",
 }: HumanAuthFormsProps) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [serverError, setServerError] = useState<string | null>(
     initialError ?? null
   );
@@ -51,7 +54,12 @@ export function HumanAuthForms({
 
   const signupForm = useForm<HumanSignupInput>({
     resolver: zodResolver(humanSignupSchema),
-    defaultValues: { email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      email: "",
+      password: "",
+      confirmPassword: "",
+      acceptTerms: false,
+    },
   });
 
   const safeNext = getSafeRedirectPath(nextPath, "/dashboard");
@@ -99,11 +107,18 @@ export function HumanAuthForms({
       const supabase = createSupabaseBrowserClient();
       const origin = window.location.origin;
 
+      const acceptedAt = new Date().toISOString();
       const { data, error } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
         options: {
           emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
+          data: {
+            terms_accepted: true,
+            terms_accepted_at: acceptedAt,
+            terms_version: LEGAL_VERSION,
+            privacy_version: LEGAL_VERSION,
+          },
         },
       });
 
@@ -482,6 +497,47 @@ export function HumanAuthForms({
             ) : null}
           </div>
 
+          <div className="space-y-1.5">
+            <div className="flex items-start gap-2">
+              <input
+                id="signup-terms"
+                type="checkbox"
+                disabled={!supabaseConfigured || isBusy}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-input accent-primary"
+                {...signupForm.register("acceptTerms")}
+              />
+              <Label
+                htmlFor="signup-terms"
+                className="text-xs font-normal leading-relaxed text-muted-foreground"
+              >
+                I agree to the{" "}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and acknowledge the{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </Label>
+            </div>
+            {signupForm.formState.errors.acceptTerms ? (
+              <p className="text-xs text-destructive">
+                {signupForm.formState.errors.acceptTerms.message}
+              </p>
+            ) : null}
+          </div>
+
           <Button
             type="submit"
             className="w-full"
@@ -524,6 +580,17 @@ export function HumanAuthForms({
           "Continue with Google"
         )}
       </Button>
+      <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+        By continuing with Google you agree to our{" "}
+        <Link href="/terms" target="_blank" rel="noreferrer" className="underline hover:text-foreground">
+          Terms of Service
+        </Link>{" "}
+        and acknowledge our{" "}
+        <Link href="/privacy" target="_blank" rel="noreferrer" className="underline hover:text-foreground">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -7,8 +7,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicSiteMetadata } from "@/lib/admin/portal-config";
 import { getPublicPageBootstrap } from "@/lib/cms/public";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
+import { PublicSiteFooter } from "@/components/public/PublicSiteFooter";
 import { PublicContactForm } from "@/components/public/PublicContactForm";
-import { ConsentAnalyticsTracker } from "@/components/public/ConsentAnalyticsTracker";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
@@ -202,27 +202,16 @@ export default async function RootPage({
           <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-bold">Contact {meta.businessDetails.companyName}</h2>
             <p className="text-sm text-muted-foreground">
-              Questions about regional calendar packs, API integration, or custom plans? Reach out directly.
+              Questions about regional calendar packs, API integration, or the free plan? Reach out directly.
             </p>
             <PublicContactForm sourcePage="/" />
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border/70 py-8 text-center text-xs text-muted-foreground">
-        <div className="mx-auto max-w-6xl px-4 flex flex-wrap items-center justify-between gap-4">
-          <span>© {new Date().getFullYear()} {meta.businessDetails.companyName}</span>
-          <div className="flex gap-4">
-            <Link href="/blog" className="hover:text-foreground">Blog</Link>
-            <Link href="/faq" className="hover:text-foreground">FAQ</Link>
-            <Link href="/contact" className="hover:text-foreground">Contact</Link>
-            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link href="/docs" className="hover:text-foreground">API Docs</Link>
-          </div>
-        </div>
-      </footer>
-
-      <ConsentAnalyticsTracker
+      <PublicSiteFooter
+        appName={meta.businessDetails.appName}
+        companyName={meta.businessDetails.companyName}
         cookieConsentEnabled={meta.privacyCookies.cookieConsentEnabled}
       />
     </div>

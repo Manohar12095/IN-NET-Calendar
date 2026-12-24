@@ -1,7 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { settingsUpdateSchema } from "@/lib/schemas/settings";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   noStoreJson,
   parseJsonBodyWithLimit,
   verifySameOriginMutation,
@@ -23,7 +23,7 @@ export async function PATCH(request: Request): Promise<Response> {
     return noStoreJson({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const rate = checkSlidingWindowRateLimit(
+  const rate = await checkRateLimit(
     `settings:${user.id}`,
     SETTINGS_RATE_LIMIT,
     RATE_WINDOW_MS

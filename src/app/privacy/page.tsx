@@ -5,6 +5,7 @@ import {
   Brain,
   Calendar,
   Cookie,
+  CreditCard,
   Database,
   Eye,
   Globe,
@@ -15,6 +16,15 @@ import {
   Trash2,
   UserCheck,
 } from "lucide-react";
+import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
+import { PublicSiteFooter } from "@/components/public/PublicSiteFooter";
+import { CookiePreferencesButton } from "@/components/public/CookiePreferencesButton";
+import {
+  COMPANY_NAME,
+  LEGAL_LAST_UPDATED,
+  PRODUCT_NAME,
+  SUPPORT_EMAIL,
+} from "@/lib/commercial/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -22,13 +32,14 @@ export const metadata: Metadata = {
     "How IN NET Calendar by IN NET CREATIONS collects, uses, stores, and protects your data.",
 };
 
-const LAST_UPDATED = "December 22, 2026";
-const CONTACT_EMAIL = "innetcreations@gmail.com";
+const LAST_UPDATED = LEGAL_LAST_UPDATED;
+const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-background px-6 py-10 text-foreground">
-      <div className="mx-auto max-w-4xl space-y-8">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <PublicSiteHeader appName={PRODUCT_NAME} />
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <Link
@@ -37,13 +48,13 @@ export default function PrivacyPolicyPage() {
               className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to IN NET Calendar
+              Back to {PRODUCT_NAME}
             </Link>
             <h1 className="text-3xl font-bold tracking-tight">
               Privacy Policy
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              IN NET Calendar by IN NET CREATIONS · Last updated {LAST_UPDATED}
+              {PRODUCT_NAME} by {COMPANY_NAME} · Last updated {LAST_UPDATED}
             </p>
           </div>
           <a
@@ -56,11 +67,23 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <p className="text-sm leading-relaxed text-muted-foreground">
-          IN NET Calendar is a personal planning platform operated by IN NET
-          CREATIONS (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). This
-          policy explains what information we collect when you use IN NET
-          Calendar, how we use it, and the choices you have. By using the
-          service you agree to this policy.
+          {PRODUCT_NAME} is a personal and commercial planning platform operated
+          by {COMPANY_NAME} (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
+          This policy explains what information we collect when you use{" "}
+          {PRODUCT_NAME}, how we use it, and the choices you have. It should be
+          read together with our{" "}
+          <Link href="/terms" className="font-medium text-primary underline underline-offset-2">
+            Terms of Service
+          </Link>
+          ,{" "}
+          <Link href="/cookies" className="font-medium text-primary underline underline-offset-2">
+            Cookie Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/acceptable-use" className="font-medium text-primary underline underline-offset-2">
+            Acceptable Use Policy
+          </Link>
+          .
         </p>
 
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
@@ -137,6 +160,25 @@ export default function PrivacyPolicyPage() {
             fallback) solely to generate the response. AI responses are
             suggestions and may be stored with your conversation history so you
             can review them. Your data is not used to train our own models.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <CreditCard className="h-4 w-4 text-accent" />
+            Accounts, signup acceptance &amp; free service
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            When you create an account, we record the date and time you accepted
+            our Terms of Service and Privacy Policy, together with the policy
+            version, in your account metadata so we can evidence compliance. IN
+            NET Calendar is currently offered free of charge and we do not
+            collect payment card or bank details. If optional paid features are
+            introduced in future, we will update this policy before collecting
+            any billing information (such as billing name, organisation, GSTIN,
+            invoice or payment reference), and payment card credentials would be
+            handled by a payment provider rather than stored in our application
+            database.
           </p>
         </section>
 
@@ -341,9 +383,22 @@ export default function PrivacyPolicyPage() {
           <p className="text-xs leading-relaxed text-muted-foreground">
             We use essential cookies to keep you signed in and protect your
             session. Your browser may store preferences, offline data, and
-            push-notification settings locally. We do not use advertising
-            cookies or third-party ad trackers.
+            push-notification settings locally. Optional analytics run only
+            after you accept them, and your consent choice together with the
+            policy version is recorded in our consent log. We do not use
+            advertising cookies or third-party ad trackers. Read our{" "}
+            <Link href="/cookies" className="font-medium text-primary underline underline-offset-2">
+              Cookie Policy
+            </Link>{" "}
+            for details.
           </p>
+          <div className="pt-1">
+            <CookiePreferencesButton
+              showIcon
+              label="Manage cookie preferences"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
+            />
+          </div>
         </section>
 
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
@@ -370,10 +425,11 @@ export default function PrivacyPolicyPage() {
             >
               {CONTACT_EMAIL}
             </a>{" "}
-            or write to IN NET CREATIONS, attention: Privacy.
+            or write to {COMPANY_NAME}, attention: Privacy, India.
           </p>
         </section>
-      </div>
+      </main>
+      <PublicSiteFooter />
     </div>
   );
 }

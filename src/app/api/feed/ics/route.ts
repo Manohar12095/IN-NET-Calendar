@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { buildIcsFromEvents } from "@/lib/interop/ics-helpers";
-import { checkSlidingWindowRateLimit, getClientIp, noStoreJson } from "@/lib/security/request-guard";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
+import { getClientIp, noStoreJson } from "@/lib/security/request-guard";
 import {
   handleOperationError,
   requireHumanJsonMutation,
@@ -10,7 +11,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export async function GET(request: Request): Promise<Response> {
   try {
     const ip = getClientIp(request);
-    const rate = checkSlidingWindowRateLimit(`feed:ics:${ip}`, 60, 60_000);
+    const rate = await checkRateLimit(`feed:ics:${ip}`, 60, 60_000);
     if (!rate.allowed) {
       return new Response("Rate limit exceeded", { status: 429 });
     }

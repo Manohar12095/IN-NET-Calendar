@@ -4,8 +4,8 @@ import {
   normalizePermissionMap,
 } from "@/lib/api-auth";
 import { redeemAccessLinkSchema } from "@/lib/schemas/agent";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
@@ -17,7 +17,7 @@ import type { Json } from "@/types/database";
 export async function POST(request: Request): Promise<Response> {
   try {
     const ip = getClientIp(request);
-    const rate = checkSlidingWindowRateLimit(`agent:redeem:${ip}`, 20, 60_000);
+    const rate = await checkRateLimit(`agent:redeem:${ip}`, 20, 60_000);
     if (!rate.allowed) {
       return noStoreJson(
         { error: "Too many redemption attempts. Please wait." },

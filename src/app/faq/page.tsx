@@ -1,6 +1,7 @@
 import { getPublicSiteMetadata } from "@/lib/admin/portal-config";
 import { getPublishedCmsEntries } from "@/lib/cms/public";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
+import { PublicSiteFooter } from "@/components/public/PublicSiteFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,9 @@ export default async function FaqPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PublicSiteHeader appName={meta.businessDetails.appName} lang={lang} />
-      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-12 space-y-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6 py-12 space-y-6">
         <h1 className="text-3xl font-bold">
           {lang === "ta" ? "அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQ)" : "Frequently Asked Questions"}
         </h1>
@@ -41,6 +42,11 @@ export default async function FaqPage({
           })}
         </div>
       </main>
+      <PublicSiteFooter
+        appName={meta.businessDetails.appName}
+        companyName={meta.businessDetails.companyName}
+        cookieConsentEnabled={meta.privacyCookies.cookieConsentEnabled}
+      />
     </div>
   );
 }

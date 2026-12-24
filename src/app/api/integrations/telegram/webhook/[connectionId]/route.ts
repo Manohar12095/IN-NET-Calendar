@@ -7,8 +7,8 @@ import {
 } from "@/lib/integrations/store";
 import { sendTelegramMessage } from "@/lib/integrations/telegram";
 import { processInboundChat } from "@/lib/integrations/webhook-bot";
+import { checkRateLimit } from "@/lib/security/distributed-rate-limit";
 import {
-  checkSlidingWindowRateLimit,
   getClientIp,
   noStoreJson,
   parseJsonBodyWithLimit,
@@ -34,7 +34,7 @@ export async function POST(
   context: RouteContext
 ): Promise<Response> {
   const ip = getClientIp(request);
-  const rate = checkSlidingWindowRateLimit(`tg-webhook:${ip}`, 240, 60_000);
+  const rate = await checkRateLimit(`tg-webhook:${ip}`, 240, 60_000);
   if (!rate.allowed) {
     return new NextResponse("Too Many Requests", { status: 429 });
   }

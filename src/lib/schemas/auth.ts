@@ -15,6 +15,10 @@ export const humanSignupSchema = z
       .min(8, "Password must be at least 8 characters")
       .max(128, "Password must be 128 characters or fewer"),
     confirmPassword: z.string(),
+    acceptTerms: z.boolean().refine((value) => value === true, {
+      message:
+        "Please accept the Terms of Service and Privacy Policy to create an account",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
