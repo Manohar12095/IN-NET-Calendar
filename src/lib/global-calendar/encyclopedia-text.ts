@@ -41,13 +41,32 @@ export function classifyCategory(
   const base = s.split("-")[0] ?? s;
   const text = `${name} ${desc}`.toLowerCase();
 
-  if (base.startsWith("A")) {
+  if (base.startsWith("A") || base === "T") {
     const isUn = /\(un\)|\(unesco\)|\(who|\(fao|\[un\]|\[unesco\]|\[agency\]/i.test(desc);
     return {
       category_slug: isUn ? "international_observance" : "awareness_day",
       official_status: isUn ? "INTERNATIONAL_OBSERVANCE" : "AWARENESS_CAMPAIGN",
       holiday_scope: "none",
       event_type: isUn ? "OBSERVANCE" : "AWARENESS",
+    };
+  }
+  if (base === "U5") {
+    const isSport = /\b(?:olympic|paralympic|games|fifa|cup|league|open|roland-garros|wimbledon|finals|tour de france|giro|vuelta|marathon|formula one|endurance|motogp|rally|championships?|esports?)\b/i.test(
+      text
+    );
+    return {
+      category_slug: isSport ? "sports_event" : "arts_trade",
+      official_status: "RECURRING_ORGANIZER_SERIES",
+      holiday_scope: "none",
+      event_type: isSport ? "SPORT_EVENT" : "CULTURAL_FESTIVAL",
+    };
+  }
+  if (base === "U6") {
+    return {
+      category_slug: "religious_festival",
+      official_status: "TRADITIONAL_COMMUNITY_EVENT",
+      holiday_scope: "none",
+      event_type: "RELIGIOUS_OBSERVANCE",
     };
   }
   if (base.startsWith("B") && base !== "B") {
@@ -418,7 +437,9 @@ export function cleanTitle(raw: string): string {
     .replace(/\s+observed\s+(?:together\s+)?by\b.*$/i, "")
     .replace(/\s+in\s+places\s+such\s+as\b.*$/i, "")
     .replace(/\s+at\s+the\s+high-altitude\b.*$/i, "")
-    .replace(/\s+(?:varies|vary|differs?|depends?)\s+.*$/i, "")
+    .replace(/\s+(?:varies|differs?|depends?)\s+.*$/i, "")
+    // Keep proper nouns such as "Karlovy Vary International Film Festival".
+    .replace(/\s+vary\s+.*$/, "")
     .replace(/\s+(?:include|includes|including)\s+.*$/i, "")
     .replace(/\s+(?:generally\s+)?spans?\b.*$/i, "")
     .replace(/\s+only\s+once\b.*$/i, "")

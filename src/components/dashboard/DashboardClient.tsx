@@ -13,6 +13,7 @@ import {
   Circle,
   Clock,
   Flame,
+  Globe,
   ListTodo,
   Plus,
   RefreshCcw,
@@ -254,25 +255,49 @@ export function DashboardClient({
               todayDateKey
             : false
         );
+        const todayGlobals = (summary?.upcomingGlobalEvents ?? []).filter((ge) =>
+          todayDateKey
+            ? ge.startDate <= todayDateKey && ge.endDate >= todayDateKey
+            : false
+        );
         return (
           <Card key={id}>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Today&apos;s Schedule Timeline</CardTitle>
-                <CardDescription>Events &amp; focused time blocks today</CardDescription>
+                <CardDescription>Events, regional observances &amp; focus blocks today</CardDescription>
               </div>
               <Link href="/calendar" className="text-xs font-medium text-primary hover:underline">
                 Open Calendar
               </Link>
             </CardHeader>
             <CardContent>
-              {todayEvents.length === 0 ? (
+              {todayEvents.length === 0 && todayGlobals.length === 0 ? (
                 <div className="flex items-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 p-4 text-xs text-muted-foreground">
                   <Clock className="h-4 w-4" />
                   <span>Your schedule timeline is wide open today.</span>
                 </div>
               ) : (
                 <div className="space-y-2 border-l-2 border-primary/40 pl-3">
+                  {todayGlobals.map((ge) => (
+                    <div
+                      key={ge.instanceId}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold flex items-center gap-1.5">
+                          <Globe className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                          {ge.canonicalName}
+                        </p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {ge.sourceLocationLabel} · {ge.calendarSystem}
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="text-[10px] shrink-0">
+                        Regional / Global
+                      </Badge>
+                    </div>
+                  ))}
                   {todayEvents.map((ev) => (
                     <div
                       key={ev.occurrence_id}
@@ -300,26 +325,27 @@ export function DashboardClient({
 
       case "upcoming": {
         const events = summary?.upcomingEvents ?? [];
+        const globalUpcoming = summary?.upcomingGlobalEvents ?? [];
         return (
           <Card key={id}>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Upcoming Events (7 days)</CardTitle>
-                <CardDescription>Synced &amp; recurring occurrences</CardDescription>
+                <CardDescription>Personal, synced &amp; regional occurrences</CardDescription>
               </div>
-              <Badge variant={events.length > 0 ? "default" : "muted"}>
-                {events.length} events
+              <Badge variant={events.length + globalUpcoming.length > 0 ? "default" : "muted"}>
+                {events.length + globalUpcoming.length} items
               </Badge>
             </CardHeader>
             <CardContent>
-              {events.length === 0 ? (
+              {events.length === 0 && globalUpcoming.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 px-6 py-8 text-center">
                   <CalendarDays className="mb-2 h-7 w-7 text-muted-foreground/70" />
                   <p className="text-sm font-medium">Your next 7 days are clear</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {events.slice(0, 6).map((ev) => (
+                  {events.slice(0, 5).map((ev) => (
                     <div
                       key={ev.occurrence_id}
                       className="flex items-center justify-between rounded-xl border border-border px-3 py-2 text-xs"
@@ -331,6 +357,20 @@ export function DashboardClient({
                           profile.timezone,
                           ev.all_day ? "EEE, MMM d" : `EEE, MMM d · ${timeFmt}`
                         )}
+                      </span>
+                    </div>
+                  ))}
+                  {globalUpcoming.slice(0, 4).map((ge) => (
+                    <div
+                      key={ge.instanceId}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs"
+                    >
+                      <span className="truncate font-medium flex items-center gap-1.5">
+                        <Globe className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                        {ge.canonicalName}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        {ge.startDate} · {ge.sourceLocationLabel}
                       </span>
                     </div>
                   ))}

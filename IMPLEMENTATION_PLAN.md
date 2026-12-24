@@ -24,7 +24,7 @@ This document summarizes the additive engineering architecture executed to upgra
 | **Phase 2 — Additive Schema Extensions** | 6 additive SQL migrations, TypeScript `Database` bindings, Zod schemas | `supabase/migrations/0006`–`0011`, `src/types/database.ts`, `src/lib/schemas/*` |
 | **Phase 3 — Hidden Admin Foundation** | Stealth portal routing (`/admin` -> HTTP 404), HMAC session + MFA, 4-tier RBAC | `src/lib/admin/{permissions,portal-config,auth,page-guard}.ts`, `src/lib/supabase/middleware.ts`, `src/app/api/admin/auth/*` |
 | **Phase 4 — 22 Admin Modules & Public CMS** | Full admin UI & APIs + Public landing, Blog, FAQ, Contact, Custom Pages, SEO sitemaps, Maintenance mode | `src/components/admin/*`, `src/app/(hidden-admin)/[portalSlug]/(protected)/*`, `src/app/{page,blog,faq,contact,p,maintenance,robots,sitemap}*`, `src/app/api/storage/upload` |
-| **Phase 5 — Encyclopedia V1+V2+V3 & Date Systems** | Structured parser for all 3 encyclopedia files, Kallakurichi fix, multi-calendar date computation, verification workflow | `supabase/seed/encyclopedia/*`, `src/lib/global-calendar/{date-systems,geography-seed,encyclopedia-parser,importer,verification}.ts`, `src/app/api/admin/{global-events,geography}/*` |
+| **Phase 5 — Encyclopedia V1–V4 & Date Systems** | Structured parser for Volumes I–IV (`V1`–`V4` + ISO Section `W`), Kallakurichi & Panama Herrera fixes, multi-calendar date computation, verification workflow | `supabase/seed/encyclopedia/*`, `src/lib/global-calendar/{date-systems,geography-seed,encyclopedia-parser,volume4-parser,volume4-geography,importer,verification}.ts`, `src/app/api/admin/{global-events,geography}/*` |
 | **Phase 6 — Geographic Personalization** | Location onboarding, optional explicit-consent geolocation, travel destinations, 11 layers | `src/lib/global-calendar/personalization.ts`, `src/components/onboarding/ProfileCaptureForm.tsx`, `src/components/settings/RegionPersonalizationPanel.tsx`, `src/app/api/{geography,personalization,global-events}/*` |
 | **Phase 7 — Google/Outlook Calendar Parity** | 9 views, multi-calendars, sharing, RSVP, scheduling assistant, booking links, templates, ICS import, NLP, future series split | `src/components/calendar/{CalendarWorkspace,CalendarCell,EventModal,CalendarParityPanels}.tsx`, `src/lib/operations/events.ts`, `src/app/api/{calendars,scheduling,public/book,calendar/import-ics}/*`, `src/app/book/[slug]` |
 | **Phase 8 — Google & Outlook Calendar Sync** | Independent OAuth connect, incremental token sync, cron runner, conflict/loop protection | `src/lib/calendar-sync/*`, `src/app/api/calendar-sync/*`, `src/app/api/cron/calendar-sync`, `src/components/integrations/ExternalCalendarSyncPanel.tsx` |
@@ -33,11 +33,10 @@ This document summarizes the additive engineering architecture executed to upgra
 
 ---
 
-## Pending Operator Actions After Deployment
+## Live Deployment & Verification Status
 
-Code, schema SQL files, tests, and production builds are complete. Before enabling Admin login and persisted global tables in production, a deployment administrator must execute the manual Supabase steps detailed in [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md):
-
-1. Execute migrations `0006` through `0011` in Supabase Postgres.
-2. Insert the initial owner `superadmin` row in `public.admin_users` (using the SQL trigger or Argon2 hash) and complete Admin MFA setup on first sign-in.
-3. Configure optional third-party OAuth callback URIs (`GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`) and AI provider API keys (`GOOGLE_GENERATIVE_AI_API_KEY`, `ANTHROPIC_API_KEY`).
-4. Trigger the Encyclopedia V1 + V2 + V3 import batch from the Admin Global Events screen to persist all parsed records into Postgres.
+1. Migrations `0006` through `0011` applied cleanly in live Supabase Postgres and verified via service-role REST checks.
+2. Initial `superadmin` (`innet-owner`) created and enrolled with live RFC 6238 TOTP MFA.
+3. Live encyclopedia import executed cleanly (`2,756` canonical events imported across Volumes I–IV: `120` net new + `2,636` updated/enriched; `15,493` annual instances computed; `88` duplicates skipped; `0` failed; `183` unscheduled/multi-year series retained cleanly for manual review) alongside `251` countries (`249` ISO 3166-1 + `EU`/`XK`), `5,046` ISO administrative regions, and `38` Tamil Nadu districts.
+4. Live Google Gemini (`GOOGLE_GENERATIVE_AI_API_KEY` + Anthropic fallback), Gmail OAuth, Telegram bot, inbound WhatsApp webhook, and Vercel production deployment verified.
+5. Remaining optional external configuration per operator preference: registering Microsoft Entra ID OAuth keys (`MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET`) when ready to enable live Outlook Calendar OAuth sync in production, and setting a standalone `INTEGRATION_ENCRYPTION_KEY` if rotating encryption secrets.

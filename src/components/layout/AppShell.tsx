@@ -7,7 +7,10 @@ import { TopBar } from "@/components/layout/TopBar";
 import { CommandOmnibox } from "@/components/omnibox/CommandOmnibox";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
-import { ThemeSyncProvider } from "@/components/providers/ThemeSyncProvider";
+import {
+  ThemeSyncProvider,
+  type ActiveThemePayload,
+} from "@/components/providers/ThemeSyncProvider";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import type { ProfileRow, SettingsRow } from "@/types/database";
 
@@ -15,6 +18,8 @@ interface AppShellProps {
   profile: ProfileRow;
   settings: SettingsRow;
   userEmail: string;
+  activeTheme?: ActiveThemePayload | null;
+  activeThemeRuleName?: string | null;
   children: React.ReactNode;
 }
 
@@ -22,9 +27,14 @@ export function AppShell({
   profile,
   settings,
   userEmail,
+  activeTheme = null,
+  activeThemeRuleName = null,
   children,
 }: AppShellProps) {
   const accentHex = settings.accent_color || "#6366f1";
+  const useCustomAccent =
+    (!activeTheme || activeTheme.slug === "innet-indigo") &&
+    accentHex.toLowerCase() !== "#6366f1";
   const customStyle: CSSProperties = {
     "--accent-hex": accentHex,
   } as CSSProperties;
@@ -34,13 +44,15 @@ export function AppShell({
     <LanguageProvider initialLocale={userLocale}>
       <div
         data-density={settings.density ?? "comfortable"}
-        data-accent-active={accentHex.toLowerCase() !== "#6366f1" ? "true" : "false"}
+        data-accent-active={useCustomAccent ? "true" : "false"}
+        data-festival-rule={activeThemeRuleName ?? undefined}
         style={customStyle}
         className="flex min-h-screen bg-background text-foreground"
       >
         <ThemeSyncProvider
           theme={settings.theme}
           reducedMotion={settings.reduced_motion}
+          activeTheme={activeTheme}
         />
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">

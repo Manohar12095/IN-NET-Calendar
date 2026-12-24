@@ -13,6 +13,8 @@ import {
   buildIcsFromEvents,
   parseIcsTextToEvents,
 } from "@/lib/interop/ics-helpers";
+import { createEventSchema, updateEventSchema } from "@/lib/schemas/event";
+import { createTaskSchema, updateTaskSchema } from "@/lib/schemas/task";
 import type { CategoryRow, EventRow, TaskRow } from "@/types/database";
 
 describe("Phase 8 — Argon2id API Keys & Scope Enforcement", () => {
@@ -171,8 +173,7 @@ describe("Phase 10 — ICS Export/Import & Analytics Aggregation", () => {
 });
 
 describe("Input validation — event/task time ranges & recurrence rules", () => {
-  it("rejects events whose end_at is before start_at and accepts valid ranges", async () => {
-    const { createEventSchema } = await import("@/lib/schemas/event");
+  it("rejects events whose end_at is before start_at and accepts valid ranges", () => {
     const bad = createEventSchema.safeParse({
       title: "Bad range",
       start_at: "2026-12-20T11:00:00+05:30",
@@ -192,13 +193,7 @@ describe("Input validation — event/task time ranges & recurrence rules", () =>
     expect(equal.success).toBe(true);
   });
 
-  it("rejects invalid RRULE strings on events and tasks", async () => {
-    const { createEventSchema, updateEventSchema } = await import(
-      "@/lib/schemas/event"
-    );
-    const { createTaskSchema, updateTaskSchema } = await import(
-      "@/lib/schemas/task"
-    );
+  it("rejects invalid RRULE strings on events and tasks", () => {
     expect(
       createEventSchema.safeParse({
         title: "Bad rrule",

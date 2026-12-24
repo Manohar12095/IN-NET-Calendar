@@ -19,7 +19,7 @@
 | [ADMIN_GUIDE.md](./ADMIN_GUIDE.md) | Hidden Admin Control Centre setup, Superadmin SQL activation, 4-tier RBAC, TOTP MFA, and all 22 modules |
 | [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) | Migrations `0001`–`0011`, table inventory, RLS isolation, triggers, and Storage buckets |
 | [EVENT_DATABASE_GUIDE.md](./EVENT_DATABASE_GUIDE.md) | Structured Global Event schema, movable calendar engines (Hijri, Hindu/Tamil, Christian, Hebrew, Chinese, etc.), and propagation |
-| [EVENT_IMPORT_GUIDE.md](./EVENT_IMPORT_GUIDE.md) | Processing `V1`, `V2`, and `V3` Encyclopedias, deduplication, Kallakurichi/Koovagam correction, and admin verification |
+| [EVENT_IMPORT_GUIDE.md](./EVENT_IMPORT_GUIDE.md) | Processing `V1`–`V4` Encyclopedias, ISO 3166 Section W geography, deduplication, Kallakurichi/Koovagam & Panama Herrera corrections, and admin verification |
 | [CALENDAR_FEATURES.md](./CALENDAR_FEATURES.md) | 9 calendar views, multi-calendars, sharing, RSVP, scheduling assistant, booking links, ICS/NLP, and EN/TA workspace |
 | [INTEGRATION_GUIDE.md](./INTEGRATION_GUIDE.md) | Independent Google Calendar & Microsoft Outlook OAuth sync, Gmail/Outlook email, Telegram, WhatsApp, Slack, Discord, and webhooks |
 | [SECURITY_GUIDE.md](./SECURITY_GUIDE.md) | Hidden admin routing, Argon2/pgcrypto credentials, RFC 6238 MFA, SSRF/CSRF guards, AES-256-GCM encryption, and privacy controls |
@@ -40,7 +40,7 @@
 - **Bilingual UI:** Instant English (`EN`) and Tamil (`தமிழ்`) UI switching in the workspace sidebar/topbar.
 
 ### 2. Global Calendar Intelligence & Regional Personalization
-- **Encyclopedia V1 + V2 + V3 Database Engine:** Structured parser and idempotent importer processing all three encyclopedia source files in `supabase/seed/encyclopedia/`, enforcing canonical deduplication, verification priority rules, and mandatory administrative boundary corrections (including Koovagam Koothandavar Festival mapped cleanly to `India -> Tamil Nadu -> Kallakurichi -> Koovagam`).
+- **Encyclopedia V1 + V2 + V3 + V4 Database Engine:** Structured parser and idempotent importer processing all four encyclopedia source volumes (`V1`–`V4` + `MASTER_README`) in `supabase/seed/encyclopedia/`, ingesting global/India locality records (`T`, `U1`–`U6`, `V`) and `249` ISO 3166-1 countries (`251` total entries) + `5,046` ISO subdivisions (`W`), enforcing canonical deduplication, verification priority rules, Panama Herrera alignment, and mandatory Kallakurichi/Koovagam district correction.
 - **Movable & Traditional Calendar Systems (`src/lib/global-calendar/date-systems.ts`):** Gregorian, Hijri, Christian (Western & Orthodox computus), Hebrew, Hindu lunisolar, Tamil solar/festival rules, Buddhist, Chinese lunisolar, Sikh, Badí', Zoroastrian, Ethiopian, Nepali Bikram Sambat, and Japanese traditional rules — distinguishing confirmed official holidays from estimated/lunar-provisional dates.
 - **Location Onboarding & 11 Configurable Layers:** New users set Country → State/Province → District/County → City/Locality → Timezone (plus optional explicit-consent browser geolocation and saved travel destinations). Independently toggle International events, Global awareness days, Country holidays, State holidays, District festivals, City festivals, Religious events, Cultural festivals, Sports & entertainment, Astronomy/seasonal, and Personal events.
 - **Global Propagation:** Changes made by administrators bump `system_settings.global_calendar_version` and propagate cleanly across all calendar views, search, recommendations, AI answers, API v1 endpoints, and exports without ever mutating personal events.
@@ -75,7 +75,7 @@
 ```powershell
 npm.cmd run typecheck   # TypeScript strict check
 npm.cmd run lint        # Next.js ESLint check
-npm.cmd run test        # Vitest unit suite (8 files, 74 tests)
+npm.cmd run test        # Vitest unit suite (9 files, 82 tests)
 npm.cmd run build       # Production Next.js + Serwist build
 npm.cmd run test:e2e    # Playwright E2E suite against production build
 ```

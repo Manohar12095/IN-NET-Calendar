@@ -84,19 +84,32 @@ export async function getUserPersonalizationBundle(userId: string) {
       },
       recommendationPrefs: null,
       activeTheme: null,
+      activeThemeRuleName: null as string | null,
+      availableThemes: [],
+      consentState: {
+        analytics: true,
+        announcements: true,
+        location_device: false,
+      },
       globalCalendarVersion: 1,
     };
   }
 
   const admin = createSupabaseAdminClient();
-  const [locRes, savedRes, calRes, recRes, themesRes, rulesRes, config] =
+  const [locRes, savedRes, calRes, recRes, themesRes, rulesRes, consentsRes, config] =
     await Promise.all([
       admin.from("user_location_preferences").select("*").eq("user_id", userId).maybeSingle(),
       admin.from("user_saved_locations").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
       admin.from("user_calendar_preferences").select("*").eq("user_id", userId).maybeSingle(),
       admin.from("user_recommendation_preferences").select("*").eq("user_id", userId).maybeSingle(),
-      admin.from("theme_definitions").select("*"),
+      admin.from("theme_definitions").select("*").order("name", { ascending: true }),
       admin.from("scheduled_theme_rules").select("*").eq("enabled", true).order("priority", { ascending: false }),
+      admin
+        .from("consent_records")
+        .select("consent_type, granted, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
       getPortalConfig(),
     ]);
 
@@ -125,6 +138,7 @@ export async function getUserPersonalizationBundle(userId: string) {
   const rules = rulesRes.data ?? [];
 
   let activeTheme = allThemes.find((t) => t.is_active) ?? allThemes[0] ?? null;
+  let activeThemeRuleName: string | null = null;
   if (calPrefs.selected_theme_id) {
     const manual = allThemes.find((t) => t.id === calPrefs.selected_theme_id);
     if (manual) activeTheme = manual;
@@ -140,7 +154,17 @@ export async function getUserPersonalizationBundle(userId: string) {
     });
     if (matchedRule) {
       const festivalTheme = allThemes.find((t) => t.id === matchedRule.theme_id);
-      if (festivalTheme) activeTheme = festivalTheme;
+      if (festivalTheme) {
+        activeTheme = festivalTheme;
+        activeThemeRuleName = matchedRule.name;
+      }
+    }
+  }
+
+  const latestConsents = new Map<string, boolean>();
+  for (const row of consentsRes.data ?? []) {
+    if (!latestConsents.has(row.consent_type)) {
+      latestConsents.set(row.consent_type, Boolean(row.granted));
     }
   }
 
@@ -150,7 +174,15 @@ export async function getUserPersonalizationBundle(userId: string) {
     calendarPrefs: calPrefs,
     recommendationPrefs: recRes.data ?? null,
     activeTheme,
+    activeThemeRuleName,
     availableThemes: allThemes,
+    consentState: {
+      analytics: latestConsents.get("analytics") ?? true,
+      announcements: latestConsents.get("announcements") ?? true,
+      location_device:
+        latestConsents.get("location_device") ??
+        locRes.data?.location_permission_status === "granted",
+    },
     globalCalendarVersion: config.globalCalendarVersion,
   };
 }

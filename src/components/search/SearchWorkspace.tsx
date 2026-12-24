@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { formatInTimeZone } from "date-fns-tz";
-import { BookmarkPlus, Calendar, CheckSquare, Search, Trash2 } from "lucide-react";
+import { BookmarkPlus, Calendar, CheckSquare, Globe, Search, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useCategoriesQuery,
   useDeleteTaskMutation,
   useUpdateTaskMutation,
 } from "@/hooks/use-planning-queries";
+import type { PersonalizedGlobalOccurrence } from "@/lib/global-calendar/personalization";
 import type { EnrichedTask } from "@/lib/planning-operations";
 import type {
   EventRow,
@@ -57,6 +58,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
       return (await res.json()) as {
         tasks: EnrichedTask[];
         events: EventRow[];
+        globalEvents?: PersonalizedGlobalOccurrence[];
       };
     },
   });
@@ -114,6 +116,7 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
 
   const tasks = searchQuery.data?.tasks ?? [];
   const events = searchQuery.data?.events ?? [];
+  const globalEvents = searchQuery.data?.globalEvents ?? [];
   const savedFilters = savedFiltersQuery.data ?? [];
 
   return (
@@ -281,6 +284,33 @@ export function SearchWorkspace({ profile, settings }: SearchWorkspaceProps) {
             ))
           )}
         </section>
+
+        {globalEvents.length > 0 ? (
+          <section className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4 text-amber-500" />
+              <h3 className="text-sm font-semibold">
+                Global Holidays &amp; Regional Festivals ({globalEvents.length})
+              </h3>
+            </div>
+            {globalEvents.map((ge) => (
+              <div
+                key={ge.instanceId}
+                className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate">{ge.canonicalName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {ge.startDate} · {ge.sourceLocationLabel} · {ge.calendarSystem}
+                  </p>
+                </div>
+                <Badge variant="outline" className="text-[10px] shrink-0">
+                  {ge.confirmationStatus}
+                </Badge>
+              </div>
+            ))}
+          </section>
+        ) : null}
       </div>
 
       {editingTask ? (

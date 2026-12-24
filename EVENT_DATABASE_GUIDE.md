@@ -26,7 +26,8 @@ Using built-in `Intl.DateTimeFormat` astronomical/Islamic/Hebrew/Chinese calenda
 - **Hijri** (`hijri`): Ramadan, Eid al-Fitr, Eid al-Adha, Islamic New Year, Ashura, Mawlid, Laylat al-Qadr, Arafah, Arba'een — flagged with **`sunset_start = true`** and **`confirmation_status = "provisional"`** so users clearly see sunset-evening conventions and regional moon-sighting dependency.
 - **Hebrew** (`hebrew`): Rosh Hashanah, Yom Kippur, Sukkot, Passover, Hanukkah (`sunset_start = true`).
 - **Hindu Lunisolar & Tamil Calendar** (`hindu_lunisolar`, `tamil`): Pongal, Thai Pongal, Mattu Pongal, Thaipusam, Tamil New Year, Diwali, Holi, Ganesh Chaturthi, Janmashtami, Maha Shivaratri, Navaratri, Karthigai Deepam, Panguni Uthiram, Vaikasi Visakam, Aadi Pooram.
-- **Additional Traditional Calendars:** Buddhist (`buddhist` — Vesak, Asalha Puja), Tibetan, Chinese Lunisolar (`chinese_lunisolar`), Sikh, Badí', Zoroastrian, Ethiopian, Nepali Bikram Sambat, and Japanese traditional seasonal observances.
+- **Additional Traditional Calendars:** Buddhist (`buddhist` — Vesak, Asalha Puja), Balinese (`balinese` — Nyepi, Ogoh-ogoh, Melasti, Galungan & Kuningan via Pawukon), Tibetan, Chinese Lunisolar (`chinese_lunisolar`), Sikh, Badí', Zoroastrian, Ethiopian, Nepali Bikram Sambat, and Japanese traditional seasonal observances.
+- **Official Gazettes, Edition Instances & Specificity Selection:** Applies **Tamil Nadu G.O. 708/2026** across all 24 notified 2026 Tamil Nadu government holidays (`source_section = "E1"`, `confirmation_status = "confirmed"`, `calculation_method = "tn_go_708_2026"`), Volume IV Section `V` confirmed 2026/2027 edition listings (`Vodun Days 2027`, `Taiwan Lantern Festival 2027`, `Yanshui Beehive 2027`, `Dak'Art 2026`), and Section `U6` 2027 multi-faith indicative cross-checks (retaining `sunset_start = true`). Date selection prioritizes rule specificity, and exception overrides (`is_exception_override`) suppress regeneration across the entire overridden event/year.
 
 ---
 
@@ -35,7 +36,7 @@ Using built-in `Intl.DateTimeFormat` astronomical/Islamic/Hebrew/Chinese calenda
 Whenever an administrator creates, edits, verifies, or unpublishes a global calendar record:
 
 1. `system_settings.global_calendar_version` increments atomically (`bumpGlobalCalendarVersion()`).
-2. All personalized consumers fetch from the centralized API (`/api/global-events`, `/api/v1/global-events`, workspace calendar views, dashboard, AI tools `get_global_and_regional_events`, search, and exports) keyed to current DB records — zero hardcoded frontend festival arrays exist.
+2. All personalized consumers fetch from the centralized API (`/api/global-events`, `/api/v1/global-events`, Calendar views with window-focus refetch, Dashboard Daily Summary timeline & upcoming cards, `/api/search` & Search Workspace, AI tools `get_global_and_regional_events`, recommendations, and `/api/export/ics?include_global=true`) — using paged Postgres queries filtered after loading date windows (`personalization.ts`) so high-density windows never truncate regional matches before filtering. Zero hardcoded frontend festival arrays exist.
 3. For recurring global events, admins select an explicit scope:
    - `this_year`: updates only the selected calendar year instance.
    - `future`: updates instances from the target year onward.

@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import type { Volume4GeographySnapshot } from "@/lib/global-calendar/volume4-geography";
 import type { Database } from "@/types/database";
 
 export interface SeedCountry {
@@ -220,6 +221,49 @@ export const SEED_COUNTRIES: SeedCountry[] = [
   { code: "AX", name: "Åland Islands", default_timezone: "Europe/Mariehamn", default_calendar_system: "gregorian" },
   { code: "XK", name: "Kosovo", default_timezone: "Europe/Belgrade", default_calendar_system: "gregorian" },
   { code: "CK", name: "Cook Islands", default_timezone: "Pacific/Rarotonga", default_calendar_system: "gregorian" },
+  // Remaining ISO 3166-1 territories and areas from Volume IV Section W (249 ISO total)
+  { code: "AI", name: "Anguilla", default_timezone: "America/Anguilla", default_calendar_system: "gregorian" },
+  { code: "AQ", name: "Antarctica", default_timezone: "Antarctica/McMurdo", default_calendar_system: "gregorian" },
+  { code: "AW", name: "Aruba", default_timezone: "America/Aruba", default_calendar_system: "gregorian" },
+  { code: "BM", name: "Bermuda", default_timezone: "Atlantic/Bermuda", default_calendar_system: "gregorian" },
+  { code: "BQ", name: "Bonaire, Sint Eustatius and Saba", default_timezone: "America/Kralendijk", default_calendar_system: "gregorian" },
+  { code: "BV", name: "Bouvet Island", default_timezone: "Europe/Oslo", default_calendar_system: "gregorian" },
+  { code: "IO", name: "British Indian Ocean Territory", default_timezone: "Indian/Chagos", default_calendar_system: "gregorian" },
+  { code: "CX", name: "Christmas Island", default_timezone: "Indian/Christmas", default_calendar_system: "gregorian" },
+  { code: "CC", name: "Cocos (Keeling) Islands", default_timezone: "Indian/Cocos", default_calendar_system: "gregorian" },
+  { code: "FK", name: "Falkland Islands (Malvinas)", default_timezone: "Atlantic/Stanley", default_calendar_system: "gregorian" },
+  { code: "GF", name: "French Guiana", default_timezone: "America/Cayenne", default_calendar_system: "gregorian" },
+  { code: "PF", name: "French Polynesia", default_timezone: "Pacific/Tahiti", default_calendar_system: "gregorian" },
+  { code: "TF", name: "French Southern Territories", default_timezone: "Indian/Kerguelen", default_calendar_system: "gregorian" },
+  { code: "GP", name: "Guadeloupe", default_timezone: "America/Guadeloupe", default_calendar_system: "gregorian" },
+  { code: "GU", name: "Guam", default_timezone: "Pacific/Guam", default_calendar_system: "gregorian" },
+  { code: "GG", name: "Guernsey", default_timezone: "Europe/Guernsey", default_calendar_system: "gregorian" },
+  { code: "HM", name: "Heard Island and McDonald Islands", default_timezone: "Indian/Kerguelen", default_calendar_system: "gregorian" },
+  { code: "IM", name: "Isle of Man", default_timezone: "Europe/Isle_of_Man", default_calendar_system: "gregorian" },
+  { code: "JE", name: "Jersey", default_timezone: "Europe/Jersey", default_calendar_system: "gregorian" },
+  { code: "MQ", name: "Martinique", default_timezone: "America/Martinique", default_calendar_system: "gregorian" },
+  { code: "YT", name: "Mayotte", default_timezone: "Indian/Mayotte", default_calendar_system: "gregorian" },
+  { code: "NF", name: "Norfolk Island", default_timezone: "Pacific/Norfolk", default_calendar_system: "gregorian" },
+  { code: "PN", name: "Pitcairn", default_timezone: "Pacific/Pitcairn", default_calendar_system: "gregorian" },
+  { code: "RE", name: "Réunion", default_timezone: "Indian/Reunion", default_calendar_system: "gregorian" },
+  { code: "BL", name: "Saint Barthélemy", default_timezone: "America/St_Barthelemy", default_calendar_system: "gregorian" },
+  { code: "SH", name: "Saint Helena, Ascension and Tristan da Cunha", default_timezone: "Atlantic/St_Helena", default_calendar_system: "gregorian" },
+  { code: "MF", name: "Saint Martin (French part)", default_timezone: "America/Marigot", default_calendar_system: "gregorian" },
+  { code: "PM", name: "Saint Pierre and Miquelon", default_timezone: "America/Miquelon", default_calendar_system: "gregorian" },
+  { code: "SX", name: "Sint Maarten (Dutch part)", default_timezone: "America/Lower_Princes", default_calendar_system: "gregorian" },
+  { code: "GS", name: "South Georgia and the South Sandwich Islands", default_timezone: "Atlantic/South_Georgia", default_calendar_system: "gregorian" },
+  { code: "SJ", name: "Svalbard and Jan Mayen", default_timezone: "Arctic/Longyearbyen", default_calendar_system: "gregorian" },
+  { code: "TK", name: "Tokelau", default_timezone: "Pacific/Fakaofo", default_calendar_system: "gregorian" },
+  { code: "TC", name: "Turks and Caicos Islands", default_timezone: "America/Grand_Turk", default_calendar_system: "gregorian" },
+  { code: "UM", name: "United States Minor Outlying Islands", default_timezone: "Pacific/Midway", default_calendar_system: "gregorian" },
+  { code: "VG", name: "Virgin Islands, British", default_timezone: "America/Tortola", default_calendar_system: "gregorian" },
+  { code: "VI", name: "Virgin Islands, U.S.", default_timezone: "America/St_Thomas", default_calendar_system: "gregorian" },
+  { code: "WF", name: "Wallis and Futuna", default_timezone: "Pacific/Wallis", default_calendar_system: "gregorian" },
+  { code: "AS", name: "American Samoa", default_timezone: "Pacific/Pago_Pago", default_calendar_system: "gregorian" },
+  { code: "KY", name: "Cayman Islands", default_timezone: "America/Cayman", default_calendar_system: "gregorian" },
+  { code: "MS", name: "Montserrat", default_timezone: "America/Montserrat", default_calendar_system: "gregorian" },
+  { code: "NC", name: "New Caledonia", default_timezone: "Pacific/Noumea", default_calendar_system: "gregorian" },
+  { code: "MP", name: "Northern Mariana Islands", default_timezone: "Pacific/Saipan", default_calendar_system: "gregorian" },
 ];
 
 export const INDIA_STATES_AND_UTS: Array<{ code: string; name: string; type: string }> = [
@@ -421,6 +465,27 @@ const COUNTRY_ALIASES: Record<string, string> = {
   "the bahamas": "BS",
   "turks and caicos": "TC",
   "cape verde islands": "CV",
+  "bolivia, plurinational state of": "BO",
+  "congo, the democratic republic of the": "CD",
+  "iran, islamic republic of": "IR",
+  "korea, democratic people's republic of": "KP",
+  "korea, republic of": "KR",
+  "lao people's democratic republic": "LA",
+  "micronesia, federated states of": "FM",
+  "moldova, republic of": "MD",
+  "netherlands, kingdom of the": "NL",
+  "palestine, state of": "PS",
+  "syrian arab republic": "SY",
+  "taiwan, province of china": "TW",
+  "tanzania, united republic of": "TZ",
+  "venezuela, bolivarian republic of": "VE",
+  "holy see (vatican city state)": "VA",
+  "falkland islands": "FK",
+  reunion: "RE",
+  "saint barthelemy": "BL",
+  "st helena": "SH",
+  "saint martin": "MF",
+  "sint maarten": "SX",
 };
 
 const NORMALIZED_COUNTRY_ALIASES: Record<string, string> = Object.fromEntries(
@@ -624,21 +689,35 @@ const EXTRA_REGION_SEEDS: Array<{
   { country_code: "GB", admin1_code: "WLS", name: "Wales", region_type: "nation", default_timezone: "Europe/London" },
 ];
 
-export async function ensureBaseGeographySeeded(): Promise<{
+export async function ensureBaseGeographySeeded(
+  v4GeoSnapshot?: Volume4GeographySnapshot
+): Promise<{
   countries: number;
   regions: number;
   districts: number;
 }> {
   const admin = createSupabaseAdminClient();
+  const v4Geo = v4GeoSnapshot ?? { countries: [], subdivisions: [] };
+  const iso3ByCode = new Map(v4Geo.countries.map((c) => [c.code, c.iso3]));
+  const tzByCountry = new Map(SEED_COUNTRIES.map((c) => [c.code, c.default_timezone]));
 
-  const countriesRes = await admin
-    .from("countries")
-    .upsert(SEED_COUNTRIES, { onConflict: "code" });
-  if (countriesRes.error) {
-    throw new Error(`Failed to seed countries: ${countriesRes.error.message}`);
+  const countryRows: Database["public"]["Tables"]["countries"]["Insert"][] =
+    SEED_COUNTRIES.map((c) => ({
+      ...c,
+      iso3: iso3ByCode.get(c.code) ?? null,
+    }));
+
+  const COUNTRY_CHUNK = 200;
+  for (let i = 0; i < countryRows.length; i += COUNTRY_CHUNK) {
+    const countriesRes = await admin
+      .from("countries")
+      .upsert(countryRows.slice(i, i + COUNTRY_CHUNK), { onConflict: "code" });
+    if (countriesRes.error) {
+      throw new Error(`Failed to seed countries: ${countriesRes.error.message}`);
+    }
   }
 
-  const regionRows: Database["public"]["Tables"]["administrative_regions"]["Insert"][] = [
+  const baseRegions: Database["public"]["Tables"]["administrative_regions"]["Insert"][] = [
     ...INDIA_STATES_AND_UTS.map((s) => ({
       country_code: "IN",
       admin1_code: s.code,
@@ -656,13 +735,59 @@ export async function ensureBaseGeographySeeded(): Promise<{
     ...EXTRA_REGION_SEEDS,
   ];
 
-  const regionsRes = await admin
-    .from("administrative_regions")
-    .upsert(regionRows, { onConflict: "country_code,admin1_code" });
-  if (regionsRes.error) {
-    throw new Error(
-      `Failed to seed administrative regions: ${regionsRes.error.message}`
-    );
+  const normName = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const regionKeyMap = new Map<string, Database["public"]["Tables"]["administrative_regions"]["Insert"]>();
+  const existingByNameKey = new Set<string>();
+  for (const r of baseRegions) {
+    regionKeyMap.set(`${r.country_code}|${r.admin1_code}`, r);
+    existingByNameKey.add(`${r.country_code}|${normName(r.name)}`);
+  }
+
+  const shortCodeCountries = new Set(["IN", "US", "CA", "AU", "GB"]);
+  for (const sub of v4Geo.subdivisions) {
+    const stripped = sub.admin1Code.startsWith(`${sub.countryCode}-`)
+      ? sub.admin1Code.slice(sub.countryCode.length + 1)
+      : sub.admin1Code;
+    // Avoid duplicating short-code regions (e.g. IN-TN vs TN, IN-OD vs OR, US-CA vs CA).
+    if (
+      shortCodeCountries.has(sub.countryCode) &&
+      (regionKeyMap.has(`${sub.countryCode}|${stripped}`) ||
+        existingByNameKey.has(`${sub.countryCode}|${normName(sub.name)}`))
+    ) {
+      continue;
+    }
+    const mapKey = `${sub.countryCode}|${sub.admin1Code}`;
+    if (!regionKeyMap.has(mapKey)) {
+      regionKeyMap.set(mapKey, {
+        country_code: sub.countryCode,
+        admin1_code: sub.admin1Code,
+        name: sub.name,
+        region_type: sub.regionType,
+        default_timezone: tzByCountry.get(sub.countryCode) ?? "UTC",
+      });
+    }
+  }
+
+  const regionRows = [...regionKeyMap.values()];
+  const REGION_CHUNK = 400;
+  for (let i = 0; i < regionRows.length; i += REGION_CHUNK) {
+    const regionsRes = await admin
+      .from("administrative_regions")
+      .upsert(regionRows.slice(i, i + REGION_CHUNK), {
+        onConflict: "country_code,admin1_code",
+      });
+    if (regionsRes.error) {
+      throw new Error(
+        `Failed to seed administrative regions: ${regionsRes.error.message}`
+      );
+    }
   }
 
   const tnRegionRes = await admin
@@ -742,7 +867,7 @@ export async function ensureBaseGeographySeeded(): Promise<{
   }
 
   return {
-    countries: SEED_COUNTRIES.length,
+    countries: countryRows.length,
     regions: regionRows.length,
     districts: TAMIL_NADU_DISTRICTS.length,
   };

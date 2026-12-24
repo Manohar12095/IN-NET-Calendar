@@ -1,5 +1,7 @@
 import type { ComputedAnnualInstance } from "@/lib/global-calendar/date-systems";
 
+export type EncyclopediaVolume = "V1" | "V2" | "V3" | "V4";
+
 export interface ParsedEncyclopediaRecord {
   event_key: string;
   canonical_name: string;
@@ -18,7 +20,7 @@ export interface ParsedEncyclopediaRecord {
   official_status: string;
   holiday_scope: string;
   event_type: string;
-  source_volume: "V1" | "V2" | "V3";
+  source_volume: EncyclopediaVolume;
   source_section: string;
   raw_source_text: string;
   notes: string | null;
@@ -30,5 +32,5 @@ export interface EncyclopediaParseSummary {
   records: ParsedEncyclopediaRecord[];
   duplicatesSkipped: number;
   correctionsApplied: string[];
-  countsByVolume: Record<"V1" | "V2" | "V3", number>;
+  countsByVolume: Record<EncyclopediaVolume, number>;
 }

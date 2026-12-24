@@ -48,7 +48,7 @@ Apply migrations sequentially in `supabase/migrations/`:
 - `system_backups`, `system_health_snapshots`
 
 ### Global Events & Geography (`0008`)
-- `countries`, `administrative_regions`, `districts`, `municipalities`, `localities`, `location_timezones`
+- `countries`, `administrative_regions` (`251` countries covering all `249` ISO 3166-1 entries + `EU`/`XK`, and `5,046` administrative regions seeded cleanly from Volume IV Section `W` alongside canonical `IN`/`US`/`CA`/`AU` state codes), `districts` (`38` Tamil Nadu districts), `municipalities`, `localities`, `location_timezones`
 - `global_calendars`, `event_categories_global`
 - `calendar_events` (canonical event definitions with geo precision, `calendar_system`, `date_rule`, `official_status`, `holiday_scope`, source URL/type/confidence)
 - `calendar_event_instances` (computed annual occurrences per `(event_id, calendar_year)`, storing `local_start_date`, `local_end_date`, `sunset_start`, `confirmation_status`)

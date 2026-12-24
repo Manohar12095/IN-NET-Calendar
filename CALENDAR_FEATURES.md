@@ -42,12 +42,14 @@ Keyboard shortcuts in the workspace: **`N`** (new event), **`T`** (jump to today
 - **Invitations & RSVP (`/api/events/[id]/attendees`, `/api/events/[id]/rsvp`):** Add required/optional attendees, track `pending` / `accepted` / `declined` / `tentative` statuses, and reply directly from event details.
 - **Scheduling Assistant (`/api/scheduling/find-time`):** Scans existing busy intervals and working hours across invitees (hiding private event titles for `free_busy` shares) to propose available meeting slots.
 - **Templates & Booking Links (`/api/scheduling/templates`, `/api/scheduling/links`, `/book/[slug]`):** Save reusable event templates (e.g., 30-min Sync, Focus Block, Out-of-Office) and publish shareable public booking links at `/book/<slug>`.
-- **Quick Create, ICS & Print:** Single-line NLP quick creation powered by `chrono-node`, drag/drop scheduling, `.ics` import (`/api/calendar/import-ics`), `.ics` export (`/api/export/ics`), live tokenized `.ics` subscribe feed (`/api/feed/ics`), JSON export, and print-friendly styling.
+- **Quick Create, ICS & Print:** Single-line NLP quick creation powered by `chrono-node`, drag/drop scheduling, `.ics` import (`/api/calendar/import-ics`), `.ics` export (`/api/export/ics` plus optional `?include_global=true` to include personalized regional holidays & festivals), live tokenized `.ics` subscribe feed (`/api/feed/ics`), JSON export, global event bookmarking/notes/hiding (`user_event_overrides`), and print-friendly styling.
+- **Themes, Festival Automation & Propagation:** `AppShell` and `ThemeSyncProvider` dynamically apply all 23 built-in and custom Admin themes (plus active scheduled festival rules matching date/country/state) as workspace CSS tokens; users can override presets in Settings → Regional Calendar & Themes, and Dashboard Timeline, Upcoming (7d), and Workspace Search automatically reflect global/regional calendar updates alongside personal events.
 
 ---
 
-## 4. Regional Location Onboarding & Bilingual EN/TA Workspace
+## 4. Regional Location Onboarding, Privacy Consents & Bilingual EN/TA Workspace
 
 - During onboarding (`/onboarding`) or anytime in **Settings → Regional Calendar**, set Country, State/Province, District, City/Locality, and Preferred Timezone (plus optional saved **Travel Locations** to browse destination festivals without losing home calendar settings).
-- Optional browser geolocation is strictly **opt-in** on user click (`Permissions-Policy: geolocation=(self)`).
+- Optional browser geolocation is strictly **opt-in** on user click (`Permissions-Policy: geolocation=(self)`) and can be revoked back to manual region selection in Settings at any time.
+- Explicit **Privacy & Communication Consents** (`consent_records`) let signed-in users control optional usage analytics and Admin regional/festival announcement opt-in directly inside Settings.
 - Switch UI language instantaneously between **English (`EN`)** and **Tamil (`தமிழ்`)** from the workspace top bar or sidebar (`src/lib/i18n/`).

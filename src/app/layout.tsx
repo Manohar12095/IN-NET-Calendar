@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | IN NET Calendar",
   },
   description:
-    "AI-connected personal planning platform — powered by IN NET CREATIONS",
+    "AI-connected global calendar & productivity platform — powered by IN NET CREATIONS",
 };
 
 export default function RootLayout({

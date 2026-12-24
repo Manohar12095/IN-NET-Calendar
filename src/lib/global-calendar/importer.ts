@@ -5,6 +5,7 @@ import {
   type ParsedEncyclopediaRecord,
 } from "@/lib/global-calendar/encyclopedia-parser";
 import { ensureBaseGeographySeeded } from "@/lib/global-calendar/geography-seed";
+import { parseVolume4Geography } from "@/lib/global-calendar/volume4-geography";
 import type { Json } from "@/types/database";
 
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
@@ -183,8 +184,8 @@ export async function runEncyclopediaImportPreview(params: {
   const { data: batch, error: batchError } = await admin
     .from("event_import_batches")
     .insert({
-      source_label: "World Calendar Events Encyclopedia (V1 + V2 + V3)",
-      volumes_included: ["V1", "V2", "V3"],
+      source_label: "World Calendar Events Encyclopedia (V1 + V2 + V3 + V4)",
+      volumes_included: ["V1", "V2", "V3", "V4"],
       status: "preview",
       total_detected: summary.totalDetected,
       total_new: summary.totalNew,
@@ -286,7 +287,9 @@ export async function runEncyclopediaImportCommit(params: {
   >();
 
   try {
-    await ensureBaseGeographySeeded();
+    const geographySeeded = await ensureBaseGeographySeeded(
+      parseVolume4Geography()
+    );
     const calendarIds = await fetchCalendarIds(admin);
 
     for (let i = 0; i < parsed.records.length; i += EVENT_CHUNK_SIZE) {
@@ -527,6 +530,7 @@ export async function runEncyclopediaImportCommit(params: {
           instancesUpserted,
           staleInstancesRemoved,
           legacyVillupuramKoovagamRetired: staleKoovagamIds.length,
+          geographySeeded,
         } as unknown as Json,
       })
       .eq("id", batch.id);
@@ -558,6 +562,7 @@ export async function runEncyclopediaImportCommit(params: {
         instancesUpserted,
         staleInstancesRemoved,
         legacyVillupuramKoovagamRetired: staleKoovagamIds.length,
+        geographySeeded,
         globalCalendarVersion: nextVersion,
       },
     };

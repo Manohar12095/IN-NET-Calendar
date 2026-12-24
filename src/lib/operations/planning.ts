@@ -14,6 +14,10 @@ import {
   type ExpandedEventOccurrence,
 } from "@/lib/operations/events";
 import { getTasks, type EnrichedTask } from "@/lib/operations/tasks";
+import {
+  queryPersonalizedGlobalOccurrences,
+  type PersonalizedGlobalOccurrence,
+} from "@/lib/global-calendar/personalization";
 import type { EventRow } from "@/types/database";
 
 const calendarInputSchema = z.object({
@@ -64,6 +68,7 @@ export async function getCalendar(
 export interface SearchPayload {
   tasks: EnrichedTask[];
   events: EventRow[];
+  globalEvents?: PersonalizedGlobalOccurrence[];
 }
 
 export async function search(
@@ -131,8 +136,27 @@ export async function search(
           );
         })();
 
-  const [tasks, events] = await Promise.all([tasksPromise, eventsPromise]);
-  return { tasks, events };
+  const globalEventsPromise =
+    query.type === "tasks"
+      ? Promise.resolve<PersonalizedGlobalOccurrence[]>([])
+      : queryPersonalizedGlobalOccurrences({
+          userId: ctx.userId,
+          startDate:
+            query.date_from?.slice(0, 10) ??
+            new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10),
+          endDate:
+            query.date_to?.slice(0, 10) ??
+            new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10),
+          search: term || null,
+          limit: 30,
+        }).catch(() => [] as PersonalizedGlobalOccurrence[]);
+
+  const [tasks, events, globalEvents] = await Promise.all([
+    tasksPromise,
+    eventsPromise,
+    globalEventsPromise,
+  ]);
+  return { tasks, events, globalEvents };
 }
 
 export async function findFreeSlotsOp(
@@ -181,6 +205,7 @@ export interface DailySummaryPayload {
   overdueTasks: EnrichedTask[];
   carriedForwardTasks: EnrichedTask[];
   upcomingEvents: ExpandedEventOccurrence[];
+  upcomingGlobalEvents?: PersonalizedGlobalOccurrence[];
 }
 
 export async function getDailySummary(
@@ -198,12 +223,24 @@ export async function getDailySummary(
     timezone
   );
 
-  const [allTasks, upcomingEvents] = await Promise.all([
+  const upcomingEndDateKey = formatInTimeZone(
+    addDays(reference, 7),
+    timezone,
+    "yyyy-MM-dd"
+  );
+
+  const [allTasks, upcomingEvents, upcomingGlobalEvents] = await Promise.all([
     getTasks(db, ctx, { limit: 200 }),
     getEvents(db, ctx, {
       range_start: todayStart.toISOString(),
       range_end: upcomingEnd.toISOString(),
     }),
+    queryPersonalizedGlobalOccurrences({
+      userId: ctx.userId,
+      startDate: dateKey,
+      endDate: upcomingEndDateKey,
+      limit: 20,
+    }).catch(() => [] as PersonalizedGlobalOccurrence[]),
   ]);
 
   const todayStartMs = todayStart.getTime();
@@ -265,6 +302,7 @@ export async function getDailySummary(
     overdueTasks,
     carriedForwardTasks,
     upcomingEvents,
+    upcomingGlobalEvents,
   };
 }
 

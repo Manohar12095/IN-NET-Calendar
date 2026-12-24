@@ -242,7 +242,7 @@ const DEFAULT_CONFIG: ResolvedPortalConfig = {
 
 let cachedConfig: ResolvedPortalConfig | null = null;
 let cachedAt = 0;
-const CACHE_TTL_MS = 10_000;
+const CACHE_TTL_MS = 60_000;
 
 export function invalidatePortalConfigCache(): void {
   cachedConfig = null;

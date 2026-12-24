@@ -493,6 +493,14 @@ export function DeveloperAccessPanel({
               <Download className="h-3.5 w-3.5" />
               Download `.ics` Calendar
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/api/export/ics?include_global=true"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export `.ics` + Regional Holidays
+            </a>
           </div>
 
           <div className="space-y-2 rounded-xl border border-border p-3.5">

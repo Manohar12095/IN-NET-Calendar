@@ -5,6 +5,7 @@ import {
   TAMIL_NADU_DISTRICTS,
   resolveCountryCode,
 } from "@/lib/global-calendar/geography-seed";
+import { parseVolume4Geography } from "@/lib/global-calendar/volume4-geography";
 import { createEventSchema, updateEventSchema } from "@/lib/schemas/event";
 import {
   computeAnnualInstancesForRule,
@@ -196,13 +197,14 @@ describe("Movable Calendar Systems Engine", () => {
   });
 });
 
-describe("Encyclopedia V1 + V2 + V3 Parser & Deduplication", () => {
-  it("parses all 3 uploaded encyclopedia files and applies Koovagam Kallakurichi correction", () => {
+describe("Encyclopedia V1 + V2 + V3 + V4 Parser & Deduplication", () => {
+  it("parses all 4 uploaded encyclopedia files and applies Koovagam Kallakurichi correction", () => {
     const summary = parsedEncyclopedia;
     expect(summary.countsByVolume.V1).toBeGreaterThan(1400);
     expect(summary.countsByVolume.V2).toBeGreaterThan(1000);
     expect(summary.countsByVolume.V3).toBeGreaterThan(180);
-    expect(summary.records.length).toBeGreaterThan(2500);
+    expect(summary.countsByVolume.V4).toBeGreaterThan(170);
+    expect(summary.records.length).toBeGreaterThan(2700);
 
     const koovagamFestival = summary.records.find(
       (r) => r.event_key === "in-tn-kkl-koovagam-koothandavar-festival"
@@ -443,5 +445,145 @@ describe("Global Geography & Calendar Parity Schemas", () => {
       occurrence_start_at: "2026-12-30T09:00:00Z",
     });
     expect(updated.success).toBe(true);
+  });
+});
+
+describe("Volume IV Encyclopedia Events & ISO Section W Geography", () => {
+  it("parses all 249 ISO 3166-1 countries and 5,046 ISO 3166-2 subdivisions without creating Section W events", () => {
+    const geo = parseVolume4Geography();
+    expect(geo.countries).toHaveLength(249);
+    expect(geo.subdivisions).toHaveLength(5046);
+    expect(SEED_COUNTRIES.length).toBeGreaterThanOrEqual(250);
+    const seedCodes = new Set(SEED_COUNTRIES.map((c) => c.code));
+    for (const isoCountry of geo.countries) {
+      expect(seedCodes.has(isoCountry.code)).toBe(true);
+    }
+
+    const records = parsedEncyclopedia.records;
+    expect(records.some((r) => ["W", "X", "Y", "Z"].includes(r.source_section))).toBe(false);
+    expect(records.some((r) => r.canonical_name === "Badakhshān")).toBe(false);
+    expect(resolveCountryCode("Korea, Republic of")).toBe("KR");
+    expect(resolveCountryCode("Bolivia, Plurinational State of")).toBe("BO");
+  });
+
+  it("ingests Volume IV Sections T, U1-U6 and V with Panama Herrera correction & confirmed 2026/2027 editions", () => {
+    const records = parsedEncyclopedia.records;
+
+    // Section T: UN/UNESCO December observances
+    expect(
+      records.find((r) => r.canonical_name === "World Turkic Language Family Day")?.instances.some(
+        (i) => i.local_start_date === "2026-12-15"
+      )
+    ).toBe(true);
+    expect(
+      records.find((r) => r.canonical_name === "International Anti-Cybercrime Day")?.instances.some(
+        (i) => i.local_start_date === "2026-12-24"
+      )
+    ).toBe(true);
+    expect(
+      records.filter((r) => r.canonical_name.toLowerCase() === "international day of banks")
+    ).toHaveLength(1);
+
+    // Section U1 / V: Vodun Days confirmed 2027 edition & Dak'Art parent + 2026 historical child
+    const vodun = records.find((r) => r.canonical_name === "Vodun Days");
+    expect(vodun?.country_code).toBe("BJ");
+    const vodun2027 = vodun?.instances.find((i) => i.calendar_year === 2027);
+    expect(vodun2027?.local_start_date).toBe("2027-01-02");
+    expect(vodun2027?.local_end_date).toBe("2027-01-09");
+    expect(vodun2027?.confirmation_status).toBe("confirmed");
+
+    const dakartParent = records.find(
+      (r) => r.canonical_name === "Dakar Biennale" && r.source_section === "U1"
+    );
+    expect(dakartParent?.country_code).toBe("SN");
+    expect(dakartParent?.instances).toHaveLength(0);
+
+    const dakart2026 = records.find((r) => r.event_key === "sen-dak-dakart-2026");
+    expect(dakart2026?.country_code).toBe("SN");
+    expect(dakart2026?.instances).toHaveLength(1);
+    expect(dakart2026?.instances[0]?.local_start_date).toBe("2026-11-19");
+    expect(dakart2026?.instances[0]?.local_end_date).toBe("2026-12-19");
+    expect(dakart2026?.instances[0]?.confirmation_status).toBe("confirmed");
+
+    // Section U2: Taiwan 2027 confirmed listings
+    const twLantern = records.find((r) => r.canonical_name === "2027 Taiwan Lantern Festival");
+    expect(twLantern?.country_code).toBe("TW");
+    expect(twLantern?.state_or_province).toBe("Miaoli County");
+    expect(twLantern?.instances).toHaveLength(1);
+    expect(twLantern?.instances[0]?.local_start_date).toBe("2027-02-20");
+    expect(twLantern?.instances[0]?.local_end_date).toBe("2027-03-07");
+
+    const yanshui = records.find((r) => r.event_key === "tw-yanshui-beehive-fireworks-festival-in-tainan");
+    const yanshui2027 = yanshui?.instances.find((i) => i.calendar_year === 2027);
+    expect(yanshui2027?.local_start_date).toBe("2027-02-19");
+    expect(yanshui2027?.local_end_date).toBe("2027-02-20");
+    expect(yanshui2027?.confirmation_status).toBe("confirmed");
+
+    // Section U3: Panama Herrera Province canonical assignment (deduplicated)
+    const manitoMatches = records.filter((r) =>
+      r.canonical_name.toLowerCase().includes("manito ocue")
+    );
+    expect(manitoMatches).toHaveLength(1);
+    expect(manitoMatches[0]?.country_code).toBe("PA");
+    expect(manitoMatches[0]?.state_or_province).toBe("Herrera");
+    expect(manitoMatches[0]?.district_or_county).toBe("Ocú");
+
+    // Section U4: Tawang added & Pushkar enriched with Ajmer district
+    const tawang = records.find((r) => r.canonical_name === "Tawang Festival");
+    expect(tawang?.country_code).toBe("IN");
+    expect(tawang?.state_or_province).toBe("Arunachal Pradesh");
+    expect(tawang?.district_or_county).toBe("Tawang");
+
+    const pushkar = records.find((r) => r.event_key === "in-rj-pushkar-fair");
+    expect(pushkar?.district_or_county).toBe("Ajmer");
+
+    // Section U3: Holy Week spans Palm Sunday through Easter Sunday (Western computus)
+    const holyWeek = records.find((r) => r.event_key === "gt-holy-week");
+    const holyWeek2026 = holyWeek?.instances.find((i) => i.calendar_year === 2026);
+    expect(holyWeek2026?.local_start_date).toBe("2026-03-29");
+    expect(holyWeek2026?.local_end_date).toBe("2026-04-05");
+    const holyWeek2027 = holyWeek?.instances.find((i) => i.calendar_year === 2027);
+    expect(holyWeek2027?.local_start_date).toBe("2027-03-21");
+    expect(holyWeek2027?.local_end_date).toBe("2027-03-28");
+    expect(holyWeek?.state_or_province).toBe("Sacatepéquez Department");
+    expect(
+      records.find(
+        (r) =>
+          r.event_key ===
+          "hn-feria-isidra-and-carnaval-internacional-de-la-amistad"
+      )?.state_or_province
+    ).toBe("Atlántida Department");
+    expect(
+      records.find(
+        (r) => r.event_key === "hn-our-lady-of-suyapa-pilgrimage-and-feast"
+      )?.state_or_province
+    ).toBe("Francisco Morazán Department");
+
+    // Section U5: Youth Olympic Games keeps empty instances (organizer-controlled)
+    const youthOlympic = records.find((r) => r.canonical_name === "Youth Olympic Games");
+    expect(youthOlympic?.instances).toHaveLength(0);
+
+    // Section U5: proper-noun "Karlovy Vary" title/key and unscheduled "documenta, Kassel"
+    const karlovy = records.find(
+      (r) => r.event_key === "global-karlovy-vary-international-film-festival"
+    );
+    expect(karlovy?.canonical_name).toBe("Karlovy Vary International Film Festival");
+    const karlovy2026 = karlovy?.instances.find((i) => i.calendar_year === 2026);
+    expect(karlovy2026?.local_start_date).toBe("2026-06-01");
+    expect(karlovy2026?.local_end_date).toBe("2026-07-31");
+    expect(karlovy2026?.confirmation_status).toBe("traditional-window");
+    expect(records.some((r) => r.event_key === "global-karlovy")).toBe(false);
+
+    const documenta = records.find((r) => r.event_key === "global-documenta-kassel");
+    expect(documenta?.canonical_name).toBe("Documenta, Kassel");
+    expect(documenta?.instances).toHaveLength(0);
+
+    // Section U6: Sunset-start 2027 cross-check instances
+    const ridvan = records.find(
+      (r) => r.canonical_name === "Festival of Ridván" && r.source_section === "U6"
+    );
+    expect(ridvan?.instances[0]?.calendar_year).toBe(2027);
+    expect(ridvan?.instances[0]?.sunset_start).toBe(true);
+    expect(ridvan?.instances[0]?.confirmation_status).toBe("provisional");
   });
 });

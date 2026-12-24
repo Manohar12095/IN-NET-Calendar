@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Globe2, Layers, MapPin, Plane, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Globe2, Layers, MapPin, Palette, Plane, Plus, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +39,14 @@ export function RegionPersonalizationPanel() {
       selected_theme_id: string | null;
       allow_festival_auto_theme: boolean;
     };
-    availableThemes?: Array<{ id: string; name: string; slug: string }>;
+    availableThemes?: Array<{ id: string; name: string; slug: string; mode: string }>;
+    activeTheme?: { id: string; name: string; slug: string } | null;
+    activeThemeRuleName?: string | null;
+    consentState?: {
+      analytics: boolean;
+      announcements: boolean;
+      location_device: boolean;
+    };
     recommendations?: Array<{
       instanceId: string;
       canonicalName: string;
@@ -46,6 +54,7 @@ export function RegionPersonalizationPanel() {
       sourceLocationLabel: string;
     }>;
   } | null>(null);
+  const router = useRouter();
 
   const [countries, setCountries] = useState<Array<{ code: string; name: string }>>([]);
   const [regions, setRegions] = useState<Array<{ code: string; name: string }>>([]);
@@ -306,6 +315,50 @@ export function RegionPersonalizationPanel() {
             ))}
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+            <div>
+              <p className="text-xs font-medium flex items-center gap-1.5">
+                <Palette className="h-3.5 w-3.5 text-primary" />
+                Workspace Theme Preset
+                {bundle?.activeTheme ? (
+                  <Badge variant="outline" className="text-[10px]">
+                    Active: {bundle.activeTheme.name}
+                    {bundle.activeThemeRuleName ? ` (${bundle.activeThemeRuleName})` : ""}
+                  </Badge>
+                ) : null}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Override Admin/Festival theme rules or keep automatic seasonal switching
+              </p>
+            </div>
+            <select
+              value={bundle?.calendarPrefs.selected_theme_id ?? ""}
+              onChange={async (e) => {
+                const nextId = e.target.value || null;
+                await fetch("/api/personalization", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ selected_theme_id: nextId }),
+                });
+                setNotice(
+                  nextId
+                    ? "Personal theme override applied."
+                    : "Restored automatic Admin & Festival theme."
+                );
+                await load();
+                router.refresh();
+              }}
+              className="flex h-9 rounded-lg border border-input bg-background px-3 text-xs"
+            >
+              <option value="">Automatic (Admin &amp; Festival Theme)</option>
+              {(bundle?.availableThemes ?? []).map((th) => (
+                <option key={th.id} value={th.id}>
+                  {th.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex items-center justify-between rounded-lg border border-border p-3">
             <div>
               <p className="text-xs font-medium flex items-center gap-1.5">
@@ -325,8 +378,100 @@ export function RegionPersonalizationPanel() {
                   body: JSON.stringify({ allow_festival_auto_theme: checked }),
                 });
                 await load();
+                router.refresh();
               }}
             />
+          </div>
+
+          {/* Privacy & Communication Consents */}
+          <div className="rounded-lg border border-border p-3.5 space-y-3">
+            <p className="text-xs font-semibold flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+              Privacy &amp; Notification Consents
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="flex items-center justify-between rounded border border-border/70 px-3 py-2 text-xs">
+                <div>
+                  <p className="font-medium">Festival &amp; Regional Announcements</p>
+                  <p className="text-[11px] text-muted-foreground">Receive holiday notices from Admin</p>
+                </div>
+                <Switch
+                  checked={bundle?.consentState?.announcements ?? true}
+                  onCheckedChange={async (checked) => {
+                    await fetch("/api/personalization", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        action: "record_consent",
+                        consent_type: "announcements",
+                        granted: checked,
+                        purpose: "Workspace announcement delivery preference",
+                      }),
+                    });
+                    setNotice(checked ? "Regional announcements enabled." : "Opted out of optional announcements.");
+                    await load();
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between rounded border border-border/70 px-3 py-2 text-xs">
+                <div>
+                  <p className="font-medium">Usage Analytics Consent</p>
+                  <p className="text-[11px] text-muted-foreground">Privacy-safe feature telemetry (no fingerprinting)</p>
+                </div>
+                <Switch
+                  checked={bundle?.consentState?.analytics ?? true}
+                  onCheckedChange={async (checked) => {
+                    await fetch("/api/personalization", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        action: "record_consent",
+                        consent_type: "analytics",
+                        granted: checked,
+                        purpose: "Signed-in analytics preference",
+                      }),
+                    });
+                    setNotice(checked ? "Analytics consent granted." : "Analytics tracking opted out.");
+                    await load();
+                  }}
+                />
+              </div>
+            </div>
+            {bundle?.locationPrefs?.location_permission_status === "granted" ? (
+              <div className="flex items-center justify-between rounded border border-border/70 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">
+                  Device-assisted geolocation is active for regional setup.
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    await fetch("/api/personalization", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        location_permission_status: "manual",
+                        source_kind: "user_selected",
+                      }),
+                    });
+                    await fetch("/api/personalization", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        action: "record_consent",
+                        consent_type: "location_device",
+                        granted: false,
+                        purpose: "Revoked browser geolocation permission",
+                      }),
+                    });
+                    setNotice("Switched location mode back to manual region selection.");
+                    await load();
+                  }}
+                >
+                  Revoke Device Location
+                </Button>
+              </div>
+            ) : null}
           </div>
 
           {(bundle?.recommendations ?? []).length > 0 ? (

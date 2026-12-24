@@ -15,7 +15,7 @@ export interface GeoContext {
   locality: string | null;
 }
 
-export type Volume = "V1" | "V2" | "V3";
+export type Volume = "V1" | "V2" | "V3" | "V4";
 
 export function emptyGeo(countryCode: string | null = null): GeoContext {
   return {
@@ -49,9 +49,11 @@ export const COUNTRY_TIMEZONES: Record<string, string> = Object.fromEntries(
 );
 
 function titleCaseName(raw: string): string {
+  // Use Unicode-aware letter detection so accented characters inside words are
+  // not treated as separate words by JavaScript's ASCII-only \b boundary.
   return raw
     .toLowerCase()
-    .replace(/\b([a-zà-öø-ÿ])/g, (m) => m.toUpperCase());
+    .replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, prefix: string, letter: string) => `${prefix}${letter.toUpperCase()}`);
 }
 
 const US_STATE_MAP: Record<string, { code: string; name: string }> = {};
@@ -364,6 +366,7 @@ export function isSkippedSection(volume: Volume, section: string): boolean {
   if (volume === "V1") return ["G", "H", "I", "J"].includes(base.charAt(0));
   if (volume === "V2") return ["F2", "G2", "H2", "I2"].includes(base);
   if (volume === "V3") return ["P", "Q", "R", "S"].includes(base.charAt(0));
+  if (volume === "V4") return ["W", "X", "Y", "Z"].includes(base.charAt(0));
   return false;
 }
 
@@ -631,6 +634,10 @@ export function sectionResetGeo(volume: Volume, section: string): GeoContext {
       });
     }
     if (base === "C4") return geoForCountry("JP");
+    return emptyGeo(null);
+  }
+  if (volume === "V4") {
+    if (base === "U4") return withGeo("IN");
     return emptyGeo(null);
   }
   // V3

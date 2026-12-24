@@ -92,50 +92,108 @@ export async function PATCH(request: Request) {
   const userId = gate.value.ctx.userId;
   const admin = createSupabaseAdminClient();
 
-  if (
+  const hasLocationFields =
     input.country_code !== undefined ||
+    input.country_name !== undefined ||
+    input.admin1_code !== undefined ||
     input.state_name !== undefined ||
     input.district_name !== undefined ||
     input.city !== undefined ||
-    input.time_zone !== undefined ||
-    input.location_permission_status !== undefined
-  ) {
+    input.locality !== undefined ||
+    input.time_zone !== undefined;
+  const hasLocationMeta =
+    input.location_permission_status !== undefined ||
+    input.source_kind !== undefined;
+
+  if (hasLocationFields || hasLocationMeta) {
+    // Merge partial updates with the existing row so actions such as
+    // revoking device location never wipe the user's saved home region.
+    const [locRes, profileRes] = await Promise.all([
+      admin
+        .from("user_location_preferences")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      admin
+        .from("profiles")
+        .select("country_code, state_code, district_name, city_name, timezone")
+        .eq("id", userId)
+        .maybeSingle(),
+    ]);
+    const curLoc = locRes.data;
+    const curProfile = profileRes.data;
+    const merged = {
+      country_code:
+        input.country_code !== undefined
+          ? input.country_code
+          : curLoc?.country_code ?? curProfile?.country_code ?? null,
+      country_name:
+        input.country_name !== undefined
+          ? input.country_name
+          : curLoc?.country_name ?? null,
+      admin1_code:
+        input.admin1_code !== undefined
+          ? input.admin1_code
+          : curLoc?.admin1_code ?? curProfile?.state_code ?? null,
+      state_name:
+        input.state_name !== undefined
+          ? input.state_name
+          : curLoc?.state_name ?? null,
+      district_name:
+        input.district_name !== undefined
+          ? input.district_name
+          : curLoc?.district_name ?? curProfile?.district_name ?? null,
+      city:
+        input.city !== undefined
+          ? input.city
+          : curLoc?.city ?? curProfile?.city_name ?? null,
+      locality:
+        input.locality !== undefined
+          ? input.locality
+          : curLoc?.locality ?? null,
+      time_zone:
+        input.time_zone !== undefined
+          ? input.time_zone
+          : curLoc?.time_zone ?? curProfile?.timezone ?? "UTC",
+      location_permission_status:
+        input.location_permission_status !== undefined
+          ? input.location_permission_status
+          : curLoc?.location_permission_status ?? "manual",
+      source_kind:
+        input.source_kind !== undefined
+          ? input.source_kind
+          : curLoc?.source_kind ?? "user_selected",
+    };
+
     await admin.from("user_location_preferences").upsert(
       {
         user_id: userId,
-        country_code: input.country_code ?? null,
-        country_name: input.country_name ?? null,
-        admin1_code: input.admin1_code ?? null,
-        state_name: input.state_name ?? null,
-        district_name: input.district_name ?? null,
-        city: input.city ?? null,
-        locality: input.locality ?? null,
-        time_zone: input.time_zone ?? "UTC",
-        location_permission_status: input.location_permission_status ?? "manual",
-        source_kind: input.source_kind ?? "user_selected",
+        ...merged,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "user_id" }
     );
 
-    await admin.from("user_location_history").insert({
-      user_id: userId,
-      country_code: input.country_code ?? null,
-      state_name: input.state_name ?? null,
-      district_name: input.district_name ?? null,
-      city: input.city ?? null,
-      time_zone: input.time_zone ?? null,
-      change_source: "user_settings",
-    });
+    if (hasLocationFields) {
+      await admin.from("user_location_history").insert({
+        user_id: userId,
+        country_code: merged.country_code,
+        state_name: merged.state_name,
+        district_name: merged.district_name,
+        city: merged.city,
+        time_zone: merged.time_zone,
+        change_source: "user_settings",
+      });
+    }
 
     await admin
       .from("profiles")
       .update({
-        country_code: input.country_code ?? null,
-        state_code: input.admin1_code ?? null,
-        district_name: input.district_name ?? null,
-        city_name: input.city ?? null,
-        ...(input.time_zone ? { timezone: input.time_zone } : {}),
+        country_code: merged.country_code,
+        state_code: merged.admin1_code,
+        district_name: merged.district_name,
+        city_name: merged.city,
+        ...(merged.time_zone ? { timezone: merged.time_zone } : {}),
         ...(input.language ? { language: input.language } : {}),
       })
       .eq("id", userId);
@@ -296,16 +354,29 @@ export async function POST(request: Request) {
   }
 
   if (payload.action === "override_global_event") {
+    const { data: existingOverride } = await admin
+      .from("user_event_overrides")
+      .select("is_hidden, is_saved, personal_note, custom_reminder_minutes")
+      .eq("user_id", userId)
+      .eq("global_event_id", payload.global_event_id)
+      .maybeSingle();
     const { data, error } = await admin
       .from("user_event_overrides")
       .upsert(
         {
           user_id: userId,
           global_event_id: payload.global_event_id,
-          is_hidden: payload.is_hidden ?? false,
-          is_saved: payload.is_saved ?? false,
-          personal_note: payload.personal_note ?? null,
-          custom_reminder_minutes: payload.custom_reminder_minutes ?? null,
+          is_hidden:
+            payload.is_hidden ?? existingOverride?.is_hidden ?? false,
+          is_saved: payload.is_saved ?? existingOverride?.is_saved ?? false,
+          personal_note:
+            payload.personal_note !== undefined
+              ? payload.personal_note
+              : existingOverride?.personal_note ?? null,
+          custom_reminder_minutes:
+            payload.custom_reminder_minutes !== undefined
+              ? payload.custom_reminder_minutes
+              : existingOverride?.custom_reminder_minutes ?? null,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id,global_event_id" }

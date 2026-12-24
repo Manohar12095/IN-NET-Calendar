@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addDays,
   addMonths,
@@ -118,10 +119,11 @@ export function CalendarWorkspace({
   const [freeSlots, setFreeSlots] = useState<FreeSlot[] | null>(null);
   const [slotDuration, setSlotDuration] = useState(60);
 
+  const qc = useQueryClient();
   const [userCalendars, setUserCalendars] = useState<UserCalendarItem[]>([]);
-  const [globalEvents, setGlobalEvents] = useState<PersonalizedGlobalOccurrence[]>([]);
   const [selectedGlobalEvent, setSelectedGlobalEvent] =
     useState<PersonalizedGlobalOccurrence | null>(null);
+  const [globalNoteDraft, setGlobalNoteDraft] = useState("");
 
   const weekStartsOn = WEEK_STARTS_ON[settings.week_start];
   const todayKey = formatInTimeZone(new Date(), profile.timezone, "yyyy-MM-dd");
@@ -222,23 +224,38 @@ export function CalendarWorkspace({
     }
   }, []);
 
+  const globalEventsQuery = useQuery({
+    queryKey: ["global-events", rangeStartIso.slice(0, 10), rangeEndIso.slice(0, 10)],
+    queryFn: async () => {
+      const s = rangeStartIso.slice(0, 10);
+      const e = rangeEndIso.slice(0, 10);
+      const res = await fetch(`/api/global-events?start=${s}&end=${e}`);
+      if (!res.ok) return [] as PersonalizedGlobalOccurrence[];
+      const json = (await res.json()) as {
+        occurrences?: PersonalizedGlobalOccurrence[];
+      };
+      return json.occurrences ?? [];
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
+  const globalEvents = useMemo(
+    () => globalEventsQuery.data ?? [],
+    [globalEventsQuery.data]
+  );
+
   const refreshGlobalEvents = useCallback(async () => {
-    const s = rangeStartIso.slice(0, 10);
-    const e = rangeEndIso.slice(0, 10);
-    const res = await fetch(`/api/global-events?start=${s}&end=${e}`);
-    if (res.ok) {
-      const json = await res.json();
-      setGlobalEvents(json.occurrences ?? []);
-    }
-  }, [rangeEndIso, rangeStartIso]);
+    await qc.invalidateQueries({ queryKey: ["global-events"] });
+  }, [qc]);
 
   useEffect(() => {
     void refreshCalendars();
   }, [refreshCalendars]);
 
   useEffect(() => {
-    void refreshGlobalEvents();
-  }, [refreshGlobalEvents]);
+    setGlobalNoteDraft(selectedGlobalEvent?.personalNote ?? "");
+  }, [selectedGlobalEvent]);
 
   // Keyboard shortcuts (N = New Event, T = Today)
   useEffect(() => {
@@ -989,7 +1006,38 @@ export function CalendarWorkspace({
             {selectedGlobalEvent.description ? (
               <p className="text-xs text-muted-foreground leading-relaxed">{selectedGlobalEvent.description}</p>
             ) : null}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-medium text-muted-foreground">
+                Personal Note / Bookmark
+              </label>
+              <Input
+                value={globalNoteDraft}
+                onChange={(e) => setGlobalNoteDraft(e.target.value)}
+                placeholder="Optional note for this festival or holiday..."
+                className="text-xs"
+              />
+            </div>
             <div className="flex flex-wrap gap-2 pt-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={async () => {
+                  await fetch("/api/personalization", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "override_global_event",
+                      global_event_id: selectedGlobalEvent.eventId,
+                      is_saved: true,
+                      personal_note: globalNoteDraft.trim() || null,
+                    }),
+                  });
+                  setSelectedGlobalEvent(null);
+                  await refreshGlobalEvents();
+                }}
+              >
+                {selectedGlobalEvent.isSavedByUser ? "Update Bookmark" : "Save Bookmark"}
+              </Button>
               <Button
                 size="sm"
                 onClick={async () => {

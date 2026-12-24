@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Calendar, Globe, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPublicSiteMetadata } from "@/lib/admin/portal-config";
 import { getPublicPageBootstrap } from "@/lib/cms/public";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
 import { PublicContactForm } from "@/components/public/PublicContactForm";
@@ -10,6 +12,32 @@ import { ConsentAnalyticsTracker } from "@/components/public/ConsentAnalyticsTra
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const meta = await getPublicSiteMetadata();
+    const verification: Metadata["verification"] = {};
+    if (meta.seoDefaults.googleVerification) {
+      verification.google = meta.seoDefaults.googleVerification;
+    }
+    if (meta.seoDefaults.bingVerification) {
+      verification.other = { "msvalidate.01": meta.seoDefaults.bingVerification };
+    }
+    return {
+      title: meta.seoDefaults.defaultTitle || "IN NET Calendar",
+      description:
+        meta.seoDefaults.defaultDescription ||
+        "AI-connected global calendar & productivity platform — powered by IN NET CREATIONS",
+      verification:
+        Object.keys(verification).length > 0 ? verification : undefined,
+      icons: meta.branding.faviconUrl
+        ? { icon: meta.branding.faviconUrl }
+        : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
 
 export default async function RootPage({
   searchParams,

@@ -46,12 +46,14 @@ Run all migrations in order in Supabase SQL Editor (or `supabase db push`). Migr
 
 ---
 
-## 4. Activating the Initial Superadmin & Importing Encyclopedias
+## 4. Production Rollout Checklist
 
-1. Insert your owner account into `public.admin_users` (see SQL in [ADMIN_GUIDE.md](./ADMIN_GUIDE.md)).
-2. Visit `/<ADMIN_PORTAL_SLUG>/login` (default `http://localhost:3000/innet-hq-portal/login` locally).
-3. Configure **Security Centre → Set Up Authenticator (TOTP)** and store your 8 recovery codes.
-4. Open **Global Events & Festivals**, click **Dry Run Preview**, then **Approve & Import Batch** to populate Postgres with Encyclopedia V1 + V2 + V3 records and annual movable instances.
+For live Supabase + Vercel deployments:
+1. Apply migrations `0001`–`0011` in Supabase SQL Editor *(completed for live deployment)*.
+2. Insert your owner account into `public.admin_users` (see SQL in [ADMIN_GUIDE.md](./ADMIN_GUIDE.md)) and enroll TOTP MFA + store backup recovery codes offline *(completed for `innet-owner`)*.
+3. Visit `/<ADMIN_PORTAL_SLUG>/login` (configured via `ADMIN_PORTAL_SLUG`), open **Global Events & Festivals**, click **Dry Run Preview**, then **Approve & Import Batch** to populate Postgres with Encyclopedia V1 + V2 + V3 records *(live rollout verified at 2,636 events / 15,224 instances / 0 failed)*.
+4. Register Google OAuth callback URIs (both `/api/integrations/oauth/gmail/callback` and `/api/calendar-sync/oauth/google/callback`) and optional Microsoft OAuth callback URIs (`/api/integrations/oauth/outlook/callback` and `/api/calendar-sync/oauth/outlook/callback`) in your provider consoles.
+5. Set optional `INTEGRATION_ENCRYPTION_KEY` if rotating away from fallback key derivation.
 
 ---
 

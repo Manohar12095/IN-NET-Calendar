@@ -42,11 +42,14 @@ import {
 } from "@/lib/global-calendar/encyclopedia-text";
 import type {
   EncyclopediaParseSummary,
+  EncyclopediaVolume,
   ParsedEncyclopediaRecord,
 } from "@/lib/global-calendar/encyclopedia-types";
+import { parseVolume4Content } from "@/lib/global-calendar/volume4-parser";
 
 export type {
   EncyclopediaParseSummary,
+  EncyclopediaVolume,
   ParsedEncyclopediaRecord,
 } from "@/lib/global-calendar/encyclopedia-types";
 
@@ -59,6 +62,10 @@ const ENCYCLOPEDIA_FILES: Array<{ volume: Volume; filename: string }> = [
   {
     volume: "V3",
     filename: "World_Calendar_Events_Encyclopedia_V3_NEW_CONTENT_ONLY.txt",
+  },
+  {
+    volume: "V4",
+    filename: "World_Calendar_Events_Encyclopedia_V4_NEW_CONTENT_ONLY.txt",
   },
 ];
 
@@ -1325,6 +1332,7 @@ function mergeRecord(
     existing.description = incoming.description;
   }
   if (incoming.notes && !existing.notes) existing.notes = incoming.notes;
+  if (incoming.source_url && !existing.source_url) existing.source_url = incoming.source_url;
   if (!existing.country_code && incoming.country_code) existing.country_code = incoming.country_code;
   if (!existing.admin1_code && incoming.admin1_code) existing.admin1_code = incoming.admin1_code;
   if (!existing.state_or_province && incoming.state_or_province) {
@@ -1385,7 +1393,12 @@ export function parseAllEncyclopedias(): EncyclopediaParseSummary {
   const mergedMap = new Map<string, ParsedEncyclopediaRecord>();
   const correctionsApplied: string[] = [];
   let duplicatesSkipped = 0;
-  const countsByVolume: Record<Volume, number> = { V1: 0, V2: 0, V3: 0 };
+  const countsByVolume: Record<EncyclopediaVolume, number> = {
+    V1: 0,
+    V2: 0,
+    V3: 0,
+    V4: 0,
+  };
 
   for (const item of ENCYCLOPEDIA_FILES) {
     const filePath = path.join(dir, item.filename);
@@ -1395,7 +1408,10 @@ export function parseAllEncyclopedias(): EncyclopediaParseSummary {
       );
     }
     const rawText = fs.readFileSync(filePath, "utf8");
-    const parsed = parseSingleVolume(item.volume, rawText, correctionsApplied);
+    const parsed =
+      item.volume === "V4"
+        ? parseVolume4Content(rawText)
+        : parseSingleVolume(item.volume, rawText, correctionsApplied);
     countsByVolume[item.volume] = parsed.length;
 
     for (const rec of parsed) {

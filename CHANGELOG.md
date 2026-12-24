@@ -4,41 +4,41 @@ All changes below were built additively on top of existing IN NET Calendar funct
 
 ---
 
-## [Global Calendar Intelligence & Admin Control Centre Upgrade] — 2026-12-22
+## [Global Calendar Intelligence Continuation & Runtime Completion] — 2026-12-23
 
 ### Added
-- **Hidden Admin Control Centre (`/(hidden-admin)/[portalSlug]/*`):**
-  - Stealth URL routing (`/admin` returns HTTP `404` when configured slug differs from `"admin"`).
-  - Isolated `public.admin_users` credentials with Argon2id + `pgcrypto` trigger hashing, account lockout, HMAC cookies, RFC 6238 TOTP MFA + recovery codes, 4-tier RBAC (`viewer`, `editor`, `admin`, `superadmin`), and 29 granular permissions.
-  - All 22 Admin Sidebar modules with configurable visibility overrides.
-- **Public CMS, Enquiries, Themes & Analytics:**
-  - Public landing (`/`), `/blog`, `/blog/[slug]`, `/faq`, `/contact`, `/p/[slug]`, `/maintenance`, dynamic `/sitemap.xml`, and `/robots.txt`.
-  - Extensible 21-type CMS registry with dedicated SEO tabs, bilingual English + Tamil (`தமிழ்`) tabs, and manual translation status review.
-  - 23 built-in themes + custom theme builder + festival theme automation rules with priority/region filters.
-  - Enquiries inbox with assignments, notes, replies, spam tagging, and CSV export.
-  - Consent-based visitor analytics and staff-only SEO diagnostics.
-  - Centralized 13-group Settings Centre and Supabase Storage bucket upload governance (`0011`).
-- **Global Event Database & Encyclopedia Engine:**
-  - Preserved `World_Calendar_Events_Encyclopedia_V1.txt`, `V2_NEW_CONTENT_ONLY.txt`, and `V3_NEW_CONTENT_ONLY.txt` in `supabase/seed/encyclopedia/`.
-  - Structured parser, deduplication, preview/commit importer, and 8-tier source verification workflow.
-  - Enforced mandatory administrative boundary fix mapping Koovagam Koothandavar Festival cleanly to `India -> Tamil Nadu -> Kallakurichi -> Koovagam`.
-  - Multi-calendar movable date engine (`gregorian`, `hijri`, `christian`, `hebrew`, `hindu_lunisolar`, `tamil`, `buddhist`, `tibetan`, `chinese_lunisolar`, `sikh`, `badi`, `zoroastrian`, `ethiopian`, `bikram_sambat`, `japanese_traditional`) with cached ICU resolution and sunset/provisional flags.
-- **Geographic Personalization & Bilingual UI:**
-  - Enhanced onboarding & Settings (`RegionPersonalizationPanel`) supporting Country/State/District/City/Timezone, optional explicit geolocation, saved travel locations, and 11 toggleable calendar layers.
-  - Instant `EN / தமிழ்` workspace language toggle across Sidebar, TopBar, and workspace labels.
-- **Google Calendar & Outlook Feature Parity:**
-  - All 9 views (`day`, `work_week`, `week`, `month`, `year`, `agenda`, `schedule`, `list`, `custom_range`).
-  - Multiple `user_calendars`, calendar sharing (`free_busy`, `read`, `write`, `manage`, `owner`), event attendees & RSVP, Scheduling Assistant (`/api/scheduling/find-time`), reusable templates, public `/book/[slug]` booking links, `.ics` import, NLP `chrono-node` quick add, and `future` recurring series splits.
-- **Independent External Calendar Sync & Extended AI/API:**
-  - Dedicated OAuth sync flows & delta runner for Google Calendar and Microsoft Outlook Calendar + `/api/cron/calendar-sync`.
-  - AI planner tools (`get_global_and_regional_events`, `search_verified_knowledge_base`, `record_unanswered_question`).
-  - 6 additive `/api/v1/*` endpoints (`global-events`, `countries`, `regions`, `recommendations`, `free-busy`, `calendars`), 2 new MCP tools (`get_global_events`, `list_user_calendars`), and OpenAPI 3.1 updates.
-- **Privacy, Verification & Documentation:**
-  - Updated `/privacy` disclosure and `.env.example`.
-  - Added RBAC/MFA/schema/E2E verification tests in `admin-rbac.test.ts`, `global-calendar.test.ts`, and `e2e/phase1.spec.ts`.
-  - Authored complete 12-document operational suite (`README.md`, `IMPLEMENTATION_PLAN.md`, `ADMIN_GUIDE.md`, `DATABASE_SCHEMA.md`, `EVENT_DATABASE_GUIDE.md`, `EVENT_IMPORT_GUIDE.md`, `CALENDAR_FEATURES.md`, `INTEGRATION_GUIDE.md`, `SECURITY_GUIDE.md`, `API_DOCUMENTATION.md`, `DEPLOYMENT_GUIDE.md`, `CHANGELOG.md`).
+- **Live Admin & Festival Theme Runtime Engine (`AppShell.tsx`, `ThemeSyncProvider.tsx`, `RegionPersonalizationPanel.tsx`):**
+  - Connected `getUserPersonalizationBundle()` active theme & festival rule resolution into `(app)/layout.tsx` -> `AppShell` -> `ThemeSyncProvider`.
+  - Sanitized and dynamically applied light/dark palette tokens (`--primary`, `--background`, `--card`, `--foreground`, `--border`, `--radius`, etc.) for all 23 built-in and custom Admin themes.
+  - Added User Workspace Theme Preset selector (choose any Admin theme or keep Automatic Admin/Festival mode) plus signed-in **Privacy & Communication Consents** toggles (`announcements`, `analytics`, `location_device` reset) in `RegionPersonalizationPanel`.
+- **Full Global Propagation Across Dashboard, Search, Calendar & Export:**
+  - Extended `search()` and `getDailySummary()` (`src/lib/operations/planning.ts`) additively with `globalEvents` / `upcomingGlobalEvents`.
+  - Updated `DashboardClient` (`Timeline` + `Upcoming 7d`) and `SearchWorkspace` to display personalized regional holidays & festivals alongside personal items.
+  - Upgraded `CalendarWorkspace` global event polling to React Query (`refetchOnWindowFocus: true`) and added global event bookmarking + personal notes (`override_global_event`).
+  - Added `?include_global=true` on `/api/export/ics` and an export option in `DeveloperAccessPanel`.
+- **SEO Metadata Verification & Landing Performance (`src/app/page.tsx`, `src/app/layout.tsx`, `portal-config.ts`):**
+  - Applied dynamic Google/Bing SEO verification meta tags and custom favicon via `generateMetadata()` in [src/app/page.tsx](src/app/page.tsx) while keeping root [src/app/layout.tsx](src/app/layout.tsx) non-blocking (`export const metadata`) and extending `portal-config.ts` cache TTL to 60s so `/login` renders with zero database latency.
+- **Volume IV Encyclopedia & ISO 3166 Section W Integration (`volume4-parser.ts`, `volume4-geography.ts`, `geography-seed.ts`, `importer.ts`):**
+  - Added verbatim [World_Calendar_Events_Encyclopedia_V4_NEW_CONTENT_ONLY.txt](supabase/seed/encyclopedia/World_Calendar_Events_Encyclopedia_V4_NEW_CONTENT_ONLY.txt) and [World_Calendar_Events_Encyclopedia_MASTER_README.txt](supabase/seed/encyclopedia/World_Calendar_Events_Encyclopedia_MASTER_README.txt).
+  - Parsed Volume IV Sections `T` (UN/UNESCO Dec observances), `U1`–`U4` (`EVENT ID:` locality records, PNG cultural shows, India district festivals, and Panama `Herrera` boundary correction for `Festival Nacional del Manito Ocueño`), `U5` (international sports/arts/trade series), `U6` (2027 multi-faith cross-check appendix with sunset flags), and `V` (confirmed 2026/2027 editions: Vodun Days 2027, Taiwan Lantern Festival 2027, Yanshui Beehive 2027, Dak'Art 2026).
+  - Parsed Section `W` strictly into geographic hierarchy tables (`251` countries covering all `249` ISO 3166-1 entries + `EU`/`XK`, `5,046` subdivisions deduplicated cleanly against short-code Indian states) without generating phantom Section `W`/`X`/`Y`/`Z` event rows.
+  - Committed Volumes I–IV to live Supabase (`2,757` active events including `179` V4 records, `15,493` instances, `88` duplicates skipped, `0` failed, `globalCalendarVersion: 4`), with corrected Karlovy Vary title/key, `Documenta, Kassel` parent record, Palm Sunday–Easter Sunday Holy Week spans, and Unicode-safe geographic title casing.
+- **Documentation & Testing Sync:**
+  - Added [theme-and-propagation.test.ts](src/lib/__tests__/theme-and-propagation.test.ts) and expanded [global-calendar.test.ts](src/lib/__tests__/global-calendar.test.ts) for Volume IV (`82` total unit tests across 9 files).
+  - Updated documentation suite to reflect Volume IV (`V1`–`V4`), 249-country/5,046-subdivision geography seeding, modular encyclopedia architecture, Tamil Nadu G.O. 708/2026 rules, security review fixes (`92aee9f`), and global paging fix (`4cc5ec8`).
 
-### Fixed
-- Cached fallback portal config in `getPortalConfig()` so pre-migration deployments eliminate redundant remote DB retries per navigation.
-- Fixed `/admin` middleware handling to return genuine HTTP `404` when `admin_portal_slug` differs from `"admin"`.
-- Resolved all ESLint rules (`prefer-const`, `@next/next/no-html-link-for-pages`, unused imports/destructuring) across API routes and UI components.
+---
+
+## [Security Hardening, Modular Parser, TN G.O. 708/2026 & Live Rollout] (`01ffefb`..`4cc5ec8`)
+
+### Added & Hardened
+- Refactored encyclopedia pipeline into `encyclopedia-geo.ts`, `encyclopedia-text.ts`, `encyclopedia-types.ts`, and rewritten `encyclopedia-parser.ts` supporting V1/V2/V3 with Balinese, Pawukon, Tamil Masi, and **Tamil Nadu G.O. 708/2026** (24 E1 2026 holidays confirmed; Annual Closing of Accounts `RESTRICTED_BANK_ONLY` 2026-04-01).
+- Hardened Admin MFA (server-signed TTL token, password re-auth on begin/disable, fail-closed verification, session token rotation, fail-closed maintenance check, password verify before status disclosure).
+- Hardened API/product authorization (`src/lib/security/query.ts`, magic-byte upload inspection + 10 MB cap, booking 7-day horizon + workday bounds + overlap checks + rollback, RRULE/ICS DoS checks, scoped OAuth validation, paged global queries prior to geo filtering in `4cc5ec8`).
+- Completed live rollout: migrations `0006`–`0011`, superadmin `innet-owner` + TOTP MFA, Vercel deploy (`https://in-net-calendar.vercel.app`), Gemini primary + Anthropic fallback, live import of `2,636` events and `15,224` instances (`0` failed, `85` duplicates skipped).
+
+---
+
+## [Initial Global Calendar Intelligence & Admin Control Centre Upgrade] — 2026-12-22
+
+- Hidden Admin Control Centre (`/(hidden-admin)/[portalSlug]/*`), 22 Admin Sidebar modules, 4-tier RBAC, 21-type CMS (EN + Tamil), 23 built-in themes + festival scheduler, 13 Settings groups, 9 Calendar views, multi-calendars, sharing, RSVP, scheduling assistant, `/book/[slug]`, independent Google & Outlook Calendar sync, `/api/v1/*` extensions, 17 MCP tools, and 12-document suite.
